@@ -91,12 +91,12 @@ def main() -> None:
 
     sub_6hh = SubstrateSpec.from_dict(
         {
-            "id": "6_hydroxyhexanal",
-            "smiles": "O=CCCCCCO",
+            "id": "6_hydroxyhexanal_iminium",
+            "smiles": "[NH2+]=CCCCCCO",
             "chain": "S",
-            "reactive_group": "aldehyde",
+            "reactive_group": "imine",
             "distal_groups": ["hydroxyl"],
-            "metadata": {"role": "Fig 2B / 3A / 4 substrate"},
+            "metadata": {"role": "True catalytic +1 iminium intermediate for Fig 2B / 3A"},
         }
     )
     sub_hex = SubstrateSpec.from_dict(
@@ -128,12 +128,12 @@ def main() -> None:
         label_prefix="val2025",
     )
 
-    print("Running Fig 2B / 3A panel (9 variants x 6-hydroxyhexanal, 200 steps x 5 samples) on GPUs", gpus, flush=True)
+    print("Running Fig 2B / 3A panel (9 variants x +1 iminium intermediate, 200 steps x 5 samples) on GPUs", gpus, flush=True)
     round_state = run_codesign_round(
         round_idx=0,
         enzymes=enzymes,
         substrates=[sub_6hh],
-        round_dir=out_dir / "fig2_fig3_6hh",
+        round_dir=out_dir / "fig2_fig3_6hh_iminium",
         boltz_config=boltz_cfg,
         msa_dir=msa_dir,
         msa_cache_dir=msa_dir,

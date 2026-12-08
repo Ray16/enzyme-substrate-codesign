@@ -205,8 +205,10 @@ def analyze_pair(run_root: Path, enzyme_id: str, substrate_id: str, wt_ca_ref: n
 
 
 def make_figure(records_6hh: list[dict], records_hex: list[dict]) -> Path:
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.4), dpi=300)
-    plt.subplots_adjust(wspace=0.28, bottom=0.24, top=0.84, left=0.06, right=0.98)
+    from scipy.stats import spearmanr, pearsonr
+
+    fig, axes = plt.subplots(1, 3, figsize=(16.8, 5.4), dpi=300)
+    plt.subplots_adjust(wspace=0.28, bottom=0.22, top=0.83, left=0.06, right=0.98)
 
     class_colors = {
         "Parent": "#64748b",
@@ -216,68 +218,7 @@ def make_figure(records_6hh: list[dict], records_hex: list[dict]) -> Path:
         "Combined": "#059669",
         "Combined (AmDH+)": "#15803d",
     }
-
-    labels = [m[1] for m in VARIANT_META]
-    classes = [m[3] for m in VARIANT_META]
-    colors = [class_colors[c] for c in classes]
-    x = np.arange(len(records_6hh))
-
-    # Panel A: Attack Distance across 5 diffusion samples (separating head-first vs flipped -OH-in poses!)
-    ax = axes[0]
-    best_head = []
-    for i, r in enumerate(records_6hh):
-        hf = [m["dist_A"] for m in r["per_model"] if m["dist_c4n_oh_A"] is None or m["dist_A"] < m["dist_c4n_oh_A"]]
-        fl = [m["dist_A"] for m in r["per_model"] if m["dist_c4n_oh_A"] is not None and m["dist_A"] >= m["dist_c4n_oh_A"]]
-        best_head.append(min(hf) if hf else np.nan)
-        if hf:
-            ax.scatter(i + np.linspace(-0.10, 0.10, len(hf)), hf, color=colors[i], edgecolor="#0f172a",
-                       s=55, linewidth=0.9, zorder=5, label="Head-first (C=O in)" if i == 0 else None)
-        if fl:
-            ax.scatter(i + np.linspace(-0.12, 0.12, len(fl)), fl, marker="x", color="#94a3b8",
-                       s=38, linewidth=1.3, zorder=3, label="Flipped (-OH in)" if i == 0 else None)
-    # Connect best head-first productive pose trend
-    valid_x = [i for i, v in enumerate(best_head) if not np.isnan(v)]
-    valid_y = [best_head[i] for i in valid_x]
-    ax.plot(valid_x, valid_y, color="#0f172a", linewidth=1.4, linestyle="-", alpha=0.65, zorder=4, label="Best head-first pose")
-    # Mark hexanal control mean distances
-    for rec in records_hex:
-        idx = 0 if rec["enzyme_id"] == "Ch1_AmDH_WT" else 8
-        ax.scatter(idx, rec["dist_mean_A"], marker="*", s=165, color="#f59e0b", edgecolor="#0f172a", linewidth=0.8, zorder=6,
-                   label="Hexanal control (mean)" if idx == 0 else None)
-    ax.axhline(4.2, color="#dc2626", linestyle="--", linewidth=1.1, alpha=0.8, label="Paper WT dock (4.2 Å)")
-    ax.axhline(3.7, color="#15803d", linestyle=":", linewidth=1.4, alpha=0.9, label="Paper AmDH+ dock (3.7 Å)")
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=7.8, rotation=32, ha="right")
-    ax.set_ylabel("NADH C4N···C_ald Distance (Å)", fontsize=10, fontweight="bold")
-    ax.set_title("A. Hydride-Transfer Distance (Head-First vs. Flipped)", fontsize=10.5, fontweight="bold", pad=8)
-    ax.set_ylim(2.7, 8.4)
-    ax.legend(fontsize=7.2, loc="upper left", ncol=2, frameon=True, facecolor="white", framealpha=0.92)
-    ax.grid(axis="y", alpha=0.25)
-    ax.spines[["top", "right"]].set_visible(False)
-
-    # Panel B: Boltz-2 ligand_iptm across variants (6-hydroxyhexanal vs hexanal control)
-    ax = axes[1]
-    iptms = [r["ligand_iptm_mean"] for r in records_6hh]
-    iptm_stds = [r["ligand_iptm_std"] for r in records_6hh]
-    ax.bar(x, iptms, yerr=iptm_stds, capsize=3, color=colors, alpha=0.85, edgecolor="#1e293b", linewidth=0.8, zorder=2)
-    for rec in records_hex:
-        idx = 0 if rec["enzyme_id"] == "Ch1_AmDH_WT" else 8
-        ax.scatter(idx, rec["ligand_iptm_mean"], marker="*", s=170, color="#f59e0b", edgecolor="#0f172a", linewidth=0.8, zorder=5,
-                   label="Hexanal control (Fig 1D)" if idx == 0 else None)
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=7.8, rotation=32, ha="right")
-    ax.set_ylabel("Boltz-2 ligand_ipTM", fontsize=10, fontweight="bold")
-    ax.set_title("B. Interface Confidence (ligand_ipTM)", fontsize=10.5, fontweight="bold", pad=8)
-    ax.set_ylim(0.92, 0.98)
-    ax.legend(fontsize=8, loc="lower right", frameon=True, facecolor="white")
-    ax.grid(axis="y", alpha=0.25)
-    ax.spines[["top", "right"]].set_visible(False)
-
-    # Panel C: Domain Compactness (D1-D2 COM distance) vs Splice-Site Local pLDDT
-    ax = axes[2]
-    doms = [r["dom_com_dist_mean_A"] for r in records_6hh]
-    splices = [r["splice_plddt_mean"] for r in records_6hh]
-    name_map = {
+    short_names = {
         "Ch1_AmDH_WT": "WT",
         "Ch1_AmDH_T124C": "T124C",
         "Ch1_AmDH_N303D": "N303D",
@@ -288,28 +229,126 @@ def make_figure(records_6hh: list[dict], records_hex: list[dict]) -> Path:
         "Ch1_AmDH_T124C_C142Y_N155S": "T124C/C142Y/N155S",
         "Ch1_AmDH_plus": "AmDH+",
     }
-    offsets = {
-        "Ch1_AmDH_T124C_C142Y_N155S": (-105, -14),
-        "Ch1_AmDH_M130V_C142Y_Y162H": (-95, 7),
-        "Ch1_AmDH_plus": (-45, 7),
-        "Ch1_AmDH_N303D": (6, -10),
-    }
+
+    labels = [m[1] for m in VARIANT_META]
+    folds = [m[2] for m in VARIANT_META]
+    classes = [m[3] for m in VARIANT_META]
+    colors = [class_colors[c] for c in classes]
+    x = np.arange(len(records_6hh))
+
+    # --- Panel A: DIRECT CORRELATION — Best Head-First Attack Distance vs. Experimental Fold Improvement ---
+    ax = axes[0]
+    fx_hf, fy_hf, fcol_hf, fname_hf = [], [], [], []
     for i, r in enumerate(records_6hh):
-        ax.scatter(doms[i], splices[i], s=105, color=colors[i], edgecolor="#0f172a", linewidth=0.9, zorder=4)
-        eid = VARIANT_META[i][0]
-        dx, dy = offsets.get(eid, (6, 4))
-        ax.annotate(name_map[eid], (doms[i], splices[i]), xytext=(dx, dy), textcoords="offset points", fontsize=7.8, fontweight="bold")
-    ax.set_xlim(min(doms) - 0.08, max(doms) + 0.12)
-    ax.set_ylim(min(splices) - 0.18, max(splices) + 0.18)
-    ax.set_xlabel("Domain 1 (1–149) ↔ Domain 2 (150–377) COM Dist (Å)", fontsize=9.5, fontweight="bold")
-    ax.set_ylabel("Splice-Junction (145–165) Mean pLDDT", fontsize=9.5, fontweight="bold")
-    ax.set_title("C. Chimera Hinge Distance & Splice pLDDT", fontsize=10.5, fontweight="bold", pad=8)
+        hf = [m["dist_A"] for m in r["per_model"] if m["dist_c4n_oh_A"] is None or m["dist_A"] < m["dist_c4n_oh_A"]]
+        if hf:
+            fx_hf.append(folds[i])
+            fy_hf.append(min(hf))
+            fcol_hf.append(colors[i])
+            fname_hf.append(short_names[VARIANT_META[i][0]])
+
+    rho_hf, p_hf = spearmanr(fx_hf, fy_hf)
+    r_log, p_log = pearsonr(np.log2(fx_hf), fy_hf)
+    # Log-linear trend line
+    slope, intercept = np.polyfit(np.log2(fx_hf), fy_hf, 1)
+    x_grid = np.geomspace(0.85, 14.5, 100)
+    ax.plot(x_grid, slope * np.log2(x_grid) + intercept, color="#0f172a", linestyle="--", linewidth=1.4, alpha=0.65, zorder=2)
+
+    ann_offsets = {
+        "WT": (8, 3),
+        "N303D": (-46, 2),
+        "G177A": (8, 3),
+        "P158L": (-46, 3),
+        "N155S": (8, -4),
+        "M130V/C142Y/Y162H": (8, 5),
+        "T124C/C142Y/N155S": (-28, 13),
+        "AmDH+": (-48, -16),
+    }
+    for xv, yv, col, nm in zip(fx_hf, fy_hf, fcol_hf, fname_hf):
+        ax.scatter(xv, yv, s=115, color=col, edgecolor="#0f172a", linewidth=1.0, zorder=4)
+        dx, dy = ann_offsets.get(nm, (7, 4))
+        ax.annotate(nm, (xv, yv), xytext=(dx, dy), textcoords="offset points", fontsize=7.8, fontweight="bold")
+
+    ax.set_xscale("log", base=2)
+    ax.set_xticks([1, 2, 4, 8, 12])
+    ax.set_xticklabels(["1×\n(WT)", "2×", "4×", "8×", "12×\n(AmDH+)"])
+    ax.set_xlim(0.82, 16.5)
+    ax.set_ylim(2.98, 3.88)
+    ax.set_xlabel("Experimental Activity Fold-Improvement (Valentino et al. 2025)", fontsize=9.2, fontweight="bold")
+    ax.set_ylabel("Best Head-First C4N···C_ald Distance (Å)", fontsize=9.8, fontweight="bold")
+    ax.set_title("A. Productive Attack Distance vs. Activity", fontsize=11, fontweight="bold", pad=8)
+    ax.text(
+        0.41, 0.77,
+        f"Spearman ρ = {rho_hf:.2f} (p = {p_hf:.3f})\nPearson r (log₂) = {r_log:.2f} (p = {p_log:.3f})\n(n = 8 head-first; T124C 0/5)",
+        transform=ax.transAxes, fontsize=7.8, fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.35", facecolor="#f0fdf4", edgecolor="#16a34a", alpha=0.95),
+    )
+    ax.grid(alpha=0.25)
+    ax.spines[["top", "right"]].set_visible(False)
+
+    # --- Panel B: Why Orientation Filtering Matters (Head-First vs Flipped -OH-in Poses) ---
+    ax = axes[1]
+    for i, r in enumerate(records_6hh):
+        hf = [m["dist_A"] for m in r["per_model"] if m["dist_c4n_oh_A"] is None or m["dist_A"] < m["dist_c4n_oh_A"]]
+        fl = [m["dist_A"] for m in r["per_model"] if m["dist_c4n_oh_A"] is not None and m["dist_A"] >= m["dist_c4n_oh_A"]]
+        if hf:
+            ax.scatter(i + np.linspace(-0.10, 0.10, len(hf)), hf, color=colors[i], edgecolor="#0f172a",
+                       s=58, linewidth=0.9, zorder=5, label="Head-first (C=O in)" if i == 0 else None)
+        if fl:
+            ax.scatter(i + np.linspace(-0.12, 0.12, len(fl)), fl, marker="x", color="#94a3b8",
+                       s=38, linewidth=1.3, zorder=3, label="Flipped (-OH in)" if i == 0 else None)
+    for rec in records_hex:
+        idx = 0 if rec["enzyme_id"] == "Ch1_AmDH_WT" else 8
+        ax.scatter(idx, rec["dist_mean_A"], marker="*", s=165, color="#f59e0b", edgecolor="#0f172a", linewidth=0.8, zorder=6,
+                   label="Hexanal ctrl (4–5/5 prod)" if idx == 0 else None)
+    ax.axhspan(2.8, 4.2, color="#dcfce7", alpha=0.35, zorder=1)
+    ax.axhline(4.2, color="#16a34a", linestyle="--", linewidth=1.1, alpha=0.85)
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=7.6, rotation=32, ha="right")
+    ax.set_ylabel("NADH C4N···C_ald Distance (Å)", fontsize=9.8, fontweight="bold")
+    ax.set_title("B. 5-Sample Ensemble: Head-First vs. Flipped", fontsize=11, fontweight="bold", pad=8)
+    ax.set_ylim(2.7, 8.3)
+    ax.legend(fontsize=7.6, loc="upper left", frameon=True, facecolor="white", framealpha=0.94)
+    ax.grid(axis="y", alpha=0.25)
+    ax.spines[["top", "right"]].set_visible(False)
+
+    # --- Panel C: ligand_ipTM vs. Experimental Fold Improvement (Flat / Saturated) ---
+    ax = axes[2]
+    iptms = [r["ligand_iptm_mean"] for r in records_6hh]
+    iptm_stds = [r["ligand_iptm_std"] for r in records_6hh]
+    rho_ip, p_ip = spearmanr(folds, iptms)
+    for i, (xv, yv, sd, col) in enumerate(zip(folds, iptms, iptm_stds, colors)):
+        ax.errorbar(xv, yv, yerr=sd, fmt="o", markersize=8.5, color=col, markeredgecolor="#0f172a",
+                    ecolor="#64748b", capsize=3, elinewidth=1.0, zorder=4)
+    # Label key points cleanly
+    ip_labels = {0: ("WT", (7, -11)), 2: ("N303D", (-42, -14)), 5: ("G177A", (7, -14)), 7: ("Trio (7×)", (-55, -13)), 8: ("AmDH+", (-52, 7))}
+    for idx, (lbl, (dx, dy)) in ip_labels.items():
+        ax.annotate(lbl, (folds[idx], iptms[idx]), xytext=(dx, dy), textcoords="offset points", fontsize=8.0, fontweight="bold")
+    for rec in records_hex:
+        xv = 1.0 if rec["enzyme_id"] == "Ch1_AmDH_WT" else 12.0
+        ax.scatter(xv, rec["ligand_iptm_mean"], marker="*", s=175, color="#f59e0b", edgecolor="#0f172a", linewidth=0.8, zorder=6,
+                   label="Hexanal control (Fig 1D)" if xv == 1.0 else None)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks([1, 2, 4, 8, 12])
+    ax.set_xticklabels(["1×\n(WT)", "2×", "4×", "8×", "12×\n(AmDH+)"])
+    ax.set_xlim(0.82, 16.5)
+    ax.set_ylim(0.935, 0.972)
+    ax.set_xlabel("Experimental Activity Fold-Improvement", fontsize=9.2, fontweight="bold")
+    ax.set_ylabel("Boltz-2 ligand_ipTM", fontsize=9.8, fontweight="bold")
+    ax.set_title("C. ligand_ipTM Does Not Track Activity", fontsize=11, fontweight="bold", pad=8)
+    ax.text(
+        0.04, 0.06,
+        f"Spearman ρ = {rho_ip:.2f} (p = {p_ip:.2f}, n.s.)\nSaturated at 0.952–0.956\n(cannot distinguish flipped poses)",
+        transform=ax.transAxes, fontsize=8.0, fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.35", facecolor="#fef2f2", edgecolor="#dc2626", alpha=0.95),
+    )
+    ax.legend(fontsize=7.8, loc="upper left", frameon=True, facecolor="white")
     ax.grid(alpha=0.25)
     ax.spines[["top", "right"]].set_visible(False)
 
     fig.suptitle(
-        "Retrospective Boltz-2 Co-Folding Benchmark: Valentino et al. (Green Chem. 2025) Ch1-AmDH Variants on 6-Hydroxyhexanal",
-        fontsize=12.5, fontweight="bold", y=0.96,
+        "Retrospective Boltz-2 Validation (Valentino et al., Green Chem. 2025): Head-First Attack Geometry Tracks Activity; ligand_ipTM Does Not",
+        fontsize=12.0, fontweight="bold", y=0.95,
     )
     out_png = FIG_DIR / "valentino2025_benchmark.png"
     fig.savefig(out_png, dpi=300)

@@ -93,6 +93,8 @@ Folder: [`fig6a_linear_scope/`](fig6a_linear_scope/) (`figures/valentino2025_fig
 | **`C6`** (6-hydroxyhexanal) | 7-ring (disfavored) | ~80–90% (`~0.85`) | `0.127` | **`0.108`** *(clear peak)* |
 | **`C7`** (7-hydroxyheptanal) | 8-ring (disfavored) | ~90%+ (`~0.90`) | `0.064` | `0.058` *(steric drop)* |
 
+![First-Principles Cascade Decomposition (Fig. 6A)](fig6a_linear_scope/figures/valentino2025_fig6a_cascade_model.png)
+
 ### Fig. 6B/C — Cyclic Amine Formation (`C4–C7` Cyclic `+1` Iminiums)
 Folder: [`fig6bc_cyclic_amines/`](fig6bc_cyclic_amines/) (`figures/valentino2025_fig6bc_cyclic_amines.png`, `figures/Ch1_AmDH_plus_azepinium.png`).
 - `continuous_nac` captures `AmDH+ > WT` on `C4` (`2.9×`, `0.140 → 0.410`) and experimental top hit **`C5` piperidine** (`1.7×`, `0.225 → 0.379`; `0/5 → 3/5` NAC), and identifies **`C6` azepinium** as `AmDH+`'s tightest/highest-confidence binder (`3.47 Å` mean, `3.07 Å` min, `ipTM = 0.961`). Because cyclic iminiums lack a distal `-OH` anchor and Boltz-2 does not model the solution 8-ring cyclization barrier (`C7` azocane `N.D.` from diols), ensemble-mean `p_NAC` alone does not separate `C6` (`0.35`) from `C7` (`0.35` / `WT 0.62`).

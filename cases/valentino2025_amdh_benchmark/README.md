@@ -78,7 +78,25 @@ In Valentino et al. Fig. 1D, WT `Ch1-AmDH` already has high activity on `hexanal
 
 ---
 
-## 5. Key Takeaways for the `codesign/` Pipeline
+## 5. Out-of-Sample Transferability: Fig. 6A (`C4–C7` Linear) & Fig. 6B/C (`C4–C7` Cyclic)
+
+### Fig. 6A — Linear Chain-Length Scope (`C4–C7`, Stacked 2-Step Cascade + Solution Tautomerism)
+Folder: [`fig6a_linear_scope/`](fig6a_linear_scope/) (`figures/valentino2025_fig6a_chain_length.png`).
+- **Step 2 (`AmDH+` vs. `WT`):** `AmDH+` shortens `C4N···C_im` across all 4 chain lengths and boosts head-first presentation (`19/20` vs. `13/20`), with `continuous_nac` showing the **largest relative rescue right at `C6` (`5.9×`: `0.072 → 0.423`)**, strong rescue at `C5` (`2.0×`: `0.339 → 0.690`), and steric drop-off at `C7` (`0.306`, `4.43 Å`).
+- **Step 1 (`HtADH_WT` + `NAD+` + `2×ZN` on `C4–C7` diols):** `C6` has the tightest ADH hydride-transfer distance (`3.58 Å`, $p_{\text{ADH}} = 0.301$), narrowing the `C5/C6` gap in the multiplicative cascade score ($p_{\text{ADH}} \times p_{\text{AmDH+}}$) to `1.27×` (`0.161` vs. `0.127`) and pushing `C7` to the bottom (`0.064`).
+- **Solution Ring–Chain Tautomerism (`Hurd & Saunders, J. Am. Chem. Soc. 1952`):** `AmDH` can only aminate the **free open-chain aldehyde (`-CH=O`)**. In water, `C4` (`4-hydroxybutanal`, 5-ring, ~89% cyclic $\to$ $f_{\text{open}} \approx 0.11$) and `C5` (`5-hydroxypentanal`, 6-ring, ~94% cyclic $\to$ $f_{\text{open}} \approx 0.06$) are predominantly locked in unreactive cyclic hemiacetals, whereas `C6` (`6-hydroxyhexanal`, 7-ring disfavored $\to$ $f_{\text{open}} \approx 0.85$) and `C7` ($f_{\text{open}} \approx 0.90$) stay predominantly open-chain. Combining enzymatic pre-organization with free-aldehyde availability ($p_{\text{ADH}} \times p_{\text{AmDH+}} \times f_{\text{open}}$) reproduces the exact bell-shaped **`C6` cascade optimum** from first principles:
+  - `C4`: `0.173 × 0.114 = 0.020`
+  - `C5`: `0.161 × 0.061 = 0.010`
+  - **`C6`**: `0.127 × 0.85 = 0.108` **(clear peak!)**
+  - `C7`: `0.064 × 0.90 = 0.058` (steric drop-off)
+
+### Fig. 6B/C — Cyclic Amine Formation (`C4–C7` Cyclic `+1` Iminiums)
+Folder: [`fig6bc_cyclic_amines/`](fig6bc_cyclic_amines/) (`figures/valentino2025_fig6bc_cyclic_amines.png`, `figures/Ch1_AmDH_plus_azepinium.png`).
+- `continuous_nac` captures `AmDH+ > WT` on `C4` (`2.9×`, `0.140 → 0.410`) and experimental top hit **`C5` piperidine** (`1.7×`, `0.225 → 0.379`; `0/5 → 3/5` NAC), and identifies **`C6` azepinium** as `AmDH+`'s tightest/highest-confidence binder (`3.47 Å` mean, `3.07 Å` min, `ipTM = 0.961`). Because cyclic iminiums lack a distal `-OH` anchor and Boltz-2 does not model the solution 8-ring cyclization barrier (`C7` azocane `N.D.` from diols), ensemble-mean `p_NAC` alone does not separate `C6` (`0.35`) from `C7` (`0.35` / `WT 0.62`).
+
+---
+
+## 6. Key Takeaways for the `codesign/` Pipeline
 
 1. **Catalytic Geometry Predicts Activity; `ligand_ipTM` Does Not:** Across all 9 variants, **unfiltered ensemble mean `C4N···C_im` distance ($\rho = -0.77, p = 0.014$)** and **NAC pose fraction ($\rho = +0.78, p = 0.014$)** correlate significantly with experimental fold-improvement, whereas **`ligand_ipTM` ($\rho = -0.11, p = 0.78$)** is saturated (`0.948–0.958`) and cannot distinguish productive from non-productive binding.
 2. **Always Model the True Catalytic Intermediate:** Representing the actual protonated/reactive species directly undergoing bond making/breaking (`+1` iminium for AmDH reductive amination, deprotonated carboxylate for nylon oligomers, reduced `NAI` for ADH reduction) is essential for accurate Boltz-2 pose orientation.

@@ -711,8 +711,8 @@
       <tr style="background:#f0fdf4;">
         <td><strong>Route 2B: PA66 <code>CGCG</code> Tetrad</strong></td>
         <td><strong><code>PjTA_WT</code></strong> (<code>6TB1</code>)</td>
-        <td><strong><code>HtADH_WT_W49R_V51Q</code></strong> or <strong><code>ADHA Y54S_I271Q</code></strong></td>
-        <td>S1: <strong>3.76 Å</strong>, ipTM 0.945, 0/5 cis &bull; S2: <strong>3.45 Å / 84.3&deg;</strong>, Zn 2.53 Å, ipTM 0.937, 0/5 cis</td>
+        <td><strong><code>HtADH_WT_W49R_V51Q</code></strong> or <strong><code>HtADH W49R_I285R</code></strong> (homodimer-verified)</td>
+        <td>S1: <strong>3.76 Å</strong>, ipTM 0.945, 0/5 cis &bull; S2 (dimer): <strong>3.42 Å / 88.2&deg;</strong>, Zn 2.39 Å, 3/8 anchors, 0/3 cis</td>
       </tr>
     </tbody>
   </table>
@@ -946,8 +946,8 @@
       <tr style="background:#f0fdf4;">
         <td><strong>Route 2B: PA66 <code>CGCG</code> Tetrad</strong></td>
         <td><strong><code>PjTA_WT</code></strong> (<code>6TB1</code>)</td>
-        <td><strong><code>HtADH_WT_W49R_V51Q</code></strong> or <strong><code>ADHA Y54S_I271Q</code></strong></td>
-        <td>S1: <strong>3.76 Å</strong>, ipTM 0.945, 0/5 cis &bull; S2: <strong>3.45 Å / 84.3&deg;</strong>, Zn 2.53 Å, ipTM 0.937, 0/5 cis</td>
+        <td><strong><code>HtADH_WT_W49R_V51Q</code></strong> or <strong><code>HtADH W49R_I285R</code></strong> (homodimer-verified)</td>
+        <td>S1: <strong>3.76 Å</strong>, ipTM 0.945, 0/5 cis &bull; S2 (dimer): <strong>3.42 Å / 88.2&deg;</strong>, Zn 2.39 Å, 3/8 anchors, 0/3 cis</td>
       </tr>
     </tbody>
   </table>
@@ -1028,7 +1028,7 @@
     <div class="box amber">
       <h4>Remaining Modeling Limitations &amp; Concrete Improvements</h4>
       <ul>
-        <li><strong>ADH Homotetramer / Dimer Exit-Rim Check:</strong> <code>HtADH</code> (<code>1RJW</code>) and <code>ADHA</code> (<code>2XAA</code>) were modeled as monomers in Round 2. Because they are biological homotetramers, verifying the top 4 ADH double mutants as <strong>homodimers (A+B)</strong> before gene synthesis will confirm no neighboring-subunit loop blocks the long <code>HHHH</code>/<code>CGCG</code> tail.</li>
+        <li><strong>Holo Homodimer Exit-Rim Check (Step 2 ADHs — Completed):</strong> Co-folding all 4 shortlist ADH double mutants as holo homodimers (<code>A+B</code>, 2&times;<code>NAI</code>, 4&times;<code>ZN</code>, <code>200 steps</code>) confirmed <strong><code>HtADH W49R/V51Q</code></strong> passes <strong>3/3 targets</strong> with even sharper angles (<code>88.2&deg;&ndash;90.4&deg;</code>, <code>0/3 cis</code> on all 3) and <strong><code>HtADH W49R/I285R</code></strong> passes <code>CG</code> (<code>3.41 Å / 90.6&deg;</code>) &amp; <code>CGCG</code> (<code>3.49 Å / 83.0&deg;</code>). Crucially, the dimer interface caught that <strong><code>ADHA</code> double mutants exclude <code>PA66_CGCG</code> (12.8&ndash;13.1 Å)</strong> while improving on <code>PA6_HHHH</code> (<code>3.24 Å / 93.8&deg;</code>, <code>Zn 2.12 Å</code>, <code>4/8 anchors</code>).</li>
         <li><strong>Covalent PLP Internal Aldimine:</strong> Boltz-2 modeled unrestrained free <code>PLP</code> (<code>C4A=O4A</code>) beside <code>K287 NZ</code> (~3.5 Å) rather than the covalent <code>C4A=N_Lys287</code> Schiff base. Modeling the covalent external aldimine (via Boltz-2 <code>bond</code> constraints or QM/MM) would tighten transaldimination accuracy.</li>
         <li><strong>Ground-State Diffusion vs. Kinetics &amp; Solubility:</strong> Boltz-2 predicts ground-state Michaelis complexes, not activation barriers (&Delta;G<sup>&ddagger;</sup>), water-mediated proton transfers, or aqueous solubility/aggregation of long nylon tetramers (<code>HHHH</code>/<code>CGCG</code>).</li>
         <li><strong>Orthogonal Model &amp; Stability Cross-Check:</strong> Cross-validating the 7 shortlist genes with a second co-folding model (e.g., <code>mol-1</code>/<code>protenix</code>), short explicit-solvent MD, and MSA evolutionary conservation / &Delta;&Delta;G stability scoring will further de-risk wet-lab ordering.</li>

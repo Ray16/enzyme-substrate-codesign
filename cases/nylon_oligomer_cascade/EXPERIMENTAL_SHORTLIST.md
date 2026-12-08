@@ -12,7 +12,7 @@ All rankings below use **hard physical gates** (structural validity, metal-exclu
 |---|---|---|---|
 | **Route 1: PA66 `CG` Diad** *(convert half of CG, then ligate to CGCG)* | **`PjTA_WT_W58A`** (`6TB1`, `3.20 Å`, `K287 3.50 Å`, `ipTM 0.961`, `0/5 cis`) | **`HtADH_WT_W49R_I285R`** (`1RJW`, `3.34 Å`, `86.7°`, `Zn 2.30 Å`, `ipTM 0.979`, `0/5 cis`) or **`HtADH_WT_W49R_V51Q`** (`3.58 Å`, `81.9°`, `ipTM 0.974`, `0/5 cis`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
 | **Route 2A: PA6 `HHHH` Tetramer** *(direct conversion of hydrolyzed PA6)* | **`PjTA_WT_M419Q`** (`6TB1`, `3.48 Å`, `K287 3.51 Å`, `ipTM 0.934`, `0/5 cis`) or **`PjTA_WT`** (`3.78 Å`, `ipTM 0.933`, `0/5 cis`) | **`ADHA_WT_Y54S_A273R`** (`2XAA`, `3.25 Å`, `84.6°`, `Zn 2.28 Å`, `ipTM 0.945`, `0/5 cis`) or **`HtADH_WT_W49R_V51Q`** (`3.44 Å`, `87.2°`, `ipTM 0.941`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
-| **Route 2B: PA66 `CGCG` Tetrad** *(direct conversion)* | **`PjTA_WT`** (`6TB1`, `3.76 Å`, `K287 3.49 Å`, `ipTM 0.945`, `0/5 cis`) | **`HtADH_WT_W49R_V51Q`** (`1RJW`, `3.45 Å`, `84.3°`, `Zn 2.53 Å`, `ipTM 0.937`, `0/5 cis`) or **`ADHA_WT_Y54S_I271Q`** (`3.38 Å`, `80.1°`, `ipTM 0.945`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
+| **Route 2B: PA66 `CGCG` Tetrad** *(direct conversion)* | **`PjTA_WT`** (`6TB1`, `3.76 Å`, `K287 3.49 Å`, `ipTM 0.945`, `0/5 cis`) | **`HtADH_WT_W49R_V51Q`** (`1RJW`, **homodimer-verified**: `3.42 Å`, `88.2°`, `Zn 2.39 Å`, `0/3 cis`) or **`HtADH_WT_W49R_I285R`** (**homodimer-verified**: `3.49 Å`, `83.0°`, `0/3 cis`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
 
 ---
 
@@ -25,11 +25,11 @@ All rankings below use **hard physical gates** (structural validity, metal-exclu
 
 *(Backup Redox-Neutral AmDH for future engineering: **`MsmeAmDH_WT`** [`6IAQ`] was clearly the best AmDH scaffold across oligomers — `3.67 Å` on `PA6_H`, `4.46 Å` on `PA6_HH`, `4.56 Å / 104.0°` on `PA6_HHHH` — and `W141A` pulled `PA66_CG` to `4.98 Å`; requires further pocket mutagenesis or distal ester capping to match `PjTA`.)*
 
-### Step 2 (Alcohol Dehydrogenase — *G. stearothermophilus* `Ht-ADH` `1RJW` & *R. ruber* `ADH-A` `2XAA`)
-4. **`HtADH_WT_W49R_V51Q`** *(pan-oligomer champion)*: Only `HtADH` variant passing **3/3 target oligomers** at `200 steps × 5 samples` (`PA66_CG`: `3.58 Å / 81.9°`, `PA6_HHHH`: `3.44 Å / 87.2°`, `PA66_CGCG`: `3.45 Å / 84.3°`, `Zn 2.31–2.53 Å`, `0/5 cis` on `CG` & `CGCG`).
-5. **`HtADH_WT_W49R_I285R`** *(PA66 `CG` specialist)*: Best `PA66_CG_ald` geometry (`3.34 Å`, `86.7°`, `Zn 2.30 Å`, `T40 2.94 Å`, `ipTM 0.979`, `0/5 cis`).
-6. **`ADHA_WT_Y54S_A273R`** *(PA6 `HHHH` specialist)*: Tightest `PA6_HHHH_ald` hydride distance (`3.25 Å`, `84.6°`, `Zn 2.28 Å`, `S40 2.99 Å`, `ipTM 0.945`, `0/5 cis`).
-7. **`ADHA_WT_Y54S_I271Q`** *(pan-oligomer ADH-A)*: Passes **3/3 target oligomers** (`PA6_HHHH`: `3.27 Å / 82.1°`, `PA66_CG`: `3.29 Å / 80.9°`, `PA66_CGCG`: `3.38 Å / 80.1°`, `ipTM 0.945–0.980`).
+### Step 2 (Alcohol Dehydrogenase — *G. stearothermophilus* `Ht-ADH` `1RJW` & *R. ruber* `ADH-A` `2XAA`, Holo Homodimer-Verified)
+4. **`HtADH_WT_W49R_V51Q`** *(sole pan-oligomer champion across homodimer check)*: Passes **3/3 target oligomers** in both monomer (`200 steps × 5 samples`) AND **holo homodimer (`A+B`, 2×`NAI`, 4×`ZN`)**: `PA6_HHHH` (`3.39 Å / 90.4°`, `0/3 cis`), `PA66_CG` (`3.39 Å / 88.2°`, `0/3 cis`), and `PA66_CGCG` (`3.42 Å / 88.2°`, `Zn 2.39 Å`, `Anchors 3/8`, `0/3 cis`).
+5. **`HtADH_WT_W49R_I285R`** *(PA66 `CG` & `CGCG` specialist)*: Homodimer-verified on both `PA66_CG_ald` (`3.41 Å / 90.6°`, `Zn 2.31 Å`, `ipTM 0.956`, `0/3 cis`) and `PA66_CGCG_ald` (`3.49 Å / 83.0°`, `0/3 cis`).
+6. **`ADHA_WT_Y54S_I271Q`** *(PA6 `HHHH` specialist)*: Homodimer-verified on `PA6_HHHH_ald` (`3.24 Å / 93.8°`, `Zn 2.12 Å`, `S40 2.80 Å`, `Anchors 4/8`, `0/3 cis`) and `PA66_CG_ald` (`3.29 Å / 83.6°`), **but excluded `PA66_CGCG_ald` (`13.05 Å`) in the homodimer**.
+7. **`ADHA_WT_Y54S_A273R`** *(PA6 `HHHH` & PA66 `CG`)*: Homodimer-verified on `PA6_HHHH_ald` (`3.25 Å / 92.6°`, `Zn 2.20 Å`, `0/3 cis`) and `PA66_CG_ald` (`3.35 Å / 81.6°`, `ipTM 0.962`, `0/3 cis`), **but excluded `PA66_CGCG_ald` (`12.84 Å`) in the homodimer**.
 
 ---
 

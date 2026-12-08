@@ -1,0 +1,12 @@
+enzyme_id,substrate_id,exp_fold_improvement,n_models,dist_mean_A,dist_std_A,dist_median_A,dist_min_A,angle_mean_deg,head_first_count,nac_pass_4A_count,continuous_nac_mean,continuous_nac_std,ligand_iptm_mean,ligand_iptm_std
+Ch1_AmDH_WT,6_hydroxyhexanal_iminium,1.0,5,5.076,0.662,4.888,4.391,67.1,2,0,0.0718,0.0738,0.9535,0.0022
+Ch1_AmDH_T124C,6_hydroxyhexanal_iminium,2.0,5,4.656,0.132,4.614,4.494,94.8,4,0,0.1521,0.0784,0.9542,0.0037
+Ch1_AmDH_N303D,6_hydroxyhexanal_iminium,2.0,5,5.35,0.823,4.935,4.492,69.4,1,0,0.0807,0.095,0.9538,0.0028
+Ch1_AmDH_N155S,6_hydroxyhexanal_iminium,2.5,5,3.859,0.673,3.638,3.083,103.7,4,2,0.411,0.2826,0.9517,0.0059
+Ch1_AmDH_P158L,6_hydroxyhexanal_iminium,2.5,5,4.854,1.197,4.113,3.686,85.0,3,2,0.3775,0.314,0.955,0.002
+Ch1_AmDH_G177A,6_hydroxyhexanal_iminium,2.5,5,4.284,1.445,3.46,3.142,83.0,4,3,0.5528,0.3381,0.9509,0.004
+Ch1_AmDH_M130V_C142Y_Y162H,6_hydroxyhexanal_iminium,3.0,5,3.102,0.076,3.138,2.988,97.9,5,5,0.8721,0.0559,0.9517,0.0046
+Ch1_AmDH_T124C_C142Y_N155S,6_hydroxyhexanal_iminium,6.9,5,3.531,0.411,3.398,2.979,91.6,5,4,0.6886,0.2058,0.9478,0.0049
+Ch1_AmDH_plus,6_hydroxyhexanal_iminium,12.0,5,4.063,0.516,4.19,3.183,94.2,4,2,0.4228,0.2128,0.9583,0.0036
+Ch1_AmDH_WT,hexanal,positive_ctrl,5,3.35,0.126,3.296,3.231,86.4,5,4,0.6909,0.23,0.9578,0.0016
+Ch1_AmDH_plus,hexanal,positive_ctrl,5,3.253,0.041,3.254,3.189,88.2,5,5,0.7496,0.0446,0.9625,0.0027

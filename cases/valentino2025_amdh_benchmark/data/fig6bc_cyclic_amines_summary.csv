@@ -1,0 +1,9 @@
+enzyme_id,enzyme_short,substrate_id,ring_code,smiles,note,n_models,bond_c_im_n_mean_A,bond_c_sp3_n_mean_A,dist_mean_A,dist_std_A,dist_min_A,dist_median_A,angle_mean_deg,angle_std_deg,continuous_nac_mean,continuous_nac_std,asp125_od1_nh_mean_A,asp125_od1_nh_std_A,asp125_min_nh_mean_A,productive_count,productive_frac,ligand_iptm_mean,ligand_iptm_std
+Ch1_AmDH_WT,WT,C4_pyrrolinium,C4,C1CC=[NH+]C1,5-membered ring -> pyrrolidine,5,1.328,1.439,7.614,6.959,3.543,4.52,54.6,19.3,0.1399,0.1927,7.315,5.535,6.911,1,0.2,0.9475,0.0117
+Ch1_AmDH_WT,WT,C5_piperideinium,C5,C1CCC=[NH+]C1,6-membered ring -> piperidine (exp. top hit),5,1.31,1.421,3.93,0.518,3.383,3.796,82.3,46.9,0.2254,0.2055,4.657,0.475,4.625,0,0.0,0.9562,0.002
+Ch1_AmDH_WT,WT,C6_azepinium,C6,C1CCCC=[NH+]C1,"7-membered ring -> azepane (exp. top hit, up to 20x in AmDH+)",5,1.324,1.464,3.51,0.278,3.255,3.375,104.6,40.2,0.4331,0.3408,4.722,0.737,4.591,2,0.4,0.9541,0.0054
+Ch1_AmDH_WT,WT,C7_azocinium,C7,C1CCCCC=[NH+]C1,8-membered ring -> azocane,5,1.376,1.493,3.346,0.165,3.028,3.393,117.1,24.6,0.6161,0.2728,4.446,0.676,4.295,3,0.6,0.9504,0.0046
+Ch1_AmDH_plus,AmDH+,C4_pyrrolinium,C4,C1CC=[NH+]C1,5-membered ring -> pyrrolidine,5,1.323,1.442,3.855,0.801,3.266,3.43,82.6,45.1,0.4105,0.3815,5.195,0.494,5.195,2,0.4,0.9503,0.0044
+Ch1_AmDH_plus,AmDH+,C5_piperideinium,C5,C1CCC=[NH+]C1,6-membered ring -> piperidine (exp. top hit),5,1.308,1.421,3.902,0.689,3.468,3.479,71.0,15.6,0.3793,0.2849,4.933,0.451,4.933,3,0.6,0.9544,0.0054
+Ch1_AmDH_plus,AmDH+,C6_azepinium,C6,C1CCCC=[NH+]C1,"7-membered ring -> azepane (exp. top hit, up to 20x in AmDH+)",5,1.326,1.453,3.468,0.294,3.066,3.445,80.3,34.9,0.3453,0.3194,5.117,0.731,5.093,1,0.2,0.9607,0.004
+Ch1_AmDH_plus,AmDH+,C7_azocinium,C7,C1CCCCC=[NH+]C1,8-membered ring -> azocane,5,1.373,1.488,3.728,0.276,3.524,3.581,86.4,32.2,0.351,0.2725,4.478,0.531,4.409,1,0.2,0.9587,0.0052

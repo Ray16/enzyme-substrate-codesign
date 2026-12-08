@@ -56,7 +56,26 @@ In Valentino et al. Fig. 1D, WT `Ch1-AmDH` already has high activity on `hexanal
 
 ---
 
-## 4. Key Takeaways for the `codesign/` Pipeline
+## 4. Residue-Level Structural Rationale (All 9 Variants)
+
+### Why `M130V/C142Y/Y162H` Ranks #1 in Boltz-2 (`5/5` NAC, `3.10 Å`) While `AmDH+` Wins Experimentally (`12×`)
+- **In Boltz-2:** `M130V` (`7.9 Å` from substrate) and `C142Y` (`7.8 Å`) sit directly behind the catalytic `Gly123–Thr124–Asp125` loop, pushing it inward so the `+1` iminium is clamped at **both ends**: `=NH2+` forms a direct salt bridge to catalytic **`Asp125:OD1`** (`2.97 Å` min, `3.54 Å` mean across all 5 samples — tightest in the panel) while the distal `-OH` H-bonds to **`Thr124:N/O` and `Gly123:N`** (`3.36–3.53 Å`). This locks `C_iminium` `2.99–3.18 Å` from `NADH C4N` in **5/5 samples**.
+- **Why `AmDH+` wins experimentally (`12×` / `22× kcat` vs. `>2×`):** `AmDH+` keeps the exact pocket-reshaping core (`M130V` + `C142Y`), **drops** the destabilizing interface mutation `Y162H`, and **adds** `T124C` (direct first-shell contact at `3.32 Å`), `V146L` (hydrophobic core packing behind the `124–130` loop), and `N155S` (immediately adjacent to the chimera domain-splice junction, raising $T_m$ by **`+5 °C`** and keeping the D1–D2 hinge compact at `20.69 Å`). Boltz-2 accurately captures the catalytic pre-organization of `M130V`/`C142Y` (which is why both were retained in `AmDH+`), but static co-folding does not score the $+5\,^\circ\text{C}$ thermostability/expression advantage of `N155S`/`V146L` or the folding penalty of `Y162H`.
+
+### Per-Variant Structural Breakdown (From 3D `+1` Iminium Models)
+1. **`Ch1_AmDH_WT` (`1.0×`, `0/5` NAC, `5.08 Å`):** `=NH2+` contacts `Thr124:O` (`3.05 Å`) and `Asp125:OD1` (`3.23 Å`), while the distal `-OH` gets pulled toward `Asn297:OD1` (`2.76 Å`) and `Ser78:OG` (`3.55 Å`), stretching the C6 chain out of the hydride-transfer zone (`min 4.39 Å`).
+2. **`T124C` (`~2×`, `0/5` NAC, `4.66 Å`):** **First-shell contact (`2.77–3.32 Å` to substrate, `4.57 Å` to `NADH`)**; removing the `Thr124` `-OH` frees the backbone `Cys124:O` (`2.77 Å`) to anchor the substrate `-OH` and raises head-first binding (`2/5 → 4/5`), though alone it is still `~4.5 Å` from `C4N` until paired with `C142Y`/`N155S`.
+3. **`N303D` (`~2×`, `0/5` NAC, `5.35 Å`):** **Second-shell electrostatic site (`7.46 Å` to substrate, `7.75 Å` to `NADH`)**; introduces a negative charge near the `Asn297` loop (`2.86 Å` to `=NH2+`), subtly shifting electrostatics without closing the `C4N···C_im` gap (`min 4.49 Å`).
+4. **`N155S` (`>2×`, `2/5` NAC, `3.86 Å`):** **Chimera domain-splice junction (`5.74 Å` to `NADH`, `6.86 Å` to `-OH`)**; replacing bulky `Asn155` with `Ser155` improves inter-domain packing at the *B. badius*/*G. stearothermophilus* splice site, allowing the substrate to reach `3.08 Å` from `C4N` while `Thr124:O` (`3.01 Å`) anchors `-OH` (and experimentally boosts $T_m$).
+5. **`P158L` (`>2×`, `2/5` NAC, `4.85 Å`):** **Splice-loop hinge (`5.98 Å` to `NADH`, `9.27 Å` to substrate)**; replacing rigid `Pro158` with `Leu158` relaxes the inter-domain hinge loop (`155–160`), enabling `2/5` NAC poses (`min 3.69 Å`) with `Thr124:O` (`2.65 Å`) anchoring `-OH`.
+6. **`G177A` (`>2×`, `3/5` NAC, `4.28 Å`):** **Distal Rossmann-fold/allosteric site (`26–29 Å` from active site)**; rigidifies a distant turn in Domain 2, shifting the domain hinge slightly (`D1–D2 = 21.14 Å`) and enabling `3/5` NAC poses (`min 3.14 Å`, `Asp125` `2.83 Å`).
+7. **`M130V/C142Y/Y162H` (`>2×`, `5/5` NAC, `3.10 Å`):** **Second-shell pocket buttress (`Val130` `7.9 Å`, `Tyr142` `7.8 Å`) + interface `His162` (`11.5 Å`)**; `M130V/C142Y` strongly pre-organizes the `Gly123–Thr124–Asp125` clamp (`Asp125` mean `3.54 Å`), giving `5/5` NAC poses, though `Y162H` is later dropped in favor of `N155S`/`V146L`.
+8. **`T124C/C142Y/N155S` (`6.0–7.8×`, `4/5` NAC, `3.53 Å`):** **Core synergistic trio** combining first-shell `Cys124` (`3.38 Å` to `-OH`), second-shell `Tyr142` (`8.08 Å` pocket buttress), and splice-junction `Ser155` (`5.61 Å` to `NADH`), yielding `4/5` NAC poses (`min 2.98 Å`).
+9. **`AmDH+` (`T124C/M130V/C142Y/V146L/N155S`, `~12×` / `22× kcat`, `2/5` ≤ 4.0 Å / `3/5` ≤ 4.2 Å, `4.06 Å` mean, `3.18 Å` best):** Combines **all three beneficial mechanisms** — first-shell `Cys124` (`3.32 Å` to `-OH`), second-shell pocket-reshaping `Val130`/`Tyr142`/`Leu146` (`7.35–8.34 Å`), and splice-site stabilizing `Ser155` (`5.52 Å` to `NADH`, $+5\,^\circ\text{C}$ $T_m$, compact `D1–D2 = 20.69 Å`), with `Asp125:OD1` (`2.92 Å`) and `Lys90:NZ` (`2.75 Å`) locking the iminium head at `3.18 Å` from `NADH C4N` and achieving the highest `ligand_ipTM` (`0.958`) in the panel.
+
+---
+
+## 5. Key Takeaways for the `codesign/` Pipeline
 
 1. **Catalytic Geometry Predicts Activity; `ligand_ipTM` Does Not:** Across all 9 variants, **unfiltered ensemble mean `C4N···C_im` distance ($\rho = -0.77, p = 0.014$)** and **NAC pose fraction ($\rho = +0.78, p = 0.014$)** correlate significantly with experimental fold-improvement, whereas **`ligand_ipTM` ($\rho = -0.11, p = 0.78$)** is saturated (`0.948–0.958`) and cannot distinguish productive from non-productive binding.
 2. **Always Model the True Catalytic Intermediate:** Representing the actual protonated/reactive species directly undergoing bond making/breaking (`+1` iminium for AmDH reductive amination, deprotonated carboxylate for nylon oligomers, reduced `NAI` for ADH reduction) is essential for accurate Boltz-2 pose orientation.

@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enzyme–Substrate Co-Design: Nylon Oligomer ω-Amine → ω-Hydroxyl Cascade</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --green: #15803d;
+    --green-soft: #f0fdf4;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+    color: #fff;
+    padding: 2.8rem 1.5rem 2.4rem;
+    border-bottom: 4px solid #38bdf8;
+  }
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+  header h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  header p.subtitle {
+    margin: 0;
+    max-width: 820px;
+    color: #cbd5e1;
+    font-size: 1.05rem;
+  }
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .pill {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.14);
+    color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.65rem 0;
+  }
+  nav.toc .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  nav.toc a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav.toc a:hover { color: var(--accent); }
+  main { padding: 2rem 0 4rem; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.38rem;
+    color: var(--ink);
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.45rem;
+  }
+  h3 {
+    margin: 1.4rem 0 0.55rem;
+    font-size: 1.08rem;
+    color: #1e293b;
+  }
+  p { margin: 0.55rem 0; color: #334155; }
+  ul, ol { margin: 0.5rem 0 0.9rem 1.3rem; color: #334155; }
+  li { margin: 0.3rem 0; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: #f1f5f9;
+    padding: 0.12rem 0.35rem;
+    border-radius: 4px;
+    color: #0f172a;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  .box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.15rem;
+    background: #f8fafc;
+  }
+  .box.blue { background: var(--accent-soft); border-color: #bfdbfe; }
+  .box.green { background: var(--green-soft); border-color: #bbf7d0; }
+  .box.amber { background: var(--amber-soft); border-color: #fde68a; }
+  .box.purple { background: var(--purple-soft); border-color: #ddd6fe; }
+  .box h4 {
+    margin: 0 0 0.4rem;
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.9rem;
+    margin: 1rem 0 1.2rem;
+  }
+  .kpi {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    background: #fff;
+  }
+  .kpi .num {
+    font-size: 1.55rem;
+    font-weight: 750;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .kpi .lbl {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.9rem 0 1.2rem;
+    font-size: 0.87rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+  tr:hover td { background: #f8fafc; }
+  .num-col { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag {
+    display: inline-block;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+  .tag-blue { background: #dbeafe; color: #1e40af; }
+  .tag-green { background: #dcfce7; color: #166534; }
+  .tag-amber { background: #fef3c7; color: #92400e; }
+  .tag-purple { background: #ede9fe; color: #5b21b6; }
+  .diagram-wrap {
+    margin: 1.1rem 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #ffffff;
+    overflow-x: auto;
+  }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 0.85rem 1.1rem;
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0;
+    font-size: 0.93rem;
+  }
+  .callout.warn {
+    border-left-color: var(--amber);
+    background: var(--amber-soft);
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.84rem;
+    padding: 1.5rem 0 2.5rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Iterative Enzyme–Substrate Co-Design Report</h1>
+    <p class="subtitle">
+      General Structural Compatibility &amp; Active-Site Engineering Framework Applied to the
+      Nylon Oligomer &omega;-Amine &rarr; &omega;-Hydroxyl Cascade (PA6 &amp; PA66 Poly(esteramide) Precursors)
+    </p>
+    <div class="meta-bar">
+      <span class="pill">Repository: enzyme-substrate-codesign</span>
+      <span class="pill">Core Package: codesign (v0.5)</span>
+      <span class="pill">Case Study: 12-Enzyme Panel &times; 5 PA6/PA66 Oligomers</span>
+      <span class="pill">Status: All Rounds Complete (R0 &rarr; R2 at 200 steps &times; 5 samples) &bull; Experimental Shortlist Ready</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="container links">
+    <a href="#problem">1. Scientific Scope</a>
+    <a href="#architecture">2. General Pipeline Architecture</a>
+    <a href="#rigor">3. Chemistry, Stereochemistry &amp; QC</a>
+    <a href="#panel">4. 12-Enzyme Panel &amp; Substrates</a>
+    <a href="#iterations">5. Iterative Engineering Strategy</a>
+    <a href="#pilot">6. Pilot Boltz-2 Results</a>
+  </div>
+</nav>
+
+<main class="container">
+
+<!-- SECTION 1 -->
+<section id="problem">
+  <h2>1. Scientific Scope &amp; Target Problem</h2>
+  <p>
+    The overarching goal of this repository is to provide a <strong>general, mechanism-aware structural modeling
+    and iterative enzyme–substrate co-design platform</strong> capable of evaluating any candidate substrate inside
+    any enzyme active site, diagnosing structural and catalytic failure modes, and proposing targeted active-site
+    mutations (and/or substrate modifications) across iterative rounds.
+  </p>
+  <p>
+    Our first real-world application is the enzymatic synthesis of <strong>&omega;-hydroxy acid nylon oligomers</strong>
+    that can be polymerized into <strong>sequence-controlled poly(esteramides)</strong>. Specifically, we need to
+    convert the terminal primary amine (<code>&minus;CH<sub>2</sub>&minus;NH<sub>2</sub></code>) of a PA6 or PA66
+    nylon oligomer into a terminal primary hydroxyl (<code>&minus;CH<sub>2</sub>&minus;OH</code>) via a two-step
+    biocatalytic cascade:
+  </p>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 980 185" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+      <!-- Substrate 1 -->
+      <rect x="10" y="38" width="235" height="76" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+      <text x="127" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Nylon Oligomer &omega;-Amine</text>
+      <text x="127" y="84" text-anchor="middle" font-size="12" font-family="monospace" fill="#0f172a">H&#x2082;N&minus;[PA6 / PA66]&minus;COO&#x207B;</text>
+      <text x="127" y="102" text-anchor="middle" font-size="11" fill="#475569">HH, CG, HHHH, or CGCG</text>
+
+      <!-- Arrow 1 -->
+      <line x1="248" y1="76" x2="368" y2="76" stroke="#1e293b" stroke-width="2.2"/>
+      <polygon points="368,76 358,70 358,82" fill="#1e293b"/>
+      <rect x="255" y="10" width="106" height="54" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+      <text x="308" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">Step 1: Deamination</text>
+      <text x="308" y="45" text-anchor="middle" font-size="10.5" fill="#4c1d95">AmDH (NAD(P)&#x207A;)</text>
+      <text x="308" y="58" text-anchor="middle" font-size="10.5" fill="#4c1d95">or &omega;-TA (PLP)</text>
+      <text x="308" y="96" text-anchor="middle" font-size="10.5" fill="#64748b">&minus;NH&#x2083; or +Pyruvate&rarr;Ala</text>
+
+      <!-- Intermediate -->
+      <rect x="372" y="38" width="235" height="76" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+      <text x="489" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">Intermediate &omega;-Aldehyde</text>
+      <text x="489" y="84" text-anchor="middle" font-size="12" font-family="monospace" fill="#0f172a">O=CH&minus;[PA6 / PA66]&minus;COO&#x207B;</text>
+      <text x="489" y="102" text-anchor="middle" font-size="11" fill="#475569">Achiral terminal carbonyl</text>
+
+      <!-- Arrow 2 -->
+      <line x1="610" y1="76" x2="730" y2="76" stroke="#1e293b" stroke-width="2.2"/>
+      <polygon points="730,76 720,70 720,82" fill="#1e293b"/>
+      <rect x="617" y="16" width="106" height="48" rx="7" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.4"/>
+      <text x="670" y="35" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Step 2: Reduction</text>
+      <text x="670" y="51" text-anchor="middle" font-size="10.5" fill="#14532d">ADH (NAD(P)H)</text>
+      <text x="670" y="96" text-anchor="middle" font-size="10.5" fill="#64748b">+H&#x207B; / +H&#x207A;</text>
+
+      <!-- Product -->
+      <rect x="734" y="38" width="235" height="76" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+      <text x="851" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">&omega;-Hydroxy Nylon Oligomer</text>
+      <text x="851" y="84" text-anchor="middle" font-size="12" font-family="monospace" fill="#0f172a">HO&minus;CH&#x2082;&minus;[PA6 / PA66]&minus;COO&#x207B;</text>
+      <text x="851" y="102" text-anchor="middle" font-size="11" fill="#475569">Poly(esteramide) monomer</text>
+
+      <!-- Bottom comparison note -->
+      <rect x="10" y="132" width="959" height="40" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+      <text x="489" y="150" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">
+        Why this is challenging: Prior ADH/AmDH cascades (Valentino et al., Green Chem. 2025) ran in reverse (diol &rarr; amino alcohol) on C4&ndash;C7 monomers.
+      </text>
+      <text x="489" y="165" text-anchor="middle" font-size="11" fill="#475569">
+        Here we run amine &rarr; alcohol on extended, amide-rich oligomers (14&ndash;34 heavy atoms) carrying a negatively charged remote carboxylate.
+      </text>
+    </svg>
+  </div>
+
+  <div class="grid-2">
+    <div class="box blue">
+      <h4>Synthetic Route 1: Diad Conversion + Ligation (PA66 <code>CG</code> or PA6 <code>HH</code>)</h4>
+      <p>Convert half of the <code>CG</code> diad (adipic acid + hexamethylenediamine) into an &omega;-hydroxy acid, then enzymatically or chemically ligate with unmodified <code>CG</code> to form the hydroxy-terminated <code>CGCG</code> tetrad. Shorter chain length (~17 Å) makes active-site accommodation much more tractable.</p>
+    </div>
+    <div class="box purple">
+      <h4>Synthetic Route 2: Direct Tetramer Conversion (PA6 <code>HHHH</code> or PA66 <code>CGCG</code>)</h4>
+      <p>Hydrolyze PA6 directly to the <code>HHHH</code> tetramer (or synthesize <code>CGCG</code> first), then convert the terminal amine directly on the tetramer (~33 Å extended length). Requires an open exit tunnel and/or distal polar anchoring.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <strong>Thermodynamic Driving Force Note:</strong> Converting amine &rarr; alcohol via <strong>AmDH + ADH</strong> is
+    redox-neutral (hydrogen-borrowing), so equilibrium favors the alcohol only if free <code>NH<sub>3</sub></code> is kept
+    low or removed. By contrast, <strong>&omega;-TA + ADH</strong> couples transamination to an amine acceptor
+    (e.g., pyruvate &rarr; L-alanine) plus NADH regeneration (FDH/GDH), providing a strong thermodynamic pull toward the
+    &omega;-hydroxy product.
+    <div class="box">
+      <h4>R2 Engineered &omega;-TA: <code>PjTA_W58A</code> + <code>PA66_CG</code></h4>
+      <img src="figures/mech_ta_PjTA_W58A_CG.png" alt="PjTA_W58A PA66_CG_amine geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Single gatekeeper mutation <code>W58A</code> (green) opens the dimer pocket for <code>PA66_CG</code>
+        to reach <strong>3.20 Å</strong> from <code>PLP C4A</code> (ipTM 0.961, 0/5 cis).
+      </p>
+    </div>
+    <div class="box">
+      <h4>R2 Engineered ADH: <code>HtADH W49R/V51Q</code> + <code>CGCG</code></h4>
+      <img src="figures/mech_adh_HtADH_W49R_V51Q_CGCG.png" alt="HtADH W49R/V51Q PA66_CGCG_ald geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Pan-oligomer double mutant (<code>R49</code>/<code>Q51</code> in green) cradling the full 33-atom
+        <code>PA66_CGCG</code> tetrad with <code>Zn<sup>2+</sup></code> (2.4 Å) and <code>NAI C4N</code> (3.4 Å).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section id="architecture">
+  <h2>2. General Pipeline Architecture (<code>codesign/</code>)</h2>
+  <p>
+    The iterative co-design engine in <code>codesign/</code> is <strong>100% enzyme-agnostic and decoupled from the
+    nylon case study</strong>. It orchestrates the existing modular toolkit (<code>boltz_cofold</code>,
+    <code>attack_geometry</code>, <code>contact_analysis</code>) inside a closed validation &amp; design loop:
+  </p>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 980 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+      <!-- Stage 1 -->
+      <rect x="10" y="25" width="145" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="82" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">1. Pre-Fold QC</text>
+      <text x="82" y="64" text-anchor="middle" font-size="10" fill="#334155">Sequence, Chains,</text>
+      <text x="82" y="78" text-anchor="middle" font-size="10" fill="#334155">RDKit SMILES, MSA</text>
+
+      <line x1="155" y1="61" x2="180" y2="61" stroke="#334155" stroke-width="1.8"/>
+      <polygon points="180,61 172,56 172,66" fill="#334155"/>
+
+      <!-- Stage 2 -->
+      <rect x="182" y="25" width="145" height="72" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="254" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">2. Batched MSA &amp;</text>
+      <text x="254" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">Boltz-2 Co-Fold</text>
+      <text x="254" y="80" text-anchor="middle" font-size="10" fill="#334155">Fresh MSA, FP32 GPU</text>
+
+      <line x1="327" y1="61" x2="352" y2="61" stroke="#334155" stroke-width="1.8"/>
+      <polygon points="352,61 344,56 344,66" fill="#334155"/>
+
+      <!-- Stage 3 -->
+      <rect x="354" y="25" width="155" height="72" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+      <text x="431" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">3. Post-Fold QC</text>
+      <text x="431" y="64" text-anchor="middle" font-size="10" fill="#334155">Chains/Seq, Metals,</text>
+      <text x="431" y="78" text-anchor="middle" font-size="10" fill="#334155">Bond &amp; Amide Sanity</text>
+
+      <line x1="509" y1="61" x2="534" y2="61" stroke="#334155" stroke-width="1.8"/>
+      <polygon points="534,61 526,56 526,66" fill="#334155"/>
+
+      <!-- Stage 4 -->
+      <rect x="536" y="25" width="195" height="72" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.6"/>
+      <text x="633" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">4. Compatibility Scoring</text>
+      <text x="633" y="63" text-anchor="middle" font-size="10" fill="#334155">SMILES-Agnostic Geometry,</text>
+      <text x="633" y="78" text-anchor="middle" font-size="10" fill="#334155">Head/Linker/Tail Contacts</text>
+
+      <line x1="731" y1="61" x2="756" y2="61" stroke="#334155" stroke-width="1.8"/>
+      <polygon points="756,61 748,56 748,66" fill="#334155"/>
+
+      <!-- Stage 5 -->
+      <rect x="758" y="25" width="210" height="72" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+      <text x="863" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">5. Dual Co-Design Output</text>
+      <text x="863" y="63" text-anchor="middle" font-size="10" fill="#334155">Enzyme Mutants (R1 &amp; R2)</text>
+      <text x="863" y="78" text-anchor="middle" font-size="10" fill="#334155">+ substrate_feedback.json</text>
+
+      <!-- Feedback loop arrow -->
+      <path d="M 863 97 L 863 155 L 82 155 L 82 100" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6,4"/>
+      <polygon points="82,99 77,108 87,108" fill="#1d4ed8"/>
+      <rect x="275" y="138" width="430" height="34" rx="17" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+      <text x="490" y="159" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">
+        Iterative Loop: Retain Top Parents + New Tunnel/Anchor &amp; Combined Mutants
+      </text>
+
+      <!-- External substrate generator hook -->
+      <rect x="275" y="186" width="430" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="490" y="206" text-anchor="middle" font-size="10.8" fill="#475569">
+        Optional Plug-In: External Substrate Generator reads substrate_feedback.json &rarr; writes Round k+1 SMILES
+      </text>
+    </svg>
+  </div>
+
+  <h3>Module Organization</h3>
+  <table>
+    <thead>
+      <tr><th>File</th><th>Responsibility</th><th>Key Functions / Classes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>codesign/models.py</code></td>
+        <td>Schema-versioned (<code>codesign_v1</code>) JSON/YAML contracts</td>
+        <td><code>EnzymeSpec</code>, <code>SubstrateSpec</code>, <code>CompatibilityReport</code>, <code>DesignSuggestion</code>, <code>CodesignRoundState</code></td>
+      </tr>
+      <tr>
+        <td><code>codesign/validation.py</code></td>
+        <td>General pre-fold input QC &amp; post-fold structural validity checks</td>
+        <td><code>validate_cofold_input</code>, <code>validate_cofolded_structure</code>, <code>ValidationResult</code></td>
+      </tr>
+      <tr>
+        <td><code>codesign/compatibility.py</code></td>
+        <td>SMILES-agnostic geometry, spatial role contacts, bottleneck &amp; anchor proposers</td>
+        <td><code>resolve_reactive_geometry</code>, <code>assign_group_roles</code>, <code>find_anchor_candidates</code>, <code>find_steric_bottlenecks</code>, <code>check_amide_planarity</code>, <code>check_productive_orientation</code></td>
+      </tr>
+      <tr>
+        <td><code>codesign/loop.py</code></td>
+        <td>Multi-round orchestration, parent retention, orthogonal double-mutant recombination</td>
+        <td><code>run_codesign_round</code>, <code>run_codesign_campaign</code>, <code>propose_next_round_enzymes</code>, <code>propose_combined_mutants</code></td>
+      </tr>
+      <tr>
+        <td><code>codesign/cli.py</code></td>
+        <td>Standalone CLI entry point (<code>enzyme-codesign</code>)</td>
+        <td><code>evaluate</code>, <code>run-round</code>, <code>run</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Weight-Free Physical Ranking (Hard Gates &rarr; Native Observables)</h3>
+  <p>Candidates are <strong>never</strong> ranked by arbitrary weighted composite blends. Instead, every complex is evaluated against hard physical pass/fail gates and ranked strictly in native physical units (<code>physical_rank_key</code>):</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="num">Gate 1</div><div class="lbl"><strong>Structural Validity</strong><br>Exact chains/sequence, all cofactors &amp; metals, non-collapsed bonds, <code>trans</code> amides</div></div>
+    <div class="kpi"><div class="num">Gate 2</div><div class="lbl"><strong>Clash &amp; Orientation</strong><br>Clash fraction &le; 5% (&lt; 2.2 Å) &amp; productive head-first binding</div></div>
+    <div class="kpi"><div class="num">Gate 3</div><div class="lbl"><strong>Catalytic Geometry</strong><br>Attack distance (Å), angle (&deg;), &amp; Zn<sup>2+</sup>/PLP/relay thresholds</div></div>
+    <div class="kpi"><div class="num">Rank</div><div class="lbl"><strong>Native Units</strong><br>Shortest catalytic <code>Dist (Å)</code> &rarr; satisfied anchors (<code>k/n</code>) &rarr; <code>ligand_iptm</code></div></div>
+    <div class="box">
+      <h4>R2 Engineered &omega;-TA: <code>PjTA_W58A</code> + <code>PA66_CG</code></h4>
+      <img src="figures/mech_ta_PjTA_W58A_CG.png" alt="PjTA_W58A PA66_CG_amine geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Single gatekeeper mutation <code>W58A</code> (green) opens the dimer pocket for <code>PA66_CG</code>
+        to reach <strong>3.20 Å</strong> from <code>PLP C4A</code> (ipTM 0.961, 0/5 cis).
+      </p>
+    </div>
+    <div class="box">
+      <h4>R2 Engineered ADH: <code>HtADH W49R/V51Q</code> + <code>CGCG</code></h4>
+      <img src="figures/mech_adh_HtADH_W49R_V51Q_CGCG.png" alt="HtADH W49R/V51Q PA66_CGCG_ald geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Pan-oligomer double mutant (<code>R49</code>/<code>Q51</code> in green) cradling the full 33-atom
+        <code>PA66_CGCG</code> tetrad with <code>Zn<sup>2+</sup></code> (2.4 Å) and <code>NAI C4N</code> (3.4 Å).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section id="rigor">
+  <h2>3. Chemical, Stereochemical &amp; Structural Validity Safeguards</h2>
+  <div class="grid-2">
+    <div class="box green">
+      <h4>Pre-Fold Input Validation (<code>validate_cofold_input</code>)</h4>
+      <ul>
+        <li><strong>Sequence &amp; Bounds:</strong> Verifies standard 20-AA sequence and checks every <code>protected_residues</code> and geometry <code>resnum</code> is in bounds.</li>
+        <li><strong>Chain Uniqueness:</strong> Prevents chain-ID collisions across primary protein, homodimer chain B, cofactors, metals (<code>Z1</code>/<code>Z2</code>), and substrate.</li>
+        <li><strong>MSA Integrity:</strong> Verifies exact SHA-256 checksum &amp; query-sequence match (<code>valid_msa_csv</code>)—preventing silent MSA transplants.</li>
+        <li><strong>RDKit SMILES Sanitization:</strong> Parses and sanitizes every substrate SMILES before GPU submission.</li>
+      </ul>
+    </div>
+    <div class="box amber">
+      <h4>Post-Fold Structural Validity (<code>validate_cofolded_structure</code>)</h4>
+      <ul>
+        <li><strong>Chain &amp; Sequence Completeness:</strong> Confirms every expected protein chain (including homodimer chain B) matches exact target length &amp; sequence.</li>
+        <li><strong>Cofactor &amp; Metal Presence:</strong> Confirms all cofactors, metals, and substrate atoms exist with finite coordinates.</li>
+        <li><strong>Covalent &amp; Steric Sanity:</strong> Flags collapsed intra-ligand geometry (&lt; 0.85 Å) or severe protein–ligand atomic collapse (&lt; 1.20 Å).</li>
+        <li><strong>Stereochemistry &amp; Orientation:</strong> Enforces internal nylon <code>trans</code>-amide planarity (<code>|&omega;| &ge; 150&deg;</code>) and productive head-first orientation (reactive head closer to catalyst than distal tail).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Key Biochemical Refinements Applied to the Panel</h3>
+  <ul>
+    <li><strong>Physiological Charges (pH 7.5&ndash;9.0):</strong> All distal carboxylic acids are modeled as deprotonated carboxylates (<code>-C(=O)[O-]</code>, formal charge &minus;1) so Boltz-2 properly recognizes electrostatic salt bridges with <code>Arg</code>/<code>Lys</code>. Attacking primary amines are modeled neutral (<code>N...</code>) to represent the catalytically competent nucleophilic state.</li>
+    <li><strong>Exact Cofactor Redox States:</strong> Step 2 ADHs use <strong>reduced</strong> <code>NAI</code> (NADH) or <code>NDP</code> (NADPH) (puckered <em>sp</em><sup>3</sup> hydride donor), whereas Step 1A AmDHs use <strong>oxidized</strong> <code>NAD</code> or <code>NAP</code>.</li>
+    <li><strong>Complete Metal &amp; Oligomeric Assemblies:</strong> Medium-chain 2-Zn ADHs include <strong>both <code>ZN</code> ions</strong> (<code>Z1</code> catalytic + <code>Z2</code> structural Cys<sub>4</sub>) with wildcard <code>Zn&middot;&middot;&middot;O_aldehyde &le; 2.8 Å</code> checking. All four &omega;-TAs are modeled as <strong>obligate homodimers</strong> (<code>A + B</code>) from Round 0 because their active sites span the dimer interface. Top Round 2 ADH/AmDH hits will also be verified as homodimers to check exit-tunnel rims.</li>
+    <li><strong>SMILES-Agnostic Atom Resolution:</strong> Boltz-2 assigns arbitrary atom names (<code>C14</code>, <code>O11</code>, etc.) to SMILES ligands. <code>resolve_reactive_geometry</code> resolves the terminal aldehyde <code>C=O</code> (distinguishing it from internal amide <code>C=O</code>) and terminal primary amine <code>N</code> / &alpha;-C directly from the 3D covalent graph.</li>
+  </ul>
+</section>
+
+<!-- SECTION 4 -->
+<section id="panel">
+  <h2>4. Curated 12-Enzyme Panel &amp; 5-Substrate Matrix</h2>
+
+  <h3>Step 1A: Amine Dehydrogenases (AmDH — Redox-Neutral Partner for ADH)</h3>
+  <table>
+    <thead>
+      <tr><th>Enzyme ID</th><th>Source / Structure</th><th>Cofactor</th><th>Oligomeric State (R0)</th><th>Protected Catalytic/Motif Sites</th><th>Selection Rationale</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>BbPhAmDH_WT</code></td>
+        <td><em>B. badius</em> PheDH K78S/N277L (<code>Q59224</code>)</td>
+        <td><span class="tag tag-purple">NAD</span></td>
+        <td>Monomer (homodimer R2)</td>
+        <td><code>66, 78, 125, 185, 187, 190, 277</code></td>
+        <td>Canonical engineered AmDH family used in ADH/AmDH diol cascades</td>
+      </tr>
+      <tr>
+        <td><code>MsmeAmDH_WT</code></td>
+        <td><em>Microbacterium</em> sp. (<code>6IAQ</code>)</td>
+        <td><span class="tag tag-purple">NAP</span></td>
+        <td>Monomer (homodimer R2)</td>
+        <td><code>10, 12, 14, 103, 104, 165, 166</code></td>
+        <td>Native AmDH scaffold with distinct aliphatic pocket geometry</td>
+      </tr>
+      <tr>
+        <td><code>CfusAmDH_WT</code></td>
+        <td><em>C. fuscus</em> (<code>6IAU</code>)</td>
+        <td><span class="tag tag-purple">NAP</span></td>
+        <td>Monomer (homodimer R2)</td>
+        <td><code>11, 13, 16, 107, 108, 167, 168</code></td>
+        <td>Well-characterized native AmDH baseline (piloted in R0)</td>
+      </tr>
+      <tr>
+        <td><code>MATOUAmDH2_WT</code></td>
+        <td>Metagenome (<code>7R09</code>)</td>
+        <td><span class="tag tag-purple">NAP</span></td>
+        <td>Monomer (homodimer R2)</td>
+        <td><code>10, 12, 105, 106, 165, 166</code></td>
+        <td>Broader substrate scope than <code>CfusAmDH</code> for extended aliphatic chains</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Step 1B: &omega;-Transaminases (&omega;-TA — PLP-Dependent Homodimers)</h3>
+  <table>
+    <thead>
+      <tr><th>Enzyme ID</th><th>Source / Structure</th><th>Cofactor</th><th>Oligomeric State (R0)</th><th>Protected Catalytic/Cup Sites</th><th>Selection Rationale</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>CvTA_WT</code></td>
+        <td><em>C. violaceum</em> (<code>4A6T</code>, Fold-I)</td>
+        <td><span class="tag tag-amber">PLP</span></td>
+        <td><strong>Homodimer (A+B)</strong></td>
+        <td><code>118, 120, 121, 259, 288, 320, 322</code></td>
+        <td>Strong pilot hit on <code>PA6_HH</code> (4.13 Å) &amp; <code>PA66_CG</code> (4.14 Å)</td>
+      </tr>
+      <tr>
+        <td><code>PjTA_WT</code></td>
+        <td><em>P. jessenii</em> (<code>6TB1</code>, Fold-I)</td>
+        <td><span class="tag tag-amber">PLP</span></td>
+        <td><strong>Homodimer (A+B)</strong></td>
+        <td><code>117, 119, 120, 258, 287, 319, 321</code></td>
+        <td><strong>Natively evolved for 6-aminohexanoate</strong> (nylon-6 monomer)</td>
+      </tr>
+      <tr>
+        <td><code>VfTA_WT</code></td>
+        <td><em>V. fluvialis</em> (<code>4E3Q</code>, Fold-I)</td>
+        <td><span class="tag tag-amber">PLP</span></td>
+        <td><strong>Homodimer (A+B)</strong></td>
+        <td><code>116, 118, 119, 256, 285, 317, 319</code></td>
+        <td>Classic aliphatic &omega;-amino acid transaminase scaffold</td>
+      </tr>
+      <tr>
+        <td><code>ATA117_WT</code></td>
+        <td><em>Arthrobacter</em> sp. (<code>3WWH</code>, Fold-IV)</td>
+        <td><span class="tag tag-amber">PLP</span></td>
+        <td><strong>Homodimer (A+B)</strong></td>
+        <td><code>188, 221, 246, 247, 275</code></td>
+        <td>Completely distinct Fold-IV (<em>R</em>)-TA pocket architecture</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Step 2: Alcohol Dehydrogenases (ADH — &omega;-Aldehyde &rarr; &omega;-Hydroxyl)</h3>
+  <table>
+    <thead>
+      <tr><th>Enzyme ID</th><th>Source / Structure</th><th>Cofactors / Metals</th><th>Oligomeric State (R0)</th><th>Extra Catalytic Metrics</th><th>Selection Rationale</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>HtADH_WT</code></td>
+        <td><em>G. stearothermophilus</em> (<code>1RJW</code>)</td>
+        <td><span class="tag tag-green">NAI</span> + <code>2&times;ZN</code></td>
+        <td>Monomer (homodimer R2)</td>
+        <td><code>Zn&middot;&middot;&middot;O &le; 2.8 Å</code>, <code>T40 OG1</code></td>
+        <td>Thermostable ADH; docked all 4 aldehydes (3.35&ndash;3.54 Å) in pilot</td>
+      </tr>
+      <tr>
+        <td><code>ADHA_WT</code></td>
+        <td><em>R. ruber</em> (<code>2XAA</code>)</td>
+        <td><span class="tag tag-green">NAI</span> + <code>2&times;ZN</code></td>
+        <td>Monomer (homodimer R2)</td>
+        <td><code>Zn&middot;&middot;&middot;O &le; 2.8 Å</code>, <code>S40 OG</code></td>
+        <td>Famous wide, open active-site funnel for bulky substrates</td>
+      </tr>
+      <tr>
+        <td><code>HLADH_WT</code></td>
+        <td>Horse liver (<code>1HLD</code>)</td>
+        <td><span class="tag tag-green">NAI</span> + <code>2&times;ZN</code></td>
+        <td>Monomer (homodimer R2)</td>
+        <td><code>Zn&middot;&middot;&middot;O &le; 2.8 Å</code>, <code>S48 OG</code></td>
+        <td>Broad-specificity long hydrophobic tunnel ideal for aliphatic chains</td>
+      </tr>
+      <tr>
+        <td><code>LbADH_WT</code></td>
+        <td><em>L. brevis</em> (<code>1ZK4</code>, SDR)</td>
+        <td><span class="tag tag-green">NDP</span> (metal-free)</td>
+        <td>Monomer (homodimer R2)</td>
+        <td><code>Y155 OH &le; 3.8 Å</code></td>
+        <td>Independent metal-free SDR fold with <code>Ser-Tyr-Lys</code> triad</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Substrate Panel (5 PA6 &amp; PA66 Oligomers, Deprotonated Carboxylates)</h3>
+  <table>
+    <thead>
+      <tr><th>Substrate ID</th><th>Class / Length</th><th>Role</th><th>Step 1 Amine SMILES</th><th>Step 2 Aldehyde SMILES</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>PA6_H</code></td><td>PA6 Monomer</td><td><span class="tag tag-blue">Control</span></td>
+        <td><code>NCCCCCC(=O)[O-]</code></td><td><code>O=CCCCCC(=O)[O-]</code></td>
+      </tr>
+      <tr>
+        <td><code>PA6_HH</code></td><td>PA6 Dimer</td><td><span class="tag tag-blue">Short Oligomer</span></td>
+        <td><code>NCCCCCC(=O)NCCCCCC(=O)[O-]</code></td><td><code>O=CCCCCC(=O)NCCCCCC(=O)[O-]</code></td>
+      </tr>
+      <tr>
+        <td><code>PA66_CG</code></td><td>PA66 Diad</td><td><span class="tag tag-green">Route 1 Target</span></td>
+        <td><code>NCCCCCCNC(=O)CCCCC(=O)[O-]</code></td><td><code>O=CCCCCCNC(=O)CCCCC(=O)[O-]</code></td>
+      </tr>
+      <tr>
+        <td><code>PA6_HHHH</code></td><td>PA6 Tetramer</td><td><span class="tag tag-purple">Route 2 Target</span></td>
+        <td><code>NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)[O-]</code></td><td><code>O=CCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)[O-]</code></td>
+      </tr>
+      <tr>
+        <td><code>PA66_CGCG</code></td><td>PA66 Tetrad</td><td><span class="tag tag-purple">Route 2 Target</span></td>
+        <td><code>NCCCCCCNC(=O)CCCCC(=O)NCCCCCCNC(=O)CCCCC(=O)[O-]</code></td><td><code>O=CCCCCCNC(=O)CCCCC(=O)NCCCCCCNC(=O)CCCCC(=O)[O-]</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Final Round 2 Validation (<code>200 steps &times; 5 samples</code>) &amp; Experimental Shortlist</h3>
+  <div class="diagram-wrap" style="text-align:center;">
+    <img src="figures/step1_r2_pjta_validation.png" alt="Step 1 Round 2 Holo 2xPLP PjTA Validation" style="width:100%;max-width:860px;border-radius:6px;margin-bottom:1.1rem;">
+    <img src="figures/step2_r2_progression.png" alt="Step 2 Round 2 Double Mutant Progression" style="width:100%;max-width:1040px;border-radius:6px;">
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Target Route</th><th>Step 1 (&omega;-Amine &rarr; &omega;-Aldehyde)</th><th>Step 2 (&omega;-Aldehyde &rarr; &omega;-Hydroxyl)</th><th>Key Physical Metrics (R2, 5 Samples)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f0fdf4;">
+        <td><strong>Route 1: PA66 <code>CG</code> Diad</strong></td>
+        <td><strong><code>PjTA_WT_W58A</code></strong> (<code>6TB1</code>)</td>
+        <td><strong><code>HtADH_WT_W49R_I285R</code></strong> (<code>1RJW</code>) or <strong><code>W49R_V51Q</code></strong></td>
+        <td>S1: <strong>3.20 Å</strong>, ipTM 0.961, 0/5 cis &bull; S2: <strong>3.34 Å / 86.7&deg;</strong>, Zn 2.30 Å, ipTM 0.979, 0/5 cis</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong>Route 2A: PA6 <code>HHHH</code> Tetramer</strong></td>
+        <td><strong><code>PjTA_WT_M419Q</code></strong> or <strong><code>PjTA_WT</code></strong></td>
+        <td><strong><code>ADHA_WT_Y54S_A273R</code></strong> (<code>2XAA</code>) or <strong><code>HtADH W49R_V51Q</code></strong></td>
+        <td>S1: <strong>3.48 Å</strong>, ipTM 0.934, 0/5 cis &bull; S2: <strong>3.25 Å / 84.6&deg;</strong>, Zn 2.28 Å, ipTM 0.945, 0/5 cis</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong>Route 2B: PA66 <code>CGCG</code> Tetrad</strong></td>
+        <td><strong><code>PjTA_WT</code></strong> (<code>6TB1</code>)</td>
+        <td><strong><code>HtADH_WT_W49R_V51Q</code></strong> or <strong><code>ADHA Y54S_I271Q</code></strong></td>
+        <td>S1: <strong>3.76 Å</strong>, ipTM 0.945, 0/5 cis &bull; S2: <strong>3.45 Å / 84.3&deg;</strong>, Zn 2.53 Å, ipTM 0.937, 0/5 cis</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SECTION 5 -->
+<section id="iterations">
+  <h2>5. Iterative Engineering Strategy (Round 0 &rarr; Round 2)</h2>
+  <div class="grid-3">
+    <div class="box blue">
+      <h4>Round 0: WT Panel Discovery</h4>
+      <p><strong>Matrix:</strong> 12 WT enzymes &times; 5 substrates = 60 pairs (3 Boltz-2 samples each).</p>
+      <p><strong>Focus:</strong> Rank starting scaffolds separately for the <code>CG</code> diad route vs. <code>HHHH</code>/<code>CGCG</code> tetramer route, and diagnose exact steric bottlenecks vs. missing polar anchors.</p>
+    </div>
+    <div class="box purple">
+      <h4>Round 1: Single-Site Engineering</h4>
+      <p><strong>Matrix:</strong> Top 2&ndash;3 scaffolds/step + retained WT parents &times; focus oligomers (<code>PA66_CG</code>, <code>PA6_HHHH</code>, <code>PA66_CGCG</code>).</p>
+      <p><strong>Focus:</strong> Apply auto-proposed single mutations for (1) tunnel steric relief (<code>A/G/V/S/T</code>) and (2) distal carboxylate/amide anchoring (<code>R/K</code>, <code>Q/N/S/T</code>) with fresh per-variant MSAs.</p>
+    </div>
+    <div class="box green">
+      <h4>Round 2: Multi-Site &amp; Final QC</h4>
+      <p><strong>Matrix:</strong> Orthogonal double mutants (<code>propose_combined_mutants</code>) + top single hits.</p>
+      <p><strong>Focus:</strong> Combine tunnel opening + distal anchoring, validate with <strong>5 diffusion samples</strong>, <strong>homodimer checks</strong> on ADHs/AmDHs, WT backbone/motif RMSD, and compile the final wet-lab shortlist.</p>
+    </div>
+    <div class="box">
+      <h4>R2 Engineered &omega;-TA: <code>PjTA_W58A</code> + <code>PA66_CG</code></h4>
+      <img src="figures/mech_ta_PjTA_W58A_CG.png" alt="PjTA_W58A PA66_CG_amine geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Single gatekeeper mutation <code>W58A</code> (green) opens the dimer pocket for <code>PA66_CG</code>
+        to reach <strong>3.20 Å</strong> from <code>PLP C4A</code> (ipTM 0.961, 0/5 cis).
+      </p>
+    </div>
+    <div class="box">
+      <h4>R2 Engineered ADH: <code>HtADH W49R/V51Q</code> + <code>CGCG</code></h4>
+      <img src="figures/mech_adh_HtADH_W49R_V51Q_CGCG.png" alt="HtADH W49R/V51Q PA66_CGCG_ald geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Pan-oligomer double mutant (<code>R49</code>/<code>Q51</code> in green) cradling the full 33-atom
+        <code>PA66_CGCG</code> tetrad with <code>Zn<sup>2+</sup></code> (2.4 Å) and <code>NAI C4N</code> (3.4 Å).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6 -->
+<section id="pilot">
+  <h2>6. Completed Pilot Benchmark Results (Round 0 &rarr; Round 1)</h2>
+  <p>
+    Before scaling to the 12-enzyme panel, we ran a live Boltz-2 pilot on 3 initial scaffolds
+    (<code>CfusAmDH_WT</code>, <code>CvTA_WT</code>, <code>HtADH_WT</code>) across 4 substrates to verify the
+    full automated co-design loop end-to-end. Key quantitative outcomes:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Step &amp; Round</th><th>Complex</th><th class="num-col">Overall</th>
+        <th class="num-col">Geom</th><th class="num-col">Anchor</th>
+        <th class="num-col">Conf</th><th class="num-col">Dist (Å)</th><th>Key Takeaway</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Step 1 &bull; R0</td><td><code>CvTA_WT__PA6_HH_amine</code></td>
+        <td class="num-col">0.838</td><td class="num-col">0.997</td><td class="num-col">0.250</td>
+        <td class="num-col">0.925</td><td class="num-col">4.13</td>
+        <td>WT &omega;-TA accepts PA6 dimer directly at PLP C4A; gatekeeper <code>W60</code> flagged</td>
+      </tr>
+      <tr>
+        <td>Step 1 &bull; R0</td><td><code>CvTA_WT__PA66_CG_amine</code></td>
+        <td class="num-col">0.822</td><td class="num-col">0.997</td><td class="num-col">0.167</td>
+        <td class="num-col">0.934</td><td class="num-col">4.14</td>
+        <td>WT &omega;-TA accepts PA66 <code>CG</code> diad directly at PLP C4A</td>
+      </tr>
+      <tr>
+        <td>Step 1 &bull; R0</td><td><code>CvTA_WT__PA6_HHHH_amine</code></td>
+        <td class="num-col">0.666</td><td class="num-col">0.450</td><td class="num-col">0.525</td>
+        <td class="num-col">0.875</td><td class="num-col">13.52</td>
+        <td>PA6 tetramer pushed out of WT pocket; auto-proposed <code>W60A/G</code></td>
+      </tr>
+      <tr>
+        <td><strong>Step 1 &bull; R1</strong></td><td><strong><code>CvTA_WT_W60G__PA6_HHHH_amine</code></strong></td>
+        <td class="num-col">0.617</td><td class="num-col">0.450</td><td class="num-col">0.250</td>
+        <td class="num-col"><strong>0.914</strong></td><td class="num-col"><strong>10.19</strong></td>
+        <td>Pulled tetramer <strong>3.33 Å closer</strong>; revealed 2nd-shell roof (<code>F22/Y153/Y168</code>)</td>
+      </tr>
+      <tr>
+        <td>Step 1 &bull; R0</td><td><code>CfusAmDH_WT__PA66_CG_amine</code></td>
+        <td class="num-col">0.643</td><td class="num-col">0.386</td><td class="num-col">0.500</td>
+        <td class="num-col">0.922</td><td class="num-col">22.26</td>
+        <td>Native <code>CfusAmDH</code> excludes oligomers (only binds monomer at 5.24 Å)</td>
+      </tr>
+      <tr>
+        <td>Step 2 &bull; R0</td><td><code>HtADH_WT__PA66_CG_ald</code></td>
+        <td class="num-col">0.806</td><td class="num-col">0.776</td><td class="num-col">0.500</td>
+        <td class="num-col">0.972</td><td class="num-col">3.54</td>
+        <td>Productive hydride-transfer distance; auto-proposed <code>I285R/K</code>, <code>W49R</code></td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong>Step 2 &bull; R1</strong></td><td><strong><code>HtADH_WT_I285R__PA66_CG_ald</code></strong></td>
+        <td class="num-col"><strong>0.851</strong></td><td class="num-col"><strong>0.783</strong></td><td class="num-col"><strong>0.708</strong></td>
+        <td class="num-col"><strong>0.975</strong></td><td class="num-col"><strong>3.45</strong></td>
+        <td><strong>+0.208 polar anchoring</strong> &amp; tighter geometry via Arg285 distal carboxylate grab</td>
+      </tr>
+      <tr>
+        <td><strong>Step 2 &bull; R1</strong></td><td><strong><code>HtADH_WT_I285R__PA6_HHHH_ald</code></strong></td>
+        <td class="num-col">0.768</td><td class="num-col"><strong>0.814</strong></td><td class="num-col">0.250</td>
+        <td class="num-col">0.947</td><td class="num-col"><strong>3.30</strong></td>
+        <td>Tightest tetramer hydride distance (3.30 Å, 95.8&deg;; <code>W49R</code> reached 97.1&deg;)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout" style="border-left-color:#15803d;background:#f0fdf4;">
+    <strong>Campaign Complete (Rounds 0 &rarr; 2):</strong>
+    All 3 iterative rounds are complete: <strong>Round 0</strong> (60 WT complexes across 12 scaffolds),
+    <strong>Round 1</strong> (54 single-site mutant complexes), and <strong>Round 2</strong> (33 high-precision
+    <code>200 steps &times; 5 samples</code> complexes = 165 models). Every target route
+    (<code>PA66_CG</code> diad, <code>PA6_HHHH</code> tetramer, and <code>PA66_CGCG</code> tetrad) now has a
+    validated, clash-free, <code>trans</code>-amide two-step enzyme cascade.
+  </div>
+
+  <h3>Live Phase 1 — Step 1 Round 0: 4 AmDHs + 4 Homodimeric &omega;-TAs &times; 5 Oligomers (40 Complexes)</h3>
+  <div class="diagram-wrap" style="text-align:center;">
+    <img src="figures/step1_r0_panel.png" alt="Step 1 Round 0 8-Enzyme Panel Distance Heatmap" style="width:100%;max-width:960px;border-radius:6px;">
+  </div>
+  <ul>
+    <li><strong>Direct PA6 <code>HHHH</code> Tetramer Breakthrough:</strong> Homodimeric <code>PjTA_WT</code> (<em>P. jessenii</em> <code>6TB1</code>, natively evolved for nylon-6 monomer 6-aminohexanoate) already accepts the full <strong><code>PA6_HHHH_amine</code> tetramer</strong> at <strong>3.45 Å</strong> from <code>PLP C4A</code> (<code>Clash = 0.000</code>, <code>ligand_iptm = 0.916</code>, <strong>Compatible = YES</strong>).</li>
+    <li><strong>Redox-Neutral AmDH Leader:</strong> <code>MsmeAmDH_WT</code> (<code>6IAQ</code>) outperforms all other AmDHs across every oligomer: <strong>3.67 Å</strong> on <code>PA6_H</code> (<code>Compatible = YES</code>), <strong>4.46 Å</strong> (99.4&deg;) on <code>PA6_HH</code>, <strong>4.65 Å</strong> (95.1&deg;, <code>ligand_iptm = 0.934</code>) on <code>PA66_CG</code>, <strong>5.93 Å</strong> on <code>PA6_HHHH</code>, and <strong>6.36 Å</strong> on <code>PA66_CGCG</code>—with bulky aromatic tunnel gatekeepers <code>F199</code>, <code>W141</code>, <code>R181</code>, <code>W189</code> targeted in Round 1.</li>
+  </ul>
+
+  <h3>Live Phase 1 — Step 2 Round 0: Full 4-ADH &times; 5-Oligomer Panel (20 Complexes)</h3>
+  <div class="diagram-wrap" style="text-align:center;">
+    <img src="figures/step2_r0_adh_panel.png" alt="Step 2 Round 0 ADH Panel Heatmap and Catalytic Trajectory" style="width:100%;max-width:1040px;border-radius:6px;">
+  </div>
+  <p>
+    Modeled with <strong>reduced <code>NAI</code>/<code>NDP</code></strong>, <strong>2&times;Zn<sup>2+</sup></strong> (2-Zn ADHs),
+    deprotonated <code>[O-]</code> carboxylates, and metal-excluded clash checks. Ranked strictly by hard physical gates
+    and native catalytic distance (<code>physical_rank_key</code>):
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Complex</th><th>Compatible</th><th class="num-col">Dist (Å)</th><th class="num-col">Angle (&deg;)</th>
+        <th class="num-col">Clash</th><th>Zn<sup>2+</sup> / Proton Relay (Å)</th><th class="num-col">ligand_iptm</th><th>QC / Failure Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f0fdf4;">
+        <td><strong><code>ADHA_WT__PA66_CG_ald</code></strong></td><td><span class="tag tag-green">YES</span></td>
+        <td class="num-col"><strong>3.22</strong></td><td class="num-col">83.7</td><td class="num-col">0.000</td>
+        <td>Zn 2.25 &bull; S40 3.05</td><td class="num-col"><strong>0.977</strong></td><td>Clean <code>trans</code> amides (0/3 cis)</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong><code>HLADH_WT__PA6_HHHH_ald</code></strong></td><td><span class="tag tag-green">YES</span></td>
+        <td class="num-col"><strong>3.22</strong></td><td class="num-col">81.7</td><td class="num-col">0.000</td>
+        <td>Zn 2.16 &bull; S48 2.62</td><td class="num-col"><strong>0.953</strong></td><td>Clean <code>trans</code> amides (0/3 cis)</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong><code>ADHA_WT__PA6_HH_ald</code></strong></td><td><span class="tag tag-green">YES</span></td>
+        <td class="num-col"><strong>3.24</strong></td><td class="num-col">84.1</td><td class="num-col">0.000</td>
+        <td>Zn 2.27 &bull; S40 3.01</td><td class="num-col"><strong>0.978</strong></td><td>1/3 poses cis-amide</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong><code>ADHA_WT__PA6_HHHH_ald</code></strong></td><td><span class="tag tag-green">YES</span></td>
+        <td class="num-col"><strong>3.28</strong></td><td class="num-col">81.7</td><td class="num-col">0.000</td>
+        <td>Zn 2.29 &bull; S40 3.03</td><td class="num-col"><strong>0.950</strong></td><td>Clean <code>trans</code> amides (0/3 cis)</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong><code>HtADH_WT__PA6_HHHH_ald</code></strong></td><td><span class="tag tag-green">YES</span></td>
+        <td class="num-col"><strong>3.36</strong></td><td class="num-col">86.8</td><td class="num-col">0.000</td>
+        <td>Zn 2.47 &bull; T40 2.80</td><td class="num-col"><strong>0.951</strong></td><td>Clean <code>trans</code> amides (0/3 cis)</td>
+      </tr>
+      <tr>
+        <td><code>LbADH_WT__PA6_HH_ald</code></td><td><span class="tag tag-amber">YES*</span></td>
+        <td class="num-col">3.25</td><td class="num-col">94.5</td><td class="num-col">0.000</td>
+        <td>Y155 3.25 (SDR)</td><td class="num-col">0.958</td><td>1/3 poses cis-amide</td>
+      </tr>
+      <tr>
+        <td><code>LbADH_WT__PA66_CG_ald</code></td><td><span class="tag tag-amber">YES*</span></td>
+        <td class="num-col">3.44</td><td class="num-col">90.3</td><td class="num-col">0.000</td>
+        <td>Y155 3.49 (SDR)</td><td class="num-col">0.965</td><td><strong>3/3 poses cis-amide (&minus;10.3&deg;)</strong></td>
+      </tr>
+      <tr>
+        <td><code>LbADH_WT__PA6_HHHH_ald</code></td><td><span class="tag tag-amber">YES*</span></td>
+        <td class="num-col">3.68</td><td class="num-col">80.4</td><td class="num-col">0.000</td>
+        <td>Y155 3.10 (SDR)</td><td class="num-col">0.918</td><td><strong>3/3 poses cis-amide</strong></td>
+      </tr>
+      <tr>
+        <td><code>HLADH_WT__PA66_CG_ald</code></td><td><span class="tag">NO</span></td>
+        <td class="num-col">3.33</td><td class="num-col">73.5</td><td class="num-col">0.000</td>
+        <td>Zn 2.13 &bull; S48 2.71</td><td class="num-col">0.987</td><td>Angle 73.5&deg; &lt; 80&deg;</td>
+      </tr>
+      <tr>
+        <td><code>HtADH_WT__PA66_CGCG_ald</code></td><td><span class="tag">NO</span></td>
+        <td class="num-col">3.35</td><td class="num-col">88.4</td><td class="num-col">0.000</td>
+        <td>Zn 3.03 &bull; T40 2.94</td><td class="num-col">0.947</td><td>Zn&middot;&middot;&middot;O 3.03 Å &gt; 2.8 Å (1/3 cis)</td>
+      </tr>
+      <tr>
+        <td><code>ADHA_WT__PA66_CGCG_ald</code></td><td><span class="tag">NO</span></td>
+        <td class="num-col">3.38</td><td class="num-col">75.5</td><td class="num-col">0.000</td>
+        <td>Zn &bull; S40</td><td class="num-col">0.941</td><td>Angle 75.5&deg; &lt; 80&deg;</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Final Round 2 Validation (<code>200 steps &times; 5 samples</code>) &amp; Experimental Shortlist</h3>
+  <div class="diagram-wrap" style="text-align:center;">
+    <img src="figures/step1_r2_pjta_validation.png" alt="Step 1 Round 2 Holo 2xPLP PjTA Validation" style="width:100%;max-width:860px;border-radius:6px;margin-bottom:1.1rem;">
+    <img src="figures/step2_r2_progression.png" alt="Step 2 Round 2 Double Mutant Progression" style="width:100%;max-width:1040px;border-radius:6px;">
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Target Route</th><th>Step 1 (&omega;-Amine &rarr; &omega;-Aldehyde)</th><th>Step 2 (&omega;-Aldehyde &rarr; &omega;-Hydroxyl)</th><th>Key Physical Metrics (R2, 5 Samples)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f0fdf4;">
+        <td><strong>Route 1: PA66 <code>CG</code> Diad</strong></td>
+        <td><strong><code>PjTA_WT_W58A</code></strong> (<code>6TB1</code>)</td>
+        <td><strong><code>HtADH_WT_W49R_I285R</code></strong> (<code>1RJW</code>) or <strong><code>W49R_V51Q</code></strong></td>
+        <td>S1: <strong>3.20 Å</strong>, ipTM 0.961, 0/5 cis &bull; S2: <strong>3.34 Å / 86.7&deg;</strong>, Zn 2.30 Å, ipTM 0.979, 0/5 cis</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong>Route 2A: PA6 <code>HHHH</code> Tetramer</strong></td>
+        <td><strong><code>PjTA_WT_M419Q</code></strong> or <strong><code>PjTA_WT</code></strong></td>
+        <td><strong><code>ADHA_WT_Y54S_A273R</code></strong> (<code>2XAA</code>) or <strong><code>HtADH W49R_V51Q</code></strong></td>
+        <td>S1: <strong>3.48 Å</strong>, ipTM 0.934, 0/5 cis &bull; S2: <strong>3.25 Å / 84.6&deg;</strong>, Zn 2.28 Å, ipTM 0.945, 0/5 cis</td>
+      </tr>
+      <tr style="background:#f0fdf4;">
+        <td><strong>Route 2B: PA66 <code>CGCG</code> Tetrad</strong></td>
+        <td><strong><code>PjTA_WT</code></strong> (<code>6TB1</code>)</td>
+        <td><strong><code>HtADH_WT_W49R_V51Q</code></strong> or <strong><code>ADHA Y54S_I271Q</code></strong></td>
+        <td>S1: <strong>3.76 Å</strong>, ipTM 0.945, 0/5 cis &bull; S2: <strong>3.45 Å / 84.3&deg;</strong>, Zn 2.53 Å, ipTM 0.937, 0/5 cis</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SECTION 7 -->
+<section id="visualizations">
+  <h2>7. 3D Active-Site Reaction Geometry Visualizations (PyMOL)</h2>
+  <p>
+    Ray-traced PyMOL snapshots directly from our Round 0 Boltz-2 co-folded structures show how each enzyme class
+    positions the substrate relative to its reactive cofactor and catalytic residues
+    (<strong>blue</strong> = nylon oligomer, <strong>orange</strong> = cofactor <code>NAI</code>/<code>NAD</code>/<code>PLP</code>,
+    <strong>magenta</strong> = catalytic Zn<sup>2+</sup>, <strong>green</strong> = catalytic assist residue,
+    <strong>orange dash</strong> = primary reaction vector):
+  </p>
+  <div class="grid-3">
+    <div class="box">
+      <h4>ADH: <code>ADHA_WT</code> + <code>PA66_CG_ald</code></h4>
+      <img src="figures/mech_adh_ADHA_CG.png" alt="ADHA_WT PA66_CG_ald reaction geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Productive hydride-transfer complex: <code>NAI C4N&middot;&middot;&middot;C=O</code> at <strong>3.2 Å</strong>,
+        catalytic <strong>Zn<sup>2+</sup></strong> (magenta) + <code>S40 OG</code> proton relay (<strong>3.0 Å</strong>, green),
+        with the <code>PA66_CG</code> chain exiting cleanly through the wide funnel in <code>trans</code>-amide geometry.
+      </p>
+    </div>
+    <div class="box">
+      <h4>AmDH: <code>MsmeAmDH_WT</code> + <code>PA66_CG_amine</code></h4>
+      <img src="figures/mech_amdh_MsmeAmDH_CG.png" alt="MsmeAmDH_WT PA66_CG_amine reaction geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Redox-neutral AmDH champion: <code>PA66_CG</code> terminal <code>C&alpha;</code> approaches oxidized
+        <code>NAP C4N</code> at <strong>4.1 Å</strong> (model 0; mean 4.65 Å, 95.1&deg;) while passing directly
+        between aromatic gatekeepers <code>W141</code> and <code>F199</code> (targeted in Round 1).
+      </p>
+    </div>
+    <div class="box">
+      <h4>&omega;-TA Homodimer: <code>PjTA_WT</code> + <code>PA6_HHHH_amine</code></h4>
+      <img src="figures/mech_ta_PjTA_HHHH.png" alt="PjTA_WT homodimer PA6_HHHH_amine geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        <strong>WT PA6 tetramer hit:</strong> <code>PA6_HHHH</code> terminal amine sits <strong>3.1 Å</strong> (model 0;
+        mean 3.45 Å) directly beneath <code>PLP C4A</code> beside catalytic <code>K287</code> (green) at the
+        Chain A (slate) / Chain B (wheat) dimer interface.
+      </p>
+    </div>
+    <div class="box">
+      <h4>R2 Engineered &omega;-TA: <code>PjTA_W58A</code> + <code>PA66_CG</code></h4>
+      <img src="figures/mech_ta_PjTA_W58A_CG.png" alt="PjTA_W58A PA66_CG_amine geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Single gatekeeper mutation <code>W58A</code> (green) opens the dimer pocket for <code>PA66_CG</code>
+        to reach <strong>3.20 Å</strong> from <code>PLP C4A</code> (ipTM 0.961, 0/5 cis).
+      </p>
+    </div>
+    <div class="box">
+      <h4>R2 Engineered ADH: <code>HtADH W49R/V51Q</code> + <code>CGCG</code></h4>
+      <img src="figures/mech_adh_HtADH_W49R_V51Q_CGCG.png" alt="HtADH W49R/V51Q PA66_CGCG_ald geometry" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;">
+      <p style="font-size:0.84rem;margin-top:0.5rem;">
+        Pan-oligomer double mutant (<code>R49</code>/<code>Q51</code> in green) cradling the full 33-atom
+        <code>PA66_CGCG</code> tetrad with <code>Zn<sup>2+</sup></code> (2.4 Å) and <code>NAI C4N</code> (3.4 Å).
+      </p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Generated by the <code>enzyme-substrate-codesign</code> toolkit &bull; Case study: <code>cases/nylon_oligomer_cascade/</code>
+</footer>
+
+</body>
+</html>

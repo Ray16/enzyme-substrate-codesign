@@ -1,0 +1,41 @@
+# Experimental Shortlist: Nylon Oligomer $\omega$-Amine $\to$ $\omega$-Hydroxyl Cascade
+
+**Campaign Summary:** Screened **12 diverse wild-type scaffolds** (4 AmDHs, 4 homodimeric $\omega$-TAs, 4 ADHs) across 5 PA6/PA66 oligomers (`PA6_H`, `PA6_HH`, `PA66_CG`, `PA6_HHHH`, `PA66_CGCG`) in Round 0 (60 complexes), followed by Round 1 single-site tunnel/anchor engineering (54 complexes) and **Round 2 full-precision validation (`sampling_steps = 200`, `diffusion_samples = 5`, 165 models)** with deprotonated carboxylates (`-COO⁻`), exact cofactor redox states (`NAI`/`NDP`/`NAD`/`NAP`/`PLP`), 2×Zn²⁺ for 2-Zn ADHs, and holo 2×`PLP` obligate homodimers for $\omega$-TAs.
+
+All rankings below use **hard physical gates** (structural validity, metal-excluded clash fraction `≤ 0.05`, catalytic distance/angle, Zn²⁺/PLP/proton-relay coordination, head-first orientation, and ensemble `trans`-amide planarity) and **native physical units** — no arbitrary composite scores.
+
+---
+
+## Recommended Cascade Pairings by Synthetic Route
+
+| Target Route | Step 1 ($\omega$-Amine $\to$ $\omega$-Aldehyde) | Step 2 ($\omega$-Aldehyde $\to$ $\omega$-Hydroxyl) | Thermodynamic Driver |
+|---|---|---|---|
+| **Route 1: PA66 `CG` Diad** *(convert half of CG, then ligate to CGCG)* | **`PjTA_WT_W58A`** (`6TB1`, `3.20 Å`, `K287 3.50 Å`, `ipTM 0.961`, `0/5 cis`) | **`HtADH_WT_W49R_I285R`** (`1RJW`, `3.34 Å`, `86.7°`, `Zn 2.30 Å`, `ipTM 0.979`, `0/5 cis`) or **`HtADH_WT_W49R_V51Q`** (`3.58 Å`, `81.9°`, `ipTM 0.974`, `0/5 cis`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
+| **Route 2A: PA6 `HHHH` Tetramer** *(direct conversion of hydrolyzed PA6)* | **`PjTA_WT_M419Q`** (`6TB1`, `3.48 Å`, `K287 3.51 Å`, `ipTM 0.934`, `0/5 cis`) or **`PjTA_WT`** (`3.78 Å`, `ipTM 0.933`, `0/5 cis`) | **`ADHA_WT_Y54S_A273R`** (`2XAA`, `3.25 Å`, `84.6°`, `Zn 2.28 Å`, `ipTM 0.945`, `0/5 cis`) or **`HtADH_WT_W49R_V51Q`** (`3.44 Å`, `87.2°`, `ipTM 0.941`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
+| **Route 2B: PA66 `CGCG` Tetrad** *(direct conversion)* | **`PjTA_WT`** (`6TB1`, `3.76 Å`, `K287 3.49 Å`, `ipTM 0.945`, `0/5 cis`) | **`HtADH_WT_W49R_V51Q`** (`1RJW`, `3.45 Å`, `84.3°`, `Zn 2.53 Å`, `ipTM 0.937`, `0/5 cis`) or **`ADHA_WT_Y54S_I271Q`** (`3.38 Å`, `80.1°`, `ipTM 0.945`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
+
+---
+
+## Round 2 Validated Gene-Order Shortlist (Top 7 Constructs)
+
+### Step 1 ($\omega$-Transaminase — *Pseudomonas jessenii* `Pj-ω-TA`, PDB `6TB1`)
+1. **`PjTA_WT`** (WT): Directly accepts both full tetramers — **`PA66_CGCG_amine`** (`3.76 Å`, `0.945`) and **`PA6_HHHH_amine`** (`3.78 Å`, `0.933`, `4/8` polar anchors, `0/5 cis`). Retain canonical carboxylate-binding `Arg417` intact (mutating `R417A` abolished tetramer binding).
+2. **`PjTA_WT_W58A`**: Single gatekeeper truncation unlocks **`PA66_CG_amine`** (`3.20 Å`, `ipTM 0.961`, `0/5 cis` vs. WT `15.89 Å`).
+3. **`PjTA_WT_M419Q`**: Tightens **`PA6_HHHH_amine`** catalytic approach (`3.48 Å` vs. WT `3.78 Å`, `ipTM 0.934`, `0/5 cis`).
+
+*(Backup Redox-Neutral AmDH for future engineering: **`MsmeAmDH_WT`** [`6IAQ`] was clearly the best AmDH scaffold across oligomers — `3.67 Å` on `PA6_H`, `4.46 Å` on `PA6_HH`, `4.56 Å / 104.0°` on `PA6_HHHH` — and `W141A` pulled `PA66_CG` to `4.98 Å`; requires further pocket mutagenesis or distal ester capping to match `PjTA`.)*
+
+### Step 2 (Alcohol Dehydrogenase — *G. stearothermophilus* `Ht-ADH` `1RJW` & *R. ruber* `ADH-A` `2XAA`)
+4. **`HtADH_WT_W49R_V51Q`** *(pan-oligomer champion)*: Only `HtADH` variant passing **3/3 target oligomers** at `200 steps × 5 samples` (`PA66_CG`: `3.58 Å / 81.9°`, `PA6_HHHH`: `3.44 Å / 87.2°`, `PA66_CGCG`: `3.45 Å / 84.3°`, `Zn 2.31–2.53 Å`, `0/5 cis` on `CG` & `CGCG`).
+5. **`HtADH_WT_W49R_I285R`** *(PA66 `CG` specialist)*: Best `PA66_CG_ald` geometry (`3.34 Å`, `86.7°`, `Zn 2.30 Å`, `T40 2.94 Å`, `ipTM 0.979`, `0/5 cis`).
+6. **`ADHA_WT_Y54S_A273R`** *(PA6 `HHHH` specialist)*: Tightest `PA6_HHHH_ald` hydride distance (`3.25 Å`, `84.6°`, `Zn 2.28 Å`, `S40 2.99 Å`, `ipTM 0.945`, `0/5 cis`).
+7. **`ADHA_WT_Y54S_I271Q`** *(pan-oligomer ADH-A)*: Passes **3/3 target oligomers** (`PA6_HHHH`: `3.27 Å / 82.1°`, `PA66_CG`: `3.29 Å / 80.9°`, `PA66_CGCG`: `3.38 Å / 80.1°`, `ipTM 0.945–0.980`).
+
+---
+
+## Key Figures
+- Step 1 WT 8-Enzyme Panel: [step1_r0_panel.png](figures/step1_r0_panel.png)
+- Step 1 Round 2 Holo 2×`PLP` `PjTA` Validation: [step1_r2_pjta_validation.png](figures/step1_r2_pjta_validation.png)
+- Step 2 WT 4-ADH Panel: [step2_r0_adh_panel.png](figures/step2_r0_adh_panel.png)
+- Step 2 Round 2 Progression (WT $\to$ R1 $\to$ R2 Double Mutants): [step2_r2_progression.png](figures/step2_r2_progression.png)
+- 3D Active-Site PyMOL Renders: [mech_ta_PjTA_W58A_CG.png](figures/mech_ta_PjTA_W58A_CG.png), [mech_ta_PjTA_HHHH.png](figures/mech_ta_PjTA_HHHH.png), [mech_adh_HtADH_W49R_V51Q_CGCG.png](figures/mech_adh_HtADH_W49R_V51Q_CGCG.png), [mech_adh_ADHA_CG.png](figures/mech_adh_ADHA_CG.png), [mech_amdh_MsmeAmDH_CG.png](figures/mech_amdh_MsmeAmDH_CG.png)

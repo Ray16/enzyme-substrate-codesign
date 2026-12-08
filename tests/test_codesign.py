@@ -276,17 +276,21 @@ def test_round_and_campaign_with_external_substrate_hook(tmp_path: Path) -> None
 
 def test_codesign_cli_evaluate(tmp_path: Path) -> None:
     pdb = _write_diacid_complex_pdb(tmp_path / "wt.pdb", with_clash=False, anchored_distal=True)
+    enz_mut = apply_point_mutation(_sample_enzyme(), "L4R")
+    assert enz_mut is not None
     cfg_path = tmp_path / "eval_cfg.json"
     cfg_path.write_text(
-        json.dumps({"enzyme": _sample_enzyme().to_dict(), "substrate": _sample_substrate().to_dict()})
+        json.dumps({"enzyme": enz_mut.to_dict(), "substrate": _sample_substrate().to_dict()})
     )
     out_path = tmp_path / "report.json"
     rc = codesign_cli_main(["evaluate", str(pdb), "--config", str(cfg_path), "--output", str(out_path)])
     assert rc == 0
     rep = json.loads(out_path.read_text())
-    assert rep["enzyme_id"] == "test_dh"
+    assert rep["enzyme_id"] == "test_dh_L4R"
     assert rep["substrate_id"] == "adipic_diacid"
-    assert rep["overall_score"] > 0.7
+    assert rep["pass_clash"] is True
+    assert rep["geometry"]["mean_distance_A"] < 3.5
+    assert rep["subscores"]["anchoring"] >= 0.5
 
 
 def test_smiles_agnostic_reactive_geometry_resolver(tmp_path: Path) -> None:
@@ -322,4 +326,84 @@ def test_smiles_agnostic_reactive_geometry_resolver(tmp_path: Path) -> None:
     assert resolved.electrophile.atom_names == ("C14",)
     assert resolved.leaving is not None
     assert resolved.leaving.atom_names == ("O11",)
+
+
+def test_amide_planarity_and_combined_mutants(tmp_path: Path) -> None:
+    """Verify trans vs cis amide detection and orthogonal double-mutant recombination."""
+    from attack_geometry.structure import load_structure
+    from codesign import check_amide_planarity, propose_combined_mutants
+
+    # Trans amide: C1-C2(=O)-N3-C4 with omega ~ 180 deg
+    trans_lines = [
+        _pdb_line("HETATM", 1, "C1", "LIG", "S", 1, (0.0, 1.0, 0.0), "C"),
+        _pdb_line("HETATM", 2, "C2", "LIG", "S", 1, (1.5, 0.0, 0.0), "C"),
+        _pdb_line("HETATM", 3, "O2", "LIG", "S", 1, (1.5, -1.23, 0.0), "O"),
+        _pdb_line("HETATM", 4, "N3", "LIG", "S", 1, (2.8, 0.0, 0.0), "N"),
+        _pdb_line("HETATM", 5, "C4", "LIG", "S", 1, (4.0, -1.0, 0.0), "C"),
+        "END\n",
+    ]
+    p_trans = tmp_path / "trans.pdb"
+    p_trans.write_text("".join(trans_lines))
+    ok_t, omegas_t = check_amide_planarity(load_structure(p_trans).atoms)
+    assert ok_t and len(omegas_t) == 1 and abs(omegas_t[0]) > 170.0
+
+    # Cis amide: C4 on same side as C1 (omega ~ 0 deg)
+    cis_lines = [
+        _pdb_line("HETATM", 1, "C1", "LIG", "S", 1, (0.0, 1.0, 0.0), "C"),
+        _pdb_line("HETATM", 2, "C2", "LIG", "S", 1, (1.5, 0.0, 0.0), "C"),
+        _pdb_line("HETATM", 3, "O2", "LIG", "S", 1, (1.5, -1.23, 0.0), "O"),
+        _pdb_line("HETATM", 4, "N3", "LIG", "S", 1, (2.8, 0.0, 0.0), "N"),
+        _pdb_line("HETATM", 5, "C4", "LIG", "S", 1, (4.0, 1.0, 0.0), "C"),
+        "END\n",
+    ]
+    p_cis = tmp_path / "cis.pdb"
+    p_cis.write_text("".join(cis_lines))
+    ok_c, omegas_c = check_amide_planarity(load_structure(p_cis).atoms)
+    assert not ok_c and abs(omegas_c[0]) < 15.0
+
+    # Orthogonal double-mutant recombination
+    wt = _sample_enzyme()
+    m1 = apply_point_mutation(wt, "W3A")
+    m2 = apply_point_mutation(wt, "L4R")
+    assert m1 is not None and m2 is not None
+    pdb_mut = _write_diacid_complex_pdb(tmp_path / "m.pdb", with_clash=False, anchored_distal=True)
+    r1 = evaluate_complex_compatibility([pdb_mut], m1, _sample_substrate())
+    r2 = evaluate_complex_compatibility([pdb_mut], m2, _sample_substrate())
+    combos = propose_combined_mutants([r1, r2], {m1.id: m1, m2.id: m2})
+    assert len(combos) == 1
+    assert set(combos[0].mutations) == {"W3A", "L4R"}
+    assert combos[0].sequence == "MSARA"
+
+
+def test_prefold_and_postfold_validation(tmp_path: Path) -> None:
+    """Verify general pre-fold input QC and post-fold structural validity checks."""
+    from attack_geometry.structure import load_structure
+    from codesign import validate_cofold_input, validate_cofolded_structure
+
+    enz = _sample_enzyme()
+    sub = _sample_substrate()
+
+    # Valid input
+    ok_in = validate_cofold_input(enz, sub)
+    assert ok_in.valid
+
+    # Chain collision should fail pre-fold validation
+    bad_sub = SubstrateSpec(id="bad", smiles="CCC", chain="C")  # collides with NAD on chain C
+    bad_in = validate_cofold_input(enz, bad_sub)
+    assert not bad_in.valid
+    assert any("duplicate chain" in e for e in bad_in.errors)
+
+    # Valid co-folded structure passes
+    pdb = _write_diacid_complex_pdb(tmp_path / "good.pdb", with_clash=False, anchored_distal=False)
+    ok_st = validate_cofolded_structure(load_structure(pdb), enz, sub)
+    assert ok_st.valid
+
+    # Mismatched sequence in co-folded structure fails
+    wrong_enz = apply_point_mutation(enz, "L4R")
+    assert wrong_enz is not None
+    bad_st = validate_cofolded_structure(load_structure(pdb), wrong_enz, sub)
+    assert not bad_st.valid
+    assert any("sequence differs" in e for e in bad_st.errors)
+
+
 

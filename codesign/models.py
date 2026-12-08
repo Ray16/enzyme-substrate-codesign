@@ -266,6 +266,7 @@ class CompatibilityReport:
     failure_modes: tuple[str, ...]
     suggestions: tuple[DesignSuggestion, ...]
     pose_paths: tuple[str, ...] = ()
+    extra_metrics_summary: dict[str, float | None] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -304,6 +305,7 @@ class CompatibilityReport:
                 ),
             },
             "mean_clash_fraction": round(self.mean_clash_fraction, 4),
+            "extra_metrics_summary": dict(self.extra_metrics_summary),
             "confidence_metrics": dict(self.confidence_metrics),
             "functional_groups": [g.to_dict() for g in self.functional_groups],
             "steric_bottlenecks": list(self.steric_bottlenecks),

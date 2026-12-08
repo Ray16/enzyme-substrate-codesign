@@ -1,12 +1,23 @@
-# Step 2 of the Nylon Oligomer Amine-to-Hydroxyl Cascade:
+# Step 2 of the Nylon Oligomer Amine-to-Hydroxyl Cascade (Phase 1 Full Panel):
 # Reduction of omega-aldehyde nylon oligomers to omega-hydroxy nylon oligomers
-# using Alcohol Dehydrogenase (Ht-ADH, Geobacillus stearothermophilus, 1RJW).
+# across 4 diverse Alcohol Dehydrogenases (3 Zn-ADHs + 1 metal-free SDR ADH).
+#
+# Chemical rigor:
+#   - Distal carboxylates modeled in physiological deprotonated state (-C(=O)[O-]).
+#   - Reduced cofactors used for reduction direction: NAI (NADH) or NDP (NADPH).
+#   - 2x ZN ions (structural + catalytic) modeled for medium-chain Zn-ADHs with
+#     wildcard catalytic_zn_coordination (<= 2.8 A) and proton-relay extra_metrics.
 
-output_dir: cases/nylon_oligomer_cascade/results/step2_reduction
-msa_dir: cases/nylon_oligomer_cascade/msa_cache
+output_dir: cases/nylon_oligomer_cascade/results/panel_step2_reduction
+msa_dir: cases/nylon_oligomer_cascade/msa_cache_panel
 msa_cache_dir: cases/nylon_oligomer_cascade/msa_cache/store
-n_rounds: 2
-max_variants_per_enzyme: 3
+n_rounds: 3
+max_variants_per_enzyme: 4
+retain_top_parents: 2
+focus_substrates:
+  - PA66_CG_ald
+  - PA6_HHHH_ald
+  - PA66_CGCG_ald
 skip_existing: true
 
 boltz:
@@ -27,73 +38,155 @@ enzymes:
     mechanism: hydride_transfer
     protein_chain: A
     cofactors:
-      - id: C
-        ccd: NAD
-      - id: Z
-        ccd: ZN
+      - {id: C, ccd: NAI}
+      - {id: Z1, ccd: ZN}
+      - {id: Z2, ccd: ZN}
     geometry:
-      donor:
-        chain: C
-        atom: C4N
-      electrophile:
-        chain: S
-        atom: C1
-      leaving:
-        chain: S
-        atom: O1
+      donor: {chain: C, atom: C4N}
+      electrophile: {chain: S, atom: AUTO}
+      leaving: {chain: S, atom: AUTO}
       extra_metrics:
         - name: catalytic_zn_coordination
-          donor:
-            chain: Z
-            elements: [ZN]
-          electrophile:
-            chain: S
-            atom: O1
-          max_distance_A: 3.0
+          donor: {chain: "*", elements: [ZN]}
+          electrophile: {chain: S, atom: AUTO}
+          max_distance_A: 2.8
+        - name: proton_relay_thr40
+          donor: {chain: A, resnum: 40, atom: OG1}
+          electrophile: {chain: S, atom: AUTO}
+          max_distance_A: 3.8
     thresholds:
       max_distance_A: 4.0
       min_angle_deg: 80.0
       max_angle_deg: 140.0
       max_clash_fraction: 0.05
-    protected_residues: [35, 38, 39, 40, 41, 60, 61, 148]
+    protected_residues: [35, 38, 39, 40, 41, 61, 90, 93, 96, 104, 148, 174, 176, 179]
     metadata:
       pdb: 1RJW
-      family: ADH
+      family: ADH (medium-chain 2-Zn)
       organism: Geobacillus stearothermophilus
+
+  - id: ADHA_WT
+    sequence: MKAVQYTEIGSEPVVVDIPTPTPGPGEILLKVTAAGLCHSDIFVMDMPAAQYAYGLPLTLGHEGVGTVAELGEGVTGFGVGDAVAVYGPWGCGACHACARGRENYCTRAADLGITPPGLGSPGSMAEYMIVDSARHLVPIGDLDPVAAAPLTDAGLTPYHAISRVLPLLGPGSTAVVIGVGGLGHVGIQILRAVSAARVIAVDLDDDRLALAREVGADAAVKSGAGAADAIRELTGGQGATAVFDFVGAQSTIDTAQQVVAVDGHISVVGIHAGAHAKVGFFMIPFGASVVTPYWGTRSELMEVVALARAGRLDIHTETFTLDEGPAAYRRLREGSIRGRGVVVP
+    mechanism: hydride_transfer
+    protein_chain: A
+    cofactors:
+      - {id: C, ccd: NAI}
+      - {id: Z1, ccd: ZN}
+      - {id: Z2, ccd: ZN}
+    geometry:
+      donor: {chain: C, atom: C4N}
+      electrophile: {chain: S, atom: AUTO}
+      leaving: {chain: S, atom: AUTO}
+      extra_metrics:
+        - name: catalytic_zn_coordination
+          donor: {chain: "*", elements: [ZN]}
+          electrophile: {chain: S, atom: AUTO}
+          max_distance_A: 2.8
+        - name: proton_relay_ser40
+          donor: {chain: A, resnum: 40, atom: OG}
+          electrophile: {chain: S, atom: AUTO}
+          max_distance_A: 3.8
+    thresholds:
+      max_distance_A: 4.0
+      min_angle_deg: 80.0
+      max_angle_deg: 140.0
+      max_clash_fraction: 0.05
+    protected_residues: [38, 39, 40, 41, 62, 92, 95, 98, 106, 153, 180, 182, 185]
+    metadata:
+      pdb: 2XAA
+      family: ADH (medium-chain 2-Zn, wide funnel)
+      organism: Rhodococcus ruber
+
+  - id: HLADH_WT
+    sequence: STAGKVIKCKAAVLWEEKKPFSIEEVEVAPPKAHEVRIKMVATGICRSDDHVVSGTLVTPLPVIAGHEAAGIVESIGEGVTTVRPGDKVIPLFTPQCGKCRVCKHPEGNFCLKNDLSMPRGTMQDGTSRFTCRGKPIHHFLGTSTFSQYTVVDEISVAKIDAASPLEKVCLIGCGFSTGYGSAVKVAKVTQGSTCAVFGLGGVGLSVIMGCKAAGAARIIGVDINKDKFAKAKEVGATECVNPQDYKKPIQEVLTEMSNGGVDFSFEVIGRLDTMVTALSCCQEAYGVSVIVGVPPDSQNLSMNPMLLLSGRTWKGAIFGGFKSKDSVPKLVADFMAKKFALDPLITHVLPFEKINEGFDLLRSGESIRTILTF
+    mechanism: hydride_transfer
+    protein_chain: A
+    cofactors:
+      - {id: C, ccd: NAI}
+      - {id: Z1, ccd: ZN}
+      - {id: Z2, ccd: ZN}
+    geometry:
+      donor: {chain: C, atom: C4N}
+      electrophile: {chain: S, atom: AUTO}
+      leaving: {chain: S, atom: AUTO}
+      extra_metrics:
+        - name: catalytic_zn_coordination
+          donor: {chain: "*", elements: [ZN]}
+          electrophile: {chain: S, atom: AUTO}
+          max_distance_A: 2.8
+        - name: proton_relay_ser48
+          donor: {chain: A, resnum: 48, atom: OG}
+          electrophile: {chain: S, atom: AUTO}
+          max_distance_A: 3.8
+    thresholds:
+      max_distance_A: 4.0
+      min_angle_deg: 80.0
+      max_angle_deg: 140.0
+      max_clash_fraction: 0.05
+    protected_residues: [46, 47, 48, 51, 67, 97, 100, 103, 111, 174, 199, 201, 204]
+    metadata:
+      pdb: 1HLD
+      family: ADH (medium-chain 2-Zn, hydrophobic tunnel)
+      organism: Equus caballus
+
+  - id: LbADH_WT
+    sequence: SNRLDGKVAIITGGTLGIGLAIATKFVEEGAKVMITGRHSDVGEKAAKSVGTPDQIQFFQHDSSDEDGWTKLFDATEKAFGPVSTLVNNAGIAVNKSVEETTTAEWRKLLAVNLDGVFFGTRLGIQRMKNKGLGASIINMSSIEGFVGDPSLGAYNASKGAVRIMSKSAALDCALKDYDVRVNTVHPGYIKTPLVDDLPGAEEAMSQRTKTPMGHIGEPNDIAYICVYLASNESKFATGSEFVVDGGYTAQ
+    mechanism: hydride_transfer
+    protein_chain: A
+    cofactors:
+      - {id: C, ccd: NDP}
+    geometry:
+      donor: {chain: C, atom: C4N}
+      electrophile: {chain: S, atom: AUTO}
+      leaving: {chain: S, atom: AUTO}
+      extra_metrics:
+        - name: catalytic_tyr155_proton_donor
+          donor: {chain: A, resnum: 155, atom: OH}
+          electrophile: {chain: S, atom: AUTO}
+          max_distance_A: 3.8
+    thresholds:
+      max_distance_A: 4.0
+      min_angle_deg: 80.0
+      max_angle_deg: 140.0
+      max_clash_fraction: 0.05
+    protected_residues: [13, 14, 17, 19, 142, 155, 159]
+    metadata:
+      pdb: 1ZK4
+      family: ADH (metal-free SDR, NADPH)
+      organism: Lactobacillus brevis
 
 substrates:
   - id: PA6_H_ald
-    smiles: "O=CCCCCC(=O)O"
+    smiles: "O=CCCCCC(=O)[O-]"
     chain: S
     reactive_group: carbonyl
     distal_groups: [carboxylate]
-    metadata:
-      nylon_class: PA6
-      oligomer: H-aldehyde (monomer control)
+    metadata: {nylon_class: PA6, oligomer: H-aldehyde (monomer control)}
 
   - id: PA6_HH_ald
-    smiles: "O=CCCCCC(=O)NCCCCCC(=O)O"
+    smiles: "O=CCCCCC(=O)NCCCCCC(=O)[O-]"
     chain: S
     reactive_group: carbonyl
     distal_groups: [amide_N, carboxylate]
-    metadata:
-      nylon_class: PA6
-      oligomer: HH-aldehyde (dimer)
+    metadata: {nylon_class: PA6, oligomer: HH-aldehyde (dimer)}
 
   - id: PA66_CG_ald
-    smiles: "O=CCCCCCNC(=O)CCCCC(=O)O"
+    smiles: "O=CCCCCCNC(=O)CCCCC(=O)[O-]"
     chain: S
     reactive_group: carbonyl
     distal_groups: [amide_N, carboxylate]
-    metadata:
-      nylon_class: PA66
-      oligomer: CG-aldehyde (diad)
+    metadata: {nylon_class: PA66, oligomer: CG-aldehyde (diad)}
 
   - id: PA6_HHHH_ald
-    smiles: "O=CCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)O"
+    smiles: "O=CCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)[O-]"
     chain: S
     reactive_group: carbonyl
     distal_groups: [amide_N, carboxylate]
-    metadata:
-      nylon_class: PA6
-      oligomer: HHHH-aldehyde (tetramer target)
+    metadata: {nylon_class: PA6, oligomer: HHHH-aldehyde (tetramer target)}
+
+  - id: PA66_CGCG_ald
+    smiles: "O=CCCCCCNC(=O)CCCCC(=O)NCCCCCCNC(=O)CCCCC(=O)[O-]"
+    chain: S
+    reactive_group: carbonyl
+    distal_groups: [amide_N, carboxylate]
+    metadata: {nylon_class: PA66, oligomer: CGCG-aldehyde (tetrad target)}

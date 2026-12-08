@@ -480,16 +480,23 @@ def symmetry_rmsd(
     }
 
 
+METAL_ELEMENTS = frozenset({
+    "MG", "MN", "ZN", "CA", "FE", "NI", "CO", "CU",
+    "NA", "K", "CD", "MO", "W", "V", "SE",
+})
+
+
 def clash_fraction(
     structure: Structure,
     protein_chain: str | Sequence[str] | None = None,
     cutoff_A: float = 1.5,
+    exclude_metals: bool = True,
 ) -> float:
     """Fraction of heavy atoms participating in a protein-ligand clash (< ``cutoff_A``).
 
     When ``protein_chain`` is ``None``, checks all polymer ``ATOM`` chains against
-    all ``HETATM`` atoms so oligomeric/partner-chain clashes are also caught.
-    Pass a chain ID string or sequence of chain IDs to restrict to specific chains.
+    non-metal ``HETATM`` atoms so oligomeric/partner-chain clashes are also caught
+    without misclassifying inner-sphere metal coordination (2.0-2.3 A) as a clash.
     """
     if not structure.atoms:
         return 0.0
@@ -509,7 +516,12 @@ def clash_fraction(
         dtype=float,
     )
     l_coords = np.array(
-        [a.xyz for a in structure.atoms if a.record_type == "HETATM"],
+        [
+            a.xyz
+            for a in structure.atoms
+            if a.record_type == "HETATM"
+            and (not exclude_metals or a.element.upper() not in METAL_ELEMENTS)
+        ],
         dtype=float,
     )
     if p_coords.size == 0 or l_coords.size == 0:

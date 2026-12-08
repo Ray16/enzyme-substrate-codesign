@@ -205,17 +205,27 @@ def _parse_pdb_atoms(text: str, keep_water: bool) -> list[AtomRecord]:
         if rec not in ("ATOM  ", "HETATM"):
             continue
         name = line[12:16].strip()
-        elem = _pdb_element(line, name)
+        altloc = line[16]
+        resname = line[17:20].strip()
+        # Handle Boltz-2 2-character chain IDs (e.g. Z1, Z2) that shift columns 22+ by 1
+        shift = 0
+        chain = line[21]
+        if len(line) >= 55 and line[21] != " " and line[22] != " " and line[23] == " ":
+            try:
+                int(line[23:27])
+                float(line[31:39])
+                chain = line[21:23]
+                shift = 1
+            except ValueError:
+                pass
+        elem = (line[76 + shift : 78 + shift].strip() or name.strip()[:1]).upper()
         if elem in ("H", "D"):
             continue
-        altloc = line[16]
-        chain = line[21]
-        resname = line[17:20].strip()
         try:
-            resnum = int(line[22:26])
+            resnum = int(line[22 + shift : 26 + shift])
         except ValueError:
             continue
-        icode = line[26].strip()
+        icode = line[26 + shift].strip()
         atom_key = (chain, resnum, icode, resname, name)
         if altloc not in (" ", ""):
             if atom_key in seen_alt:
@@ -225,11 +235,19 @@ def _parse_pdb_atoms(text: str, keep_water: bool) -> list[AtomRecord]:
         if not is_polymer and not keep_water and resname in WATER_RESNAMES:
             continue
         xyz = np.array(
-            [float(line[30:38]), float(line[38:46]), float(line[46:54])],
+            [
+                float(line[30 + shift : 38 + shift]),
+                float(line[38 + shift : 46 + shift]),
+                float(line[46 + shift : 54 + shift]),
+            ],
             dtype=float,
         )
         try:
-            bfactor = float(line[60:66]) if len(line) >= 66 and line[60:66].strip() else 0.0
+            bfactor = (
+                float(line[60 + shift : 66 + shift])
+                if len(line) >= 66 + shift and line[60 + shift : 66 + shift].strip()
+                else 0.0
+            )
         except ValueError:
             bfactor = 0.0
         atoms.append(
@@ -492,7 +510,7 @@ def select_atoms(structure: Structure, selector: AtomSelector) -> list[AtomRecor
     matched: list[AtomRecord] = []
     seen_names: set[tuple[str, int, str, str]] = set()
     for a in structure.atoms:
-        if a.chain != selector.chain:
+        if selector.chain != "*" and a.chain != selector.chain:
             continue
         if selector.record_type and a.record_type != selector.record_type:
             continue

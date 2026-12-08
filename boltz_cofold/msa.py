@@ -209,9 +209,19 @@ def fetch_msa_batch(
                 if state["status"] != "COMPLETE":
                     time.sleep(10)
 
-            resp = sess.get(f"{server}/result/download/{state['ticket']}", timeout=(30, 180))
-            resp.raise_for_status()
-            _atomic_write(archive, resp.content)
+            last_dl_err: Exception | None = None
+            for dl_attempt in range(4):
+                try:
+                    resp = sess.get(f"{server}/result/download/{state['ticket']}", timeout=(30, 300))
+                    resp.raise_for_status()
+                    _atomic_write(archive, resp.content)
+                    last_dl_err = None
+                    break
+                except Exception as exc:
+                    last_dl_err = exc
+                    if dl_attempt == 3:
+                        raise
+                    time.sleep(5 * (dl_attempt + 1))
 
         outputs = alignment_csvs(archive, sequences)
         state.update(status="validated", archive_sha256=sha256_bytes(archive.read_bytes()))

@@ -1,12 +1,22 @@
-# Step 1 of the Nylon Oligomer Amine-to-Hydroxyl Cascade:
-# Oxidative Deamination (AmDH) or Transamination (omega-TA) of terminal primary amines
-# on PA6 (H, HH, HHHH) and PA66 (CG) oligomers to omega-aldehydes.
+# Step 1 of the Nylon Oligomer Amine-to-Hydroxyl Cascade (Phase 1 Full Panel):
+# Oxidative Deamination (AmDHs) & Transamination (homodimeric omega-TAs) of terminal
+# primary amines on PA6 (H, HH, HHHH) and PA66 (CG, CGCG) oligomers to omega-aldehydes.
+#
+# Chemical rigor:
+#   - Distal carboxylates modeled in physiological deprotonated state (-C(=O)[O-]).
+#   - AmDHs use oxidized NAD (Ch1/Bb-PhAmDH family) or NAP (native AmDHs).
+#   - omega-TAs modeled as obligate homodimers (chain B homomer) with PLP cofactor.
 
-output_dir: cases/nylon_oligomer_cascade/results/step1_deamination
-msa_dir: cases/nylon_oligomer_cascade/msa_cache
+output_dir: cases/nylon_oligomer_cascade/results/panel_step1_deamination
+msa_dir: cases/nylon_oligomer_cascade/msa_cache_panel
 msa_cache_dir: cases/nylon_oligomer_cascade/msa_cache/store
-n_rounds: 2
-max_variants_per_enzyme: 3
+n_rounds: 3
+max_variants_per_enzyme: 4
+retain_top_parents: 2
+focus_substrates:
+  - PA66_CG_amine
+  - PA6_HHHH_amine
+  - PA66_CGCG_amine
 skip_existing: true
 
 boltz:
@@ -22,100 +32,241 @@ boltz:
   seed: 42
 
 enzymes:
-  - id: CfusAmDH_WT
-    sequence: VPRGSSKRPIRIIQWGCGLMGQTLIRTLREKGAELVGAIDHNAARRDRDAGEVAGLGQSLGVRIHPPDQADAVFREARADVCILCTRSIMSELAGALRVAARHGVNAITIGEEAFYPWTTSQALTEELDQLARANDCTLTGSGFQDVFWGNLITVLAGATHRIDRIVGLTQYNADDYGSALAQKHGVGLDPETFAARIGASNSPSYVWNSNEWLCAQLGWRVRDIRQQLLPTTHTGTLRSASLGREVPAGHATGMKAVVVTETHEGPVIETHCVGKLYAPGEVDLNEWTLRGEPDTTVTIRQPATPALTCATVLNRLPQLLAAPPGFVTTDRFTPATYVSRLETEA
+  # --- Step 1A: Amine Dehydrogenases (AmDH) ---
+  - id: BbPhAmDH_WT
+    sequence: MSLVEKTSIIKDFTLFEKMSEHEQVVFCNDPATGLRAIIAIHDTTLGPALGGCRMQPYNSVEEALEDALRLSKGMTYCSAASDVDFGGGKAVIIGDPQKDKSPELFRAFGQFVDSLGGRFYTGTDMGTNMEDFIHAMKETNCIVGVPEAYGGGGDSSIPTAMGVLYGIKATNKMLFGKDDLGGVTYAIQGLGKVGYKVAEGLLEEGAHLFVTDINEQTLEAIQEKAKTTSGSVTVVASDEIYSQEADVFVPCAFGGVVNDETMKQFKVKAIAGSANLQLLTEDHGRHLADKGILYAPDYIVNSGGLIQVADELYEVNKERVLAKTKHIYDAILEVYQQAELDQITTMEAANRMCEQRMAARGRRNSFFTSSVKPKWDIRN
+    mechanism: hydride_transfer
+    protein_chain: A
+    cofactors:
+      - id: C
+        ccd: NAD
+    geometry:
+      donor: {chain: C, atom: C4N}
+      electrophile: {chain: S, atom: AUTO}
+      leaving: {chain: S, atom: AUTO}
+    thresholds:
+      max_distance_A: 4.2
+      min_angle_deg: 75.0
+      max_angle_deg: 145.0
+      max_clash_fraction: 0.05
+    protected_residues: [66, 78, 125, 185, 187, 190, 277]
+    metadata:
+      uniprot: Q59224
+      mutations_from_native: K78S/N277L
+      family: AmDH
+      organism: Bacillus badius
+
+  - id: MsmeAmDH_WT
+    sequence: MSDIRAVVYGVGAMNSIVAGMLLDKGVQIVGAIARSPQKVGQDLGDLLGLGRQLGVAVSDDAAEVLEQTHPDIAVIAVNSYLTDAVEQLRICAEHGVNAVTLSEEMLYPWETSPELSAELDALAKSTGATLTGTGYQDTFWVNMIALLMGTAHRIDTVRGKASWNVDDFGPELATAQQVGRTVAEFDEWVRGAQRPPTFGRNVLDALVADTGLTVKSITTATRPDIASAAMRSEALGIDLAPGDVIGFTDIDRIETEEGPVFEFEMSGRVYGPGEGDINEWTIEGEPNLFLSNGTVPTQTTTCTQMVNRIPDVIAAPPGIVTVDRLPRLRYRPQF
     mechanism: hydride_transfer
     protein_chain: A
     cofactors:
       - id: C
         ccd: NAP
     geometry:
-      donor:
-        chain: C
-        atom: C4N
-      electrophile:
-        chain: S
-        atom: C1
-      leaving:
-        chain: S
-        atom: N1
+      donor: {chain: C, atom: C4N}
+      electrophile: {chain: S, atom: AUTO}
+      leaving: {chain: S, atom: AUTO}
     thresholds:
       max_distance_A: 4.2
       min_angle_deg: 75.0
       max_angle_deg: 145.0
       max_clash_fraction: 0.05
-    protected_residues: [111, 112, 113, 171, 172, 173]
+    protected_residues: [10, 12, 14, 103, 104, 165, 166]
+    metadata:
+      pdb: 6IAQ
+      family: AmDH
+      organism: Microbacterium sp.
+
+  - id: CfusAmDH_WT
+    sequence: MKRPIRIIQWGCGLMGQTLIRTLREKGAELVGAIDHNAARRDRDAGEVAGLGQSLGVRIHPPDQADAVFREARADVCILCTRSIMSELAGALRVAARHGVNAITIGEEAFYPWTTSQALTEELDQLARANDCTLTGSGFQDVFWGNLITVLAGATHRIDRIVGLTQYNADDYGSALAQKHGVGLDPETFAARIGASNSPSYVWNSNEWLCAQLGWRVRDIRQQLLPTTHTGTLRSASLGREVPAGHATGMKAVVVTETHEGPVIETHCVGKLYAPGEVDLNEWTLRGEPDTTVTIRQPATPALTCATVLNRLPQLLAAPPGFVTTDRFTPATYVSRLETEA
+    mechanism: hydride_transfer
+    protein_chain: A
+    cofactors:
+      - id: C
+        ccd: NAP
+    geometry:
+      donor: {chain: C, atom: C4N}
+      electrophile: {chain: S, atom: AUTO}
+      leaving: {chain: S, atom: AUTO}
+    thresholds:
+      max_distance_A: 4.2
+      min_angle_deg: 75.0
+      max_angle_deg: 145.0
+      max_clash_fraction: 0.05
+    protected_residues: [11, 13, 16, 107, 108, 167, 168]
     metadata:
       pdb: 6IAU
       family: AmDH
       organism: Cystobacter fuscus
 
+  - id: MATOUAmDH2_WT
+    sequence: MSPLRVALYGFGNQNKEMAKMLVERKDVEIVAVISNKSNVGKDFGEVIGLAPQGILVTAGLDAAETLRTTNPQIAMLSTLSTVGDIESQLRACAENKVNVYTIAEELTFSWTSAPEKTKEMDELFKEHNVSLIGGGFLDGACCDMARTMAAMMHKIDKLDGGLQYNVDHYGQVLAIAHGVGLSEEEFYAENGPGWTSPTSYPKSYVYNMNDWFASAFGLTVIKTEEVKTPTKAPIELYSEAIGRAIPVGQCTGMIVTATTTTEEGVIIVEKQVGKCYEDGDEDMVFMNLEGNPTGGVGFTMKNPPTPAMTNTIAISRMFQTVDAPAGYITTDKLPTMEAYVHGRL
+    mechanism: hydride_transfer
+    protein_chain: A
+    cofactors:
+      - id: C
+        ccd: NAP
+    geometry:
+      donor: {chain: C, atom: C4N}
+      electrophile: {chain: S, atom: AUTO}
+      leaving: {chain: S, atom: AUTO}
+    thresholds:
+      max_distance_A: 4.2
+      min_angle_deg: 75.0
+      max_angle_deg: 145.0
+      max_clash_fraction: 0.05
+    protected_residues: [10, 12, 105, 106, 165, 166]
+    metadata:
+      pdb: 7R09
+      family: AmDH
+      organism: Metagenome
+
+  # --- Step 1B: Homodimeric omega-Transaminases (omega-TA) ---
   - id: CvTA_WT
     sequence: MQKQRTTSQWRELDAAHHLHPFTDTASLNQAGARVMTRGEGVYLWDSEGNKIIDGMAGLWCVNVGYGRKDFAEAARRQMEELPFYNTFFKTTHPAVVELSSLLAEVTPAGFDRVFYTNSGSESVDTMIRMVRRYWDVQGKPEKKTLIGRWNGYHGSTIGGASLGGMKYMHEQGDLPIPGMAHIEQPWWYKHGKDMTPDEFGVVAARWLEEKILEIGADKVAAFVGEPIQGAGGVIVPPATYWPEIERICRKYDVLLVADEVICGFGRTGEWFGHQHFGFQPDLFTAAKGLSSGYLPIGAVFVGKRVAEGLIAGGDFNHGFTYSGHPVCAAVAHANVAALRDEGIVQRVKDDIGPYMQKRWRETFSRFEHVDDVRGVGMVQAFTLVKNKAKRELFPDFGEIGTLCRDIFFRNNLIMRACGDHIVSAPPLVMTRAEVDEMLAVAERCLEEFEQTLKARGLA
     mechanism: covalent_catalysis
     protein_chain: A
+    partner_chains:
+      - id: B
+        homomer: true
     cofactors:
       - id: C
         ccd: PLP
     geometry:
-      donor:
-        chain: C
-        atom: C4A
-      electrophile:
-        chain: S
-        atom: N1
+      donor: {chain: C, atom: C4A}
+      electrophile: {chain: S, atom: AUTO}
       extra_metrics:
         - name: catalytic_lys288_to_plp
-          donor:
-            chain: A
-            resnum: 288
-            atom: NZ
-          electrophile:
-            chain: C
-            atom: C4A
+          donor: {chain: A, resnum: 288, atom: NZ}
+          electrophile: {chain: C, atom: C4A}
           max_distance_A: 4.5
     thresholds:
       max_distance_A: 4.0
       max_clash_fraction: 0.05
-    protected_residues: [259, 288]
+    protected_residues: [118, 120, 121, 259, 288, 320, 322]
     metadata:
       pdb: 4A6T
       family: omega-TA
+      fold: Fold-I (S)-selective
       organism: Chromobacterium violaceum
+
+  - id: PjTA_WT
+    sequence: MNQSVSSLAEKDIQYQLHPYTNARLHQELGPLIIERGQGIYVYDDQGKGYIEAMAGLWSVALGFSNQRLIKAAEQQFNTLPFYHLFNHKSHRPSIELAEKLIEMAPVPMSKVFFTNSGSEANDTVVKFVWYLNNALGKPAKKKFISRVNGYHGVTVASASLTGLPGNQRGFDLPLPGFLHVGCPHHYRFALAGESEEHFADRLAVELEQKILAEGPETIAAFIGEPLMGAGGVIVPPRTYWEKIQKVCRKYDILVIADEVICGFGRTGQMFGSQTFGIQPDIMVLSKQLSSSYQPIAAILINAPVFEGIADQSQALGALGHGFTGSGHPVATAVALENLKIIEEESLVEHAAQMGQLLRSGLQHFIDHPLVGEIRGCGLIAAVELVGDRVSKAPYQALGTLGRYMAGRAQEHGMITRAMGDAVAFCPPLIVNEQEVGMIVERFARALDDTTQWVGPGG
+    mechanism: covalent_catalysis
+    protein_chain: A
+    partner_chains:
+      - id: B
+        homomer: true
+    cofactors:
+      - id: C
+        ccd: PLP
+    geometry:
+      donor: {chain: C, atom: C4A}
+      electrophile: {chain: S, atom: AUTO}
+      extra_metrics:
+        - name: catalytic_lys287_to_plp
+          donor: {chain: A, resnum: 287, atom: NZ}
+          electrophile: {chain: C, atom: C4A}
+          max_distance_A: 4.5
+    thresholds:
+      max_distance_A: 4.0
+      max_clash_fraction: 0.05
+    protected_residues: [117, 119, 120, 258, 287, 319, 321]
+    metadata:
+      pdb: 6TB1
+      family: omega-TA
+      fold: Fold-I (S)-selective (native 6-aminohexanoate TA)
+      organism: Pseudomonas jessenii
+
+  - id: VfTA_WT
+    sequence: MNKPQSWEARAETYSLYGFTDMPSLHQRGTVVVTHGEGPYIVDVNGRRYLDANSGLWNMVAGFDHKGLIDAAKAQYERFPGYHAFFGRMSDQTVMLSEKLVEVSPFDSGRVFYTNSGSEANDTMVKMLWFLHAAEGKPQKRKILTRWNAYHGVTAVSASMTGKPYNSVFGLPLPGFVHLTCPHYWRYGEEGETEEQFVARLARELEETIQREGADTIAGFFAEPVMGAGGVIPPAKGYFQAILPILRKYDIPVISDEVICGFGRTGNTWGCVTYDFTPDAIISSKNLTAGFFPMGAVILGPELSKRLETAIEAIEEFPHGFTASGHPVGCAIALKAIDVVMNEGLAENVRRLAPRFEERLKHIAERPNIGEYRGIGFMWALEAVKDKASKTPFDGNLSVSERIANTCTDLGLICRPLGQSVVLCPPFILTEAQMDEMFDKLEKALDKVFAEVA
+    mechanism: covalent_catalysis
+    protein_chain: A
+    partner_chains:
+      - id: B
+        homomer: true
+    cofactors:
+      - id: C
+        ccd: PLP
+    geometry:
+      donor: {chain: C, atom: C4A}
+      electrophile: {chain: S, atom: AUTO}
+      extra_metrics:
+        - name: catalytic_lys285_to_plp
+          donor: {chain: A, resnum: 285, atom: NZ}
+          electrophile: {chain: C, atom: C4A}
+          max_distance_A: 4.5
+    thresholds:
+      max_distance_A: 4.0
+      max_clash_fraction: 0.05
+    protected_residues: [116, 118, 119, 256, 285, 317, 319]
+    metadata:
+      pdb: 4E3Q
+      family: omega-TA
+      fold: Fold-I (S)-selective
+      organism: Vibrio fluvialis
+
+  - id: ATA117_WT
+    sequence: MAFSADTSEIVYTHDTGLDYITYSDYELDPANPLAGGAAWIEGAFVPPSEARISIFDQGYLHSDVTYTVFHVWNGNAFRLDDHIERLFSNAESMRIIPPLTQDEVKEIALELVAKTELREAFVSVSITRGYSSTPGERDITKHRPQVYMYAVPYQWIVPFDRIRDGVHAMVAQSVRRTPRSSIDPQVKNFQWGDLIRAVQETHDRGFEAPLLLDGDGLLAEGSGFNVVVIKDGVVRSPGRAALPGITRKTVLEIAESLGHEAILADITLAELLDADEVLGCTTAGGVWPFVSVDGNPISDGVPGPITQSIIRRYWELNVESSSLLTPVQY
+    mechanism: covalent_catalysis
+    protein_chain: A
+    partner_chains:
+      - id: B
+        homomer: true
+    cofactors:
+      - id: C
+        ccd: PLP
+    geometry:
+      donor: {chain: C, atom: C4A}
+      electrophile: {chain: S, atom: AUTO}
+      extra_metrics:
+        - name: catalytic_lys188_to_plp
+          donor: {chain: A, resnum: 188, atom: NZ}
+          electrophile: {chain: C, atom: C4A}
+          max_distance_A: 4.5
+    thresholds:
+      max_distance_A: 4.0
+      max_clash_fraction: 0.05
+    protected_residues: [188, 221, 246, 247, 275]
+    metadata:
+      pdb: 3WWH
+      family: omega-TA
+      fold: Fold-IV (R)-selective
+      organism: Arthrobacter sp. KNK168
 
 substrates:
   - id: PA6_H_amine
-    smiles: "NCCCCCC(=O)O"
+    smiles: "NCCCCCC(=O)[O-]"
     chain: S
     reactive_group: amine
     distal_groups: [carboxylate]
-    metadata:
-      nylon_class: PA6
-      oligomer: H (monomer control)
+    metadata: {nylon_class: PA6, oligomer: H (monomer control)}
 
   - id: PA6_HH_amine
-    smiles: "NCCCCCC(=O)NCCCCCC(=O)O"
+    smiles: "NCCCCCC(=O)NCCCCCC(=O)[O-]"
     chain: S
     reactive_group: amine
     distal_groups: [amide_N, carboxylate]
-    metadata:
-      nylon_class: PA6
-      oligomer: HH (dimer)
+    metadata: {nylon_class: PA6, oligomer: HH (dimer)}
 
   - id: PA66_CG_amine
-    smiles: "NCCCCCCNC(=O)CCCCC(=O)O"
+    smiles: "NCCCCCCNC(=O)CCCCC(=O)[O-]"
     chain: S
     reactive_group: amine
     distal_groups: [amide_N, carboxylate]
-    metadata:
-      nylon_class: PA66
-      oligomer: CG (diad)
+    metadata: {nylon_class: PA66, oligomer: CG (diad)}
 
   - id: PA6_HHHH_amine
-    smiles: "NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)O"
+    smiles: "NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)[O-]"
     chain: S
     reactive_group: amine
     distal_groups: [amide_N, carboxylate]
-    metadata:
-      nylon_class: PA6
-      oligomer: HHHH (tetramer target)
+    metadata: {nylon_class: PA6, oligomer: HHHH (tetramer target)}
+
+  - id: PA66_CGCG_amine
+    smiles: "NCCCCCCNC(=O)CCCCC(=O)NCCCCCCNC(=O)CCCCC(=O)[O-]"
+    chain: S
+    reactive_group: amine
+    distal_groups: [amide_N, carboxylate]
+    metadata: {nylon_class: PA66, oligomer: CGCG (tetrad target)}

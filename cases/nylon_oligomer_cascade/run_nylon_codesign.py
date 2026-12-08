@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Reproducible driver for the Nylon Oligomer Amine-to-Hydroxyl Co-Design Case Study.
+"""Reproducible driver for the Nylon Oligomer Amine-to-Hydroxyl Co-Design Study.
 
-Runs Round 0 (WT compatibility screen across PA6 H/HH/HHHH and PA66 CG oligomers)
-and Round 1+ (automated active-site mutagenesis + fresh batched MSA + Boltz-2
-re-evaluation) for:
-  - Step 1: Amine -> Aldehyde (CfusAmDH [6IAU] & Cv-omega-TA [4A6T])
-  - Step 2: Aldehyde -> Alcohol (Ht-ADH [1RJW])
-
-Example:
-    python cases/nylon_oligomer_cascade/run_nylon_codesign.py --step step1 --run-msa --run-boltz
+Thin CLI wrapper around ``codesign`` (which handles pre-fold validation, batched MSA,
+sharded multi-GPU Boltz-2 prediction, parallel post-fold structural QC & compatibility
+evaluation, and iterative single/double mutant generation):
+  - Step 1: Amine -> Aldehyde (4 AmDHs + 4 homodimeric omega-TAs)
+  - Step 2: Aldehyde -> Alcohol (3 two-Zn ADHs + 1 metal-free SDR ADH)
 """
 from __future__ import annotations
 
@@ -21,8 +18,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from codesign import CodesignCampaignConfig, run_codesign_campaign, run_codesign_round
-
+from codesign import (
+    CodesignCampaignConfig,
+    make_sharded_boltz_predictor,
+    run_codesign_campaign,
+    run_codesign_round,
+)
 
 STEP_CONFIGS = {
     "step1": REPO_ROOT / "cases" / "nylon_oligomer_cascade" / "step1_deamination_config.yaml",
@@ -46,13 +47,31 @@ def main() -> int:
     )
     parser.add_argument("--run-msa", action="store_true", help="Fetch fresh batched MSAs.")
     parser.add_argument("--run-boltz", action="store_true", help="Execute live Boltz-2 predictions.")
+    parser.add_argument(
+        "--gpus",
+        default=None,
+        help="Comma-separated GPU indices for sharded multi-GPU Boltz-2 (e.g. '0,1,2,3').",
+    )
+    parser.add_argument(
+        "--eval-workers",
+        type=int,
+        default=None,
+        help="Parallel CPU workers for post-fold evaluation.",
+    )
     args = parser.parse_args()
+
+    predict_fn = None
+    if args.gpus:
+        gpu_ids = [int(x.strip()) for x in args.gpus.split(",") if x.strip()]
+        predict_fn = make_sharded_boltz_predictor(gpu_ids, label_prefix="nylon-codesign")
 
     steps = ["step1", "step2"] if args.step == "both" else [args.step]
     summary = {}
 
     for step in steps:
         cfg = CodesignCampaignConfig.from_file(STEP_CONFIGS[step])
+        if args.eval_workers is not None:
+            cfg.eval_workers = max(1, args.eval_workers)
         if args.round_only is not None:
             rdir = Path(cfg.output_dir) / f"round_{args.round_only}"
             st = run_codesign_round(
@@ -67,6 +86,8 @@ def main() -> int:
                 run_boltz=args.run_boltz,
                 skip_existing=cfg.skip_existing,
                 max_variants_per_enzyme=cfg.max_variants_per_enzyme,
+                eval_workers=cfg.eval_workers,
+                predict_fn=predict_fn,
             )
             summary[step] = [
                 {
@@ -81,6 +102,7 @@ def main() -> int:
                 cfg,
                 run_msa=args.run_msa,
                 run_boltz=args.run_boltz,
+                predict_fn=predict_fn,
             )
             summary[step] = [
                 {

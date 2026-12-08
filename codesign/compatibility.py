@@ -44,6 +44,7 @@ from .models import (
     SCHEMA_VERSION,
     SubstrateSpec,
 )
+from .validation import validate_cofolded_structure
 
 BULKY_RESNAMES = frozenset({
     "TRP", "TYR", "PHE", "HIS", "HIE", "HID", "HIP",
@@ -52,8 +53,8 @@ BULKY_RESNAMES = frozenset({
 
 BACKBONE_ATOMS = frozenset({"N", "CA", "C", "O", "OXT"})
 
-#: Default truncation targets when relieving steric clashes/crowding in a pocket or tunnel.
-STERIC_RELIEF_AAS: tuple[str, ...] = ("A", "G", "V", "S", "T")
+#: Default truncation targets when relieving steric clashes/crowding (omits Gly to avoid helix destabilization).
+STERIC_RELIEF_AAS: tuple[str, ...] = ("A", "V", "S", "T")
 
 
 def _aa1(resname: str) -> str:
@@ -253,24 +254,124 @@ def resolve_reactive_geometry(
     )
 
 
+def _all_protein_chains(enzyme: EnzymeSpec) -> list[str]:
+    """Return the primary protein chain plus any partner protein chains (e.g., homodimer B)."""
+    chains = [enzyme.protein_chain]
+    for partner in enzyme.partner_chains:
+        if partner.id not in chains:
+            chains.append(partner.id)
+    return chains
+
+
+def _signed_dihedral_deg(p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, p3: np.ndarray) -> float | None:
+    """Compute signed dihedral angle in degrees [-180, 180] for p0-p1-p2-p3."""
+    b0 = p0 - p1
+    b1 = p2 - p1
+    b2 = p3 - p2
+    b1_norm = float(np.linalg.norm(b1))
+    if b1_norm <= 1e-8:
+        return None
+    b1_u = b1 / b1_norm
+    v = b0 - np.dot(b0, b1_u) * b1_u
+    w = b2 - np.dot(b2, b1_u) * b1_u
+    if float(np.linalg.norm(v)) <= 1e-8 or float(np.linalg.norm(w)) <= 1e-8:
+        return None
+    x = float(np.dot(v, w))
+    y = float(np.dot(np.cross(b1_u, v), w))
+    return math.degrees(math.atan2(y, x))
+
+
+def check_amide_planarity(
+    substrate_atoms: Sequence[AtomRecord],
+    min_abs_omega_deg: float = 150.0,
+) -> tuple[bool, list[float]]:
+    """Verify internal amide bonds (C_prev-C(=O)-N-C_next) adopt valid trans geometry."""
+    c_atoms = [a for a in substrate_atoms if a.element.upper() == "C"]
+    o_atoms = [a for a in substrate_atoms if a.element.upper() == "O"]
+    n_atoms = [a for a in substrate_atoms if a.element.upper() == "N"]
+    omegas: list[float] = []
+
+    for c in c_atoms:
+        bo = [o for o in _bonded_atoms(c, o_atoms) if float(np.linalg.norm(c.xyz - o.xyz)) <= 1.32]
+        bn = _bonded_atoms(c, n_atoms)
+        if not (bo and bn):
+            continue
+        bc_prev = _bonded_atoms(c, c_atoms)
+        if not bc_prev:
+            continue
+        for n in bn:
+            bc_next = [cn for cn in _bonded_atoms(n, c_atoms) if cn.name != c.name]
+            if not bc_next:
+                continue
+            omega = _signed_dihedral_deg(bc_prev[0].xyz, c.xyz, n.xyz, bc_next[0].xyz)
+            if omega is not None:
+                omegas.append(round(omega, 2))
+
+    all_trans = all(abs(w) >= min_abs_omega_deg for w in omegas)
+    return all_trans, omegas
+
+
+def check_productive_orientation(
+    fg_contacts: Sequence[FunctionalGroupContact],
+    reactive_group: str | None,
+) -> bool:
+    """Verify the intended reactive functional group is closer to the catalytic center than the distal end."""
+    if not reactive_group or len(fg_contacts) < 2:
+        return True
+    rg = reactive_group.strip().lower()
+    target_kinds = {
+        "aldehyde": {"carbonyl"},
+        "carbonyl": {"carbonyl"},
+        "amine": {"amine"},
+        "primary_amine": {"amine"},
+        "hydroxyl": {"hydroxyl"},
+        "carboxylate": {"carboxylate"},
+    }.get(rg, {rg})
+    reactive_dists = [
+        fg.dist_to_catalytic_A
+        for fg in fg_contacts
+        if fg.kind in target_kinds and fg.dist_to_catalytic_A is not None
+    ]
+    other_dists = [
+        fg.dist_to_catalytic_A
+        for fg in fg_contacts
+        if fg.kind not in target_kinds and fg.role == "distal_tail" and fg.dist_to_catalytic_A is not None
+    ]
+    if not reactive_dists or not other_dists:
+        return True
+    return min(reactive_dists) <= min(other_dists) + 1.0
+
+
+def _protein_residues_by_chain_and_num(
+    structure: Structure,
+    chains: Sequence[str],
+) -> dict[tuple[str, int], tuple[str, dict[str, np.ndarray]]]:
+    chain_set = set(chains)
+    out: dict[tuple[str, int], tuple[str, dict[str, np.ndarray]]] = {}
+    for a in structure.atoms:
+        if a.record_type != "ATOM" or a.chain not in chain_set:
+            continue
+        key = (a.chain, a.resnum)
+        if key not in out:
+            out[key] = (a.resname.upper(), {})
+        out[key][1][a.name] = a.xyz
+    return out
+
+
 def _protein_residues_by_num(
     structure: Structure,
     chain: str,
 ) -> dict[int, tuple[str, dict[str, np.ndarray]]]:
-    out: dict[int, tuple[str, dict[str, np.ndarray]]] = {}
-    for a in structure.atoms:
-        if a.record_type != "ATOM" or a.chain != chain:
-            continue
-        if a.resnum not in out:
-            out[a.resnum] = (a.resname.upper(), {})
-        out[a.resnum][1][a.name] = a.xyz
-    return out
+    return {
+        resnum: val
+        for (_ch, resnum), val in _protein_residues_by_chain_and_num(structure, [chain]).items()
+    }
 
 
 def find_anchor_candidates(
     structure: Structure,
     group: dict[str, Any],
-    protein_chain: str,
+    protein_chain: str | Sequence[str],
     protected_residues: Sequence[int] = (),
     min_dist_A: float = 2.8,
     max_dist_A: float = 6.8,
@@ -292,10 +393,11 @@ def find_anchor_candidates(
     g_center = np.mean(g_pts, axis=0)
     charge = int(group.get("charge", 0))
 
-    residues = _protein_residues_by_num(structure, protein_chain)
+    chains = [protein_chain] if isinstance(protein_chain, str) else list(protein_chain)
+    residues = _protein_residues_by_chain_and_num(structure, chains)
     candidates: list[dict[str, Any]] = []
 
-    for resnum, (resname, atoms) in residues.items():
+    for (ch, resnum), (resname, atoms) in residues.items():
         if resnum in protected or "CA" not in atoms:
             continue
         ca = atoms["CA"]
@@ -335,7 +437,7 @@ def find_anchor_candidates(
             continue
 
         candidates.append({
-            "chain": protein_chain,
+            "chain": ch,
             "resnum": resnum,
             "wt_resname": resname,
             "wt_aa": wt_aa,
@@ -353,7 +455,7 @@ def find_anchor_candidates(
 def find_steric_bottlenecks(
     structure: Structure,
     substrate_atoms: Sequence[AtomRecord],
-    protein_chain: str,
+    protein_chain: str | Sequence[str],
     protected_residues: Sequence[int] = (),
     catalytic_xyz: np.ndarray | None = None,
     clash_cutoff_A: float = 2.6,
@@ -364,10 +466,11 @@ def find_steric_bottlenecks(
         return []
     protected = set(protected_residues)
     sub_pts = np.asarray([a.xyz for a in substrate_atoms], dtype=float)
-    residues = _protein_residues_by_num(structure, protein_chain)
+    chains = [protein_chain] if isinstance(protein_chain, str) else list(protein_chain)
+    residues = _protein_residues_by_chain_and_num(structure, chains)
 
     bottlenecks: list[dict[str, Any]] = []
-    for resnum, (resname, atoms) in residues.items():
+    for (ch, resnum), (resname, atoms) in residues.items():
         if resnum in protected:
             continue
         sc_items = [(n, xyz) for n, xyz in atoms.items() if n not in BACKBONE_ATOMS]
@@ -392,7 +495,7 @@ def find_steric_bottlenecks(
         wt_aa = _aa1(resname)
         relief_aas = [aa for aa in STERIC_RELIEF_AAS if aa != wt_aa][:4]
         bottlenecks.append({
-            "chain": protein_chain,
+            "chain": ch,
             "resnum": resnum,
             "wt_resname": resname,
             "wt_aa": wt_aa,
@@ -406,6 +509,37 @@ def find_steric_bottlenecks(
 
     bottlenecks.sort(key=lambda b: (0 if b["severity"] == "clash" else 1, b["min_dist_A"]))
     return bottlenecks
+
+
+def physical_rank_key(report: CompatibilityReport) -> tuple[Any, ...]:
+    """Weight-free physical ranking key for enzyme-substrate complexes.
+
+    Orders candidates strictly by physical pass/fail gates first, then by native
+    physical observables (no arbitrary weighted composite blend):
+      1. ``compatible`` (passes all hard physical gates: structure, clash, geometry, orientation)
+      2. ``structure_valid`` (no structural validity errors)
+      3. ``pass_clash`` (clash fraction within threshold)
+      4. ``mean_distance_A`` (shortest catalytic distance in Angstroms)
+      5. Satisfied functional-group anchor fraction (higher is better)
+      6. Boltz-2 ``ligand_iptm`` / confidence (higher is better)
+    """
+    structure_valid = not any(fm.startswith("structure_invalid:") for fm in report.failure_modes)
+    dist = report.mean_distance_A if report.mean_distance_A is not None else float("inf")
+    n_groups = len(report.functional_groups)
+    sat_frac = (
+        sum(1 for fg in report.functional_groups if fg.satisfied) / n_groups
+        if n_groups > 0
+        else 0.0
+    )
+    conf = report.confidence_score if report.confidence_score is not None else 0.0
+    return (
+        0 if report.compatible else 1,
+        0 if structure_valid else 1,
+        0 if report.pass_clash else 1,
+        round(dist, 3),
+        -round(sat_frac, 4),
+        -round(conf, 4),
+    )
 
 
 def _score_geometry(
@@ -475,6 +609,26 @@ def _build_suggestions(
     catalytic_xyz: np.ndarray | None,
 ) -> list[DesignSuggestion]:
     suggestions: list[DesignSuggestion] = []
+
+    # If the substrate is completely excluded from the active site (> 8.0 A), do not
+    # propose contact/clash mutations around that non-productive surface pose; instead
+    # recommend cofactor-centered saturation mutagenesis or scaffold switching.
+    if mean_distance_A is not None and mean_distance_A > 8.0:
+        suggestions.append(
+            DesignSuggestion(
+                target="enzyme",
+                category="cofactor_pocket_saturation",
+                priority="high",
+                rationale=(
+                    f"{substrate.id} is excluded from the active site of {enzyme.id} "
+                    f"(mean catalytic distance {mean_distance_A:.2f} A > 8.0 A); use "
+                    f"cofactor-centered saturation mutagenesis or an alternate scaffold "
+                    f"rather than mutating residues around this non-productive pose."
+                ),
+                details={"mean_distance_A": round(mean_distance_A, 3)},
+            )
+        )
+        return suggestions
 
     # 1. Enzyme-side steric clash / crowding relief (highest priority for oligomeric substrates)
     for b in bottlenecks[:5]:
@@ -628,20 +782,28 @@ def evaluate_complex_compatibility(
     pair_id = f"{enzyme.id}__{substrate.id}"
     geom_cfg = geometry_override or enzyme.geometry
     cofactor_chains = [c.id for c in enzyme.cofactors]
+    protein_chains = _all_protein_chains(enzyme)
 
     structures = [load_structure(p) for p in paths]
 
     # 1. Catalytic geometry across poses
     pose_geoms = []
     extra_pass_flags: list[bool] = []
+    extra_values_by_key: dict[str, list[float]] = {}
     clash_fracs: list[float] = []
     catalytic_xyzs: list[np.ndarray] = []
+    failure_modes: list[str] = []
 
     for st in structures:
+        val_res = validate_cofolded_structure(st, enzyme, substrate)
+        if not val_res.valid:
+            for err in val_res.errors:
+                failure_modes.append(f"structure_invalid:{err}")
         cf = clash_fraction(
             st,
-            protein_chain=enzyme.protein_chain,
+            protein_chain=protein_chains,
             cutoff_A=2.2,
+            exclude_metals=True,
         )
         clash_fracs.append(cf)
 
@@ -660,10 +822,17 @@ def evaluate_complex_compatibility(
             if resolved_cfg.extra_metrics:
                 try:
                     em = evaluate_extra_metrics(st, resolved_cfg)
+                    for k, v in em.items():
+                        if isinstance(v, (int, float)):
+                            extra_values_by_key.setdefault(k, []).append(float(v))
                     em_reasons = evaluate_extra_thresholds(em, resolved_cfg)
                     extra_pass_flags.append(len(em_reasons) == 0)
                 except ValueError:
                     extra_pass_flags.append(False)
+
+    extra_metrics_summary: dict[str, float | None] = {
+        k: round(float(statistics.mean(vals)), 3) for k, vals in sorted(extra_values_by_key.items()) if vals
+    }
 
     mean_clash = float(statistics.mean(clash_fracs)) if clash_fracs else 0.0
     extra_pass_rate = (
@@ -676,7 +845,6 @@ def evaluate_complex_compatibility(
     median_distance_A: float | None = None
     mean_angle_deg: float | None = None
     pass_geometry = True
-    failure_modes: list[str] = []
 
     if pose_geoms:
         ens = summarize_ensemble(pose_geoms)
@@ -736,7 +904,7 @@ def evaluate_complex_compatibility(
         roles = assign_group_roles(groups, cat_xyz)
         pose_contact_res = analyze_pose(
             rep_st,
-            protein_chain=enzyme.protein_chain,
+            protein_chain=None if len(protein_chains) > 1 else enzyme.protein_chain,
             substrate_chains=[substrate.chain],
             cofactor_chains=cofactor_chains,
         )
@@ -762,7 +930,7 @@ def evaluate_complex_compatibility(
                     find_anchor_candidates(
                         rep_st,
                         grp,
-                        protein_chain=enzyme.protein_chain,
+                        protein_chain=protein_chains,
                         protected_residues=enzyme.protected_residues,
                     )
                 )
@@ -791,42 +959,44 @@ def evaluate_complex_compatibility(
         bottlenecks = find_steric_bottlenecks(
             rep_st,
             sub_atoms,
-            protein_chain=enzyme.protein_chain,
+            protein_chain=protein_chains,
             protected_residues=enzyme.protected_residues,
             catalytic_xyz=cat_xyz,
         )
+
+        # Stereochemical & productive-orientation checks across ensemble
+        if not check_productive_orientation(fg_contacts, substrate.reactive_group):
+            failure_modes.append("nonproductive_inverted_orientation")
+            pass_geometry = False
+        n_cis_poses = 0
+        last_bad_omegas: list[float] = []
+        for st_i in structures:
+            sub_i = [a for a in st_i.atoms if a.record_type == "HETATM" and a.chain == substrate.chain]
+            ok_i, omegas_i = check_amide_planarity(sub_i)
+            if not ok_i:
+                n_cis_poses += 1
+                last_bad_omegas = omegas_i
+        if n_cis_poses > 0:
+            failure_modes.append(
+                f"distorted_cis_amide({n_cis_poses}/{len(structures)}_poses,omegas={last_bad_omegas})"
+            )
     except ValueError as exc:
         failure_modes.append(f"contact_analysis_error:{exc}")
 
-    # 4. Composite scoring
+    # 4. Physical metrics & gate evaluation (no arbitrary weighted composite threshold)
     geom_score = _score_geometry(mean_distance_A, mean_angle_deg, enzyme, extra_pass_rate)
     clash_score = _score_clash(mean_clash)
     if fg_contacts:
-        # Weight reactive_head and distal_tail twice as much as internal linkers
-        weights = [2.0 if fg.role in {"reactive_head", "distal_tail"} else 1.0 for fg in fg_contacts]
-        anchoring_score = sum(
-            w * (1.0 if fg.satisfied else (0.25 if fg.has_hydrophobic else 0.0))
-            for w, fg in zip(weights, fg_contacts)
-        ) / sum(weights)
+        anchoring_score = sum(1 for fg in fg_contacts if fg.satisfied) / len(fg_contacts)
     else:
-        anchoring_score = 0.5
+        anchoring_score = 0.0
 
     conf_score = _score_confidence(conf_metrics)
-    if conf_score is not None:
-        overall = (
-            0.40 * geom_score
-            + 0.25 * clash_score
-            + 0.20 * anchoring_score
-            + 0.15 * conf_score
-        )
-    else:
-        overall = (
-            0.47 * geom_score
-            + 0.29 * clash_score
-            + 0.24 * anchoring_score
-        )
-
-    compatible = pass_geometry and pass_clash and (overall >= 0.60)
+    structure_valid = not any(fm.startswith("structure_invalid:") for fm in failure_modes)
+    compatible = structure_valid and pass_geometry and pass_clash
+    # Keep overall_score as fraction of hard physical gates passed (0.0..1.0) for legacy field compatibility
+    gates_passed = sum([structure_valid, pass_clash, pass_geometry])
+    overall = gates_passed / 3.0
 
     # 5. Generate actionable co-design suggestions
     suggestions = _build_suggestions(
@@ -865,6 +1035,7 @@ def evaluate_complex_compatibility(
         failure_modes=tuple(failure_modes),
         suggestions=tuple(suggestions),
         pose_paths=tuple(str(p) for p in paths),
+        extra_metrics_summary=extra_metrics_summary,
     )
 
 

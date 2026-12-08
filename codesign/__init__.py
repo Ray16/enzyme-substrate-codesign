@@ -2,14 +2,20 @@
 from .compatibility import (
     assign_group_roles,
     build_substrate_feedback,
+    check_amide_planarity,
+    check_productive_orientation,
     evaluate_complex_compatibility,
     find_anchor_candidates,
     find_steric_bottlenecks,
+    physical_rank_key,
+    resolve_reactive_geometry,
 )
 from .loop import (
     CodesignCampaignConfig,
     apply_point_mutation,
     load_external_substrate_proposals,
+    make_sharded_boltz_predictor,
+    propose_combined_mutants,
     propose_next_round_enzymes,
     run_codesign_campaign,
     run_codesign_round,
@@ -23,6 +29,11 @@ from .models import (
     SCHEMA_VERSION,
     SubstrateSpec,
 )
+from .validation import (
+    ValidationResult,
+    validate_cofold_input,
+    validate_cofolded_structure,
+)
 
 __all__ = [
     "CodesignCampaignConfig",
@@ -33,14 +44,23 @@ __all__ = [
     "FunctionalGroupContact",
     "SCHEMA_VERSION",
     "SubstrateSpec",
+    "ValidationResult",
     "apply_point_mutation",
     "assign_group_roles",
     "build_substrate_feedback",
+    "check_amide_planarity",
+    "check_productive_orientation",
     "evaluate_complex_compatibility",
     "find_anchor_candidates",
     "find_steric_bottlenecks",
     "load_external_substrate_proposals",
+    "make_sharded_boltz_predictor",
+    "physical_rank_key",
+    "propose_combined_mutants",
     "propose_next_round_enzymes",
+    "resolve_reactive_geometry",
     "run_codesign_campaign",
     "run_codesign_round",
+    "validate_cofold_input",
+    "validate_cofolded_structure",
 ]

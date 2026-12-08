@@ -26,11 +26,13 @@ class MechanismSpec:
     default_thresholds: ThresholdConfig
     recommended_descriptors: tuple[str, ...]
     modeling_notes: str
+    ideal_distance_A: float = 3.2
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "description": self.description,
+            "ideal_distance_A": self.ideal_distance_A,
             "target_angle_deg": self.target_angle_deg,
             "default_rank_by": self.default_rank_by,
             "default_thresholds": asdict(self.default_thresholds),
@@ -72,6 +74,7 @@ MECHANISMS: dict[str, MechanismSpec] = {
             "following the Bürgi-Dunitz trajectory (~107 deg)."
         ),
         target_angle_deg=107.0,
+        ideal_distance_A=3.0,
         default_rank_by="angle_error",
         default_thresholds=ThresholdConfig(
             max_distance_A=3.8,
@@ -98,6 +101,7 @@ MECHANISMS: dict[str, MechanismSpec] = {
             "donor-acceptor proximity governs preorganization (distance-primary)."
         ),
         target_angle_deg=None,
+        ideal_distance_A=2.8,
         default_rank_by="distance",
         default_thresholds=ThresholdConfig(
             max_distance_A=3.5,
@@ -121,6 +125,7 @@ MECHANISMS: dict[str, MechanismSpec] = {
             "oxidoreductases) requiring direct substrate-metal coordination."
         ),
         target_angle_deg=None,
+        ideal_distance_A=2.2,
         default_rank_by="distance",
         default_thresholds=ThresholdConfig(
             max_distance_A=2.8,
@@ -171,6 +176,7 @@ MECHANISMS: dict[str, MechanismSpec] = {
             "covalent bond constraints."
         ),
         target_angle_deg=None,
+        ideal_distance_A=2.8,
         default_rank_by="distance",
         default_thresholds=ThresholdConfig(
             max_distance_A=3.5,

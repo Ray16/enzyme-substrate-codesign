@@ -267,6 +267,7 @@ class CompatibilityReport:
     suggestions: tuple[DesignSuggestion, ...]
     pose_paths: tuple[str, ...] = ()
     extra_metrics_summary: dict[str, float | None] = field(default_factory=dict)
+    continuous_nac: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -301,6 +302,11 @@ class CompatibilityReport:
                 "mean_angle_deg": (
                     round(self.mean_angle_deg, 3)
                     if self.mean_angle_deg is not None
+                    else None
+                ),
+                "continuous_nac": (
+                    round(self.continuous_nac, 4)
+                    if self.continuous_nac is not None
                     else None
                 ),
             },

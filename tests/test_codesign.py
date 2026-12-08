@@ -435,5 +435,41 @@ def test_assess_oligomeric_interface(tmp_path: Path) -> None:
     assert res_rim["recommendation"] == "monomer_screen_dimer_verify"
 
 
+def test_compute_continuous_nac_mechanism_aware() -> None:
+    import pytest
+    from codesign.compatibility import compute_continuous_nac
+
+    # Hydride transfer (d0=3.2 A, theta0=107 deg)
+    enz_ht = EnzymeSpec.from_dict({
+        "id": "ht",
+        "sequence": "ACDEFGHIK",
+        "mechanism": "hydride_transfer",
+        "target_angle_deg": 107.0,
+        "thresholds": {"max_distance_A": 4.0, "min_angle_deg": 82.0, "max_angle_deg": 132.0},
+    })
+    assert compute_continuous_nac(3.1, 107.0, enz_ht) == pytest.approx(1.0)
+    assert compute_continuous_nac(4.0, 107.0, enz_ht) == pytest.approx(0.60653, rel=1e-3)
+    assert compute_continuous_nac(3.2, 152.0, enz_ht) < 0.25
+
+    # Inline SN2 (d0=3.2 A, theta0=180 deg)
+    enz_sn2 = EnzymeSpec.from_dict({
+        "id": "sn2",
+        "sequence": "ACDEFGHIK",
+        "mechanism": "inline_sn2",
+    })
+    assert compute_continuous_nac(3.2, 180.0, enz_sn2) == pytest.approx(1.0)
+    assert compute_continuous_nac(3.2, 107.0, enz_sn2) < 0.15
+
+    # Distance-only covalent catalysis (theta0=None -> angle omitted cleanly)
+    enz_cov = EnzymeSpec.from_dict({
+        "id": "cov",
+        "sequence": "ACDEFGHIK",
+        "mechanism": "covalent_catalysis",
+    })
+    assert compute_continuous_nac(2.8, 45.0, enz_cov) == pytest.approx(1.0)
+    assert compute_continuous_nac(3.1, 45.0, enz_cov) == pytest.approx(compute_continuous_nac(3.1, None, enz_cov))
+
+
+
 
 

@@ -16,6 +16,7 @@ import numpy as np
 
 from attack_geometry.boltz import DEFAULT_CONFIDENCE_SCALARS, read_confidence
 from attack_geometry.config import AtomSelector, ExtraMetricSpec, GeometryConfig
+from attack_geometry.mechanisms import get_mechanism
 from attack_geometry.metrics import (
     clash_fraction,
     evaluate_attack_geometry,
@@ -767,6 +768,40 @@ def _build_suggestions(
     return suggestions
 
 
+def compute_continuous_nac(
+    distance_A: float | None,
+    angle_deg: float | None,
+    enzyme: EnzymeSpec,
+) -> float | None:
+    """Compute a parameter-free Boltzmann-harmonic Near-Attack Conformation (NAC) score in ``(0, 1]``.
+
+    Reads mechanism-specific ``d0`` (``MechanismSpec.ideal_distance_A``, overridable via
+    ``enzyme.metadata['ideal_distance_A']``) and ``theta0`` (``enzyme.target_angle_deg``),
+    deriving ``sigma_d`` and ``sigma_theta`` directly from the enzyme's physical NAC window.
+    For distance-only mechanisms (``theta0 is None``), the angular term is omitted cleanly.
+    """
+    if distance_A is None:
+        return None
+    mech = get_mechanism(enzyme.mechanism)
+    d0 = float(enzyme.metadata.get("ideal_distance_A", mech.ideal_distance_A))
+    d_max = enzyme.thresholds.max_distance_A or mech.default_thresholds.max_distance_A or (d0 + 0.8)
+    sigma_d = max(0.4, float(d_max) - d0)
+    dist_excess = max(0.0, float(distance_A) - d0)
+    penalty = 0.5 * (dist_excess / sigma_d) ** 2
+
+    theta0 = enzyme.target_angle_deg if enzyme.target_angle_deg is not None else mech.target_angle_deg
+    if theta0 is not None and angle_deg is not None:
+        a_min = enzyme.thresholds.min_angle_deg or mech.default_thresholds.min_angle_deg
+        a_max = enzyme.thresholds.max_angle_deg or mech.default_thresholds.max_angle_deg
+        if a_min is not None and a_max is not None and a_max > a_min:
+            sigma_theta = max(15.0, 0.5 * (float(a_max) - float(a_min)))
+        else:
+            sigma_theta = 25.0
+        penalty += 0.5 * ((float(angle_deg) - float(theta0)) / sigma_theta) ** 2
+
+    return float(math.exp(-penalty))
+
+
 def evaluate_complex_compatibility(
     pose_paths: Sequence[str | Path],
     enzyme: EnzymeSpec,
@@ -985,6 +1020,15 @@ def evaluate_complex_compatibility(
 
     # 4. Physical metrics & gate evaluation (no arbitrary weighted composite threshold)
     geom_score = _score_geometry(mean_distance_A, mean_angle_deg, enzyme, extra_pass_rate)
+    pose_nacs = [
+        v
+        for v in (
+            compute_continuous_nac(pg.distance_A, pg.angle_deg, enzyme)
+            for pg in pose_geoms
+        )
+        if v is not None
+    ]
+    continuous_nac = float(np.mean(pose_nacs)) if pose_nacs else None
     clash_score = _score_clash(mean_clash)
     if fg_contacts:
         anchoring_score = sum(1 for fg in fg_contacts if fg.satisfied) / len(fg_contacts)
@@ -1036,6 +1080,7 @@ def evaluate_complex_compatibility(
         suggestions=tuple(suggestions),
         pose_paths=tuple(str(p) for p in paths),
         extra_metrics_summary=extra_metrics_summary,
+        continuous_nac=continuous_nac,
     )
 
 

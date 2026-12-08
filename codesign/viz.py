@@ -64,6 +64,7 @@ class ActiveSiteRenderSpec:
     show_metals: bool = True
     ref_pdb_for_align: Path | None = None
     zoom_buffer: float = 2.6
+    camera_rotations: Sequence[tuple[str, float]] = (("y", -26.0), ("x", 14.0))
     width: int = 1200
     height: int = 860
     legend_items: Sequence[tuple[tuple[int, int, int], str]] = field(
@@ -166,6 +167,7 @@ def render_active_site_png(
     for resnum, txt in sorted(label_res.items()):
         label_cmds.append(f'label (obj and chain {spec.prot_chain} and resi {resnum} and name CA), "{txt}"')
 
+    rot_cmds = "\n".join(f"turn {axis}, {deg:.1f}" for axis, deg in spec.camera_rotations)
     # Align to ref AND orient/zoom tightly on ref's active site BEFORE deleting ref (locks identical camera!)
     if spec.ref_pdb_for_align is not None:
         align_and_cam = f"""
@@ -173,6 +175,7 @@ load {spec.ref_pdb_for_align}, ref
 align obj and chain {spec.prot_chain} and name CA, ref and chain {spec.prot_chain} and name CA
 select ref_focus, (ref and chain {spec.sub_chain}) or ((ref and chain {spec.cof_chain}) within 5.5 of (ref and chain {spec.sub_chain}))
 orient ref_focus
+{rot_cmds}
 zoom ref_focus, {spec.zoom_buffer}
 delete ref
 """
@@ -180,6 +183,7 @@ delete ref
         align_and_cam = f"""
 select focus, (obj and chain {spec.sub_chain}) or ((obj and chain {spec.cof_chain}) within 5.5 of (obj and chain {spec.sub_chain}))
 orient focus
+{rot_cmds}
 zoom focus, {spec.zoom_buffer}
 """
 
@@ -217,10 +221,14 @@ set cartoon_smooth_loops, 1
 set stick_radius, 0.16
 set dash_gap, 0.22
 set dash_radius, 0.08
-set label_size, 15
-set label_color, gray20
+set label_size, 16
+set label_color, gray15
 set label_outline_color, white
 set label_font_id, 7
+set label_connector, on
+set label_connector_mode, 1
+set label_connector_color, gray60
+set label_connector_width, 1.4
 hide everything
 
 # Very dim, ghostly light-gray background ribbon so active-site contacts pop
@@ -271,12 +279,35 @@ distance rxn, (obj and chain {spec.rxn_donor_chain} and name {spec.rxn_donor_ato
 color brightorange, rxn
 set label_size, 21, rxn
 set label_color, black, rxn
-set label_position, [0.0, 1.0, 2.5], rxn
+set label_connector, off, rxn
+set label_position, [1.3, 0.1, 3.0], rxn
 
 {chr(10).join(dash_cmds)}
 {chr(10).join(label_cmds)}
 
 {align_and_cam}
+
+python
+import math
+v = cmd.get_view()
+# Row-major 3x3 world->camera rotation matrix from get_view()
+R = [[v[0], v[3], v[6]], [v[1], v[4], v[7]], [v[2], v[5], v[8]]]
+sub_coords = cmd.get_coords("obj and (chain {spec.sub_chain} or (chain {spec.cof_chain} within 6 of chain {spec.sub_chain}))", 1)
+if sub_coords is not None and len(sub_coords) > 0:
+    cx, cy, cz = sub_coords.mean(axis=0)
+    for resnum in {sorted(label_res.keys())!r}:
+        sel = f"obj and chain {spec.prot_chain} and resi {{resnum}} and name CA"
+        pts = cmd.get_coords(sel, 1)
+        if pts is None or len(pts) == 0:
+            continue
+        dx, dy, dz = float(pts[0][0] - cx), float(pts[0][1] - cy), float(pts[0][2] - cz)
+        vx = R[0][0]*dx + R[0][1]*dy + R[0][2]*dz
+        vy = R[1][0]*dx + R[1][1]*dy + R[1][2]*dz
+        norm = math.hypot(vx, vy) + 1e-6
+        push = 3.3
+        cmd.set("label_position", [push * vx / norm, push * vy / norm, 3.0], sel)
+python end
+
 ray {spec.width}, {spec.height}
 png {spec.out_png}, dpi=300
 quit

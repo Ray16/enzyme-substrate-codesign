@@ -84,11 +84,14 @@ In Valentino et al. Fig. 1D, WT `Ch1-AmDH` already has high activity on `hexanal
 Folder: [`fig6a_linear_scope/`](fig6a_linear_scope/) (`figures/valentino2025_fig6a_chain_length.png`).
 - **Step 2 (`AmDH+` vs. `WT`):** `AmDH+` shortens `C4N···C_im` across all 4 chain lengths and boosts head-first presentation (`19/20` vs. `13/20`), with `continuous_nac` showing the **largest relative rescue right at `C6` (`5.9×`: `0.072 → 0.423`)**, strong rescue at `C5` (`2.0×`: `0.339 → 0.690`), and steric drop-off at `C7` (`0.306`, `4.43 Å`).
 - **Step 1 (`HtADH_WT` + `NAD+` + `2×ZN` on `C4–C7` diols):** `C6` has the tightest ADH hydride-transfer distance (`3.58 Å`, $p_{\text{ADH}} = 0.301$), narrowing the `C5/C6` gap in the multiplicative cascade score ($p_{\text{ADH}} \times p_{\text{AmDH+}}$) to `1.27×` (`0.161` vs. `0.127`) and pushing `C7` to the bottom (`0.064`).
-- **Solution Ring–Chain Tautomerism (`Hurd & Saunders, J. Am. Chem. Soc. 1952`):** `AmDH` can only aminate the **free open-chain aldehyde (`-CH=O`)**. In water, `C4` (`4-hydroxybutanal`, 5-ring, ~89% cyclic $\to$ $f_{\text{open}} \approx 0.11$) and `C5` (`5-hydroxypentanal`, 6-ring, ~94% cyclic $\to$ $f_{\text{open}} \approx 0.06$) are predominantly locked in unreactive cyclic hemiacetals, whereas `C6` (`6-hydroxyhexanal`, 7-ring disfavored $\to$ $f_{\text{open}} \approx 0.85$) and `C7` ($f_{\text{open}} \approx 0.90$) stay predominantly open-chain. Combining enzymatic pre-organization with free-aldehyde availability ($p_{\text{ADH}} \times p_{\text{AmDH+}} \times f_{\text{open}}$) reproduces the exact bell-shaped **`C6` cascade optimum** from first principles:
-  - `C4`: `0.173 × 0.114 = 0.020`
-  - `C5`: `0.161 × 0.061 = 0.010`
-  - **`C6`**: `0.127 × 0.85 = 0.108` **(clear peak!)**
-  - `C7`: `0.064 × 0.90 = 0.058` (steric drop-off)
+- **Solution Ring–Chain Tautomerism (`Hurd & Saunders, J. Am. Chem. Soc. 1952`):** `AmDH` can only aminate the **free open-chain aldehyde (`-CH=O`)**. Combining enzymatic pre-organization ($p_{\text{ADH}} \times p_{\text{AmDH+}}$) with the aqueous free-aldehyde fraction ($f_{\text{open}}$) reproduces the exact bell-shaped **`C6` cascade optimum** from first principles:
+
+| $\omega$-Hydroxyaldehyde | Cyclic Hemiacetal Ring | Free Open-Chain Aldehyde ($f_{\text{open}}$) | Stacked $p_{\text{ADH}} \times p_{\text{AmDH+}}$ | Effective ($p_{\text{cascade}} \times f_{\text{open}}$) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`C4`** (4-hydroxybutanal) | 5-ring (~89% cyclic) | ~11% (`0.114`) | `0.173` | `0.020` |
+| **`C5`** (5-hydroxypentanal) | 6-ring (~94% cyclic) | ~6% (`0.061`) | `0.161` | `0.010` |
+| **`C6`** (6-hydroxyhexanal) | 7-ring (disfavored) | ~80–90% (`~0.85`) | `0.127` | **`0.108`** *(clear peak)* |
+| **`C7`** (7-hydroxyheptanal) | 8-ring (disfavored) | ~90%+ (`~0.90`) | `0.064` | `0.058` *(steric drop)* |
 
 ### Fig. 6B/C — Cyclic Amine Formation (`C4–C7` Cyclic `+1` Iminiums)
 Folder: [`fig6bc_cyclic_amines/`](fig6bc_cyclic_amines/) (`figures/valentino2025_fig6bc_cyclic_amines.png`, `figures/Ch1_AmDH_plus_azepinium.png`).

@@ -107,6 +107,10 @@ def analyze_pair(run_root: Path, enzyme_id: str, substrate_id: str, is_iminium: 
         dmat = np.linalg.norm(p_xyz[:, None, :] - s_xyz[None, :, :], axis=-1)
         clash_frac = float((dmat.min(axis=0) < 2.2).mean())
 
+        dd = max(0.0, dist - 3.2)
+        dt = ang - 107.0
+        continuous_nac = float(np.exp(-0.5 * (dd / 0.8) ** 2) * np.exp(-0.5 * (dt / 25.0) ** 2))
+
         per_model.append(
             {
                 "model": m,
@@ -115,6 +119,7 @@ def analyze_pair(run_root: Path, enzyme_id: str, substrate_id: str, is_iminium: 
                 "angle_deg": round(ang, 1),
                 "head_first": head_first,
                 "productive": productive,
+                "continuous_nac": round(continuous_nac, 4),
                 "ligand_iptm": round(float(conf.get("ligand_iptm", conf.get("iptm", 0.0))), 4),
                 "clash_frac": round(clash_frac, 4),
             }
@@ -123,6 +128,7 @@ def analyze_pair(run_root: Path, enzyme_id: str, substrate_id: str, is_iminium: 
     dists = [x["dist_A"] for x in per_model]
     angs = [x["angle_deg"] for x in per_model]
     iptms = [x["ligand_iptm"] for x in per_model]
+    nacs = [x["continuous_nac"] for x in per_model]
     n_hf = sum(x["head_first"] for x in per_model)
     n_prod = sum(x["productive"] for x in per_model)
 
@@ -138,6 +144,8 @@ def analyze_pair(run_root: Path, enzyme_id: str, substrate_id: str, is_iminium: 
         "head_first_count": n_hf,
         "productive_count": n_prod,
         "productive_frac": n_prod / max(len(per_model), 1),
+        "continuous_nac_mean": round(float(np.mean(nacs)), 4),
+        "continuous_nac_std": round(float(np.std(nacs)), 4),
         "ligand_iptm_mean": round(float(np.mean(iptms)), 4),
         "ligand_iptm_std": round(float(np.std(iptms)), 4),
         "per_model": per_model,
@@ -221,49 +229,45 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
     ax.grid(alpha=0.22)
     ax.spines[["top", "right"]].set_visible(False)
 
-    # --- Panel B: Productive NAC Pose Fraction (<= 4.0 A) vs. Fold Improvement ---
+    # --- Panel B: Continuous Physical NAC Kernel (Distance + Burgi-Dunitz Angle, No Hard Cliff) ---
     ax = axes[1]
-    rho_p, p_p = spearmanr(folds, prods)
-    slope_p, int_p = np.polyfit(np.log2(folds), prods, 1)
-    ax.plot(xg, np.clip(slope_p * np.log2(xg) + int_p, -4, 106), color="#0f172a",
+    nacs = np.array([r["continuous_nac_mean"] for r in records_im])
+    nac_stds = np.array([r["continuous_nac_std"] for r in records_im])
+    rho_p, p_p = spearmanr(folds, nacs)
+    slope_p, int_p = np.polyfit(np.log2(folds), nacs, 1)
+    ax.plot(xg, np.clip(slope_p * np.log2(xg) + int_p, 0.0, 1.0), color="#0f172a",
             linestyle=":", linewidth=1.5, alpha=0.65, zorder=2)
 
-    x_plot_b = folds.copy()
-    x_plot_b[1] = 1.90  # T124C
-    x_plot_b[2] = 2.12  # N303D
-    x_plot_b[3] = 2.40  # N155S (2/5)
-    x_plot_b[4] = 2.62  # P158L (2/5)
-
     ann_b = {
-        "WT": (8, 5),
-        "T124C": (-40, 9),
-        "N303D": (7, 9),
-        "N155S": (-46, 5),
-        "P158L": (9, -4),
-        "G177A": (-45, 5),
+        "WT": (9, -4),
+        "T124C": (-46, 5),
+        "N303D": (9, -8),
+        "N155S": (-46, 6),
+        "P158L": (9, -10),
+        "G177A": (-46, 4),
         "M130V/C142Y/Y162H": (9, -4),
         "T124C/C142Y/N155S": (-108, 7),
         "AmDH+": (-48, -14),
     }
     for i in range(len(records_im)):
-        ax.scatter(x_plot_b[i], prods[i], s=115, color=colors[i], edgecolor="#0f172a", linewidth=0.95, zorder=4)
+        ax.errorbar(folds[i], nacs[i], yerr=nac_stds[i] * 0.5, fmt="o", markersize=9.2, color=colors[i],
+                    markeredgecolor="#0f172a", markeredgewidth=0.95, ecolor="#94a3b8",
+                    elinewidth=1.0, capsize=2.8, zorder=4)
         dx, dy = ann_b[short_names[i]]
-        ax.annotate(short_names[i], (x_plot_b[i], prods[i]), xytext=(dx, dy),
+        ax.annotate(short_names[i], (folds[i], nacs[i]), xytext=(dx, dy),
                     textcoords="offset points", fontsize=7.8, fontweight="bold", zorder=6)
 
     ax.set_xscale("log", base=2)
     ax.set_xticks([1, 2, 4, 8, 12])
     ax.set_xticklabels(["1×\n(WT)", "2×", "4×", "8×", "12×\n(AmDH+)"])
     ax.set_xlim(0.80, 16.5)
-    ax.set_ylim(-8, 112)
-    ax.set_yticks([0, 20, 40, 60, 80, 100])
-    ax.set_yticklabels(["0/5\n(0%)", "1/5\n(20%)", "2/5\n(40%)", "3/5\n(60%)", "4/5\n(80%)", "5/5\n(100%)"])
+    ax.set_ylim(-0.04, 1.04)
     ax.set_xlabel("Experimental Activity Fold-Improvement", fontsize=9.6, fontweight="bold")
-    ax.set_ylabel("NAC Poses (≤ 4.0 Å & 75–135°)", fontsize=9.6, fontweight="bold")
-    ax.set_title("B. Productive NAC Fraction Tracks Activity", fontsize=11, fontweight="bold", pad=9)
+    ax.set_ylabel("Continuous NAC Score (d₀=3.2 Å, θ₀=107°)", fontsize=9.4, fontweight="bold")
+    ax.set_title("B. Smooth Distance+Angle NAC Tracks Activity", fontsize=10.8, fontweight="bold", pad=9)
     ax.text(
-        0.46, 0.06,
-        f"Spearman ρ = {rho_p:+.2f} (p = {p_p:.3f})\n0/5 on low-activity → 2–5/5 on top hits",
+        0.44, 0.06,
+        f"Spearman ρ = {rho_p:+.2f} (p = {p_p:.4f})\nSmooth Gaussian kernel (no hard cliff)",
         transform=ax.transAxes, fontsize=8.0, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#f0fdf4", edgecolor="#16a34a", alpha=0.95),
     )

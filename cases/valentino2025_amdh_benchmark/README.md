@@ -4,6 +4,9 @@ Independent retrospective validation of the `codesign` Boltz-2 co-folding workfl
 
 ![Valentino et al. (2025) Retrospective Benchmark](figures/valentino2025_benchmark.png)
 
+### 3D Active-Site Comparison Across All 9 Variants (PyMOL, Superposed)
+![All 9 Ch1-AmDH Active Sites](figures/valentino2025_all9_structures.png)
+
 ---
 
 ## 1. Enzyme Identity & Sequence Verification

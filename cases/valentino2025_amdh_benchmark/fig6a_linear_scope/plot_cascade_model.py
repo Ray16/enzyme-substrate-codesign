@@ -25,9 +25,9 @@ p_adh = np.array([0.330, 0.233, 0.301, 0.210])
 p_amdh_wt = np.array([0.609, 0.339, 0.072, 0.242])
 p_amdh_plus = np.array([0.523, 0.690, 0.423, 0.306])
 
-# Aqueous free open-chain aldehyde fraction f_open (Hurd & Saunders, JACS 1952)
-f_open = np.array([0.114, 0.061, 0.850, 0.900])
-ring_notes = ["5-ring\n(~89% closed)", "6-ring\n(~94% closed)", "7-ring\n(disfavored)", "8-ring\n(disfavored)"]
+# Aqueous dioxane free open-chain aldehyde fraction f_open (Hurd & Saunders, JACS 1952, Table I; C7 interpolated between C6=85% and C8=80%)
+f_open = np.array([0.114, 0.061, 0.850, 0.825])
+ring_notes = ["5-ring\n(~89% closed)", "6-ring\n(~94% closed)", "7-ring\n(Table I: 85%)", "8-ring\n(interp. C6/C8)"]
 
 # Combined first-principles cascade score
 eff_wt = p_adh * p_amdh_wt * f_open
@@ -61,8 +61,9 @@ bar_cols = ["#94a3b8", "#94a3b8", "#2563eb", "#2563eb"]
 bars = ax.bar(x, f_open * 100.0, width=0.54, color=bar_cols, edgecolor="#0f172a", linewidth=0.9)
 for i, bar in enumerate(bars):
     h = bar.get_height()
-    ax.text(bar.get_x() + bar.get_width() / 2, h + 2.5, f"{h:.0f}%\n{ring_notes[i]}",
-            ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#1e293b")
+    pct_s = f"{h:.1f}%" if i == 3 else f"{h:.0f}%"
+    ax.text(bar.get_x() + bar.get_width() / 2, h + 2.5, f"{pct_s}\n{ring_notes[i]}",
+            ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#1e293b")
 ax.set_xticks(x)
 ax.set_xticklabels(chains, fontsize=8.8)
 ax.set_ylim(0, 118)

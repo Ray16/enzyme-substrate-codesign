@@ -90,8 +90,8 @@ Folder: [`fig6a_linear_scope/`](fig6a_linear_scope/) (`figures/valentino2025_fig
 | :--- | :---: | :---: | :---: | :---: |
 | **`C4`** (4-hydroxybutanal) | 5-ring (~89% cyclic) | ~11% (`0.114`) | `0.173` | `0.020` |
 | **`C5`** (5-hydroxypentanal) | 6-ring (~94% cyclic) | ~6% (`0.061`) | `0.161` | `0.010` |
-| **`C6`** (6-hydroxyhexanal) | 7-ring (disfavored) | ~80–90% (`~0.85`) | `0.127` | **`0.108`** *(clear peak)* |
-| **`C7`** (7-hydroxyheptanal) | 8-ring (disfavored) | ~90%+ (`~0.90`) | `0.064` | `0.058` *(steric drop)* |
+| **`C6`** (6-hydroxyhexanal) | 7-ring (disfavored) | 85% (`0.850`, Table I) | `0.127` | **`0.108`** *(clear peak)* |
+| **`C7`** (7-hydroxyheptanal) | 8-ring (disfavored) | ~82.5% (`0.825`, interp. C6/C8) | `0.064` | `0.053` *(steric drop)* |
 
 ![First-Principles Cascade Decomposition (Fig. 6A)](fig6a_linear_scope/figures/valentino2025_fig6a_cascade_model.png)
 

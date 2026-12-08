@@ -78,7 +78,7 @@ def main() -> None:
                     "electrophile": {"chain": "S", "atom": "AUTO"},
                     "leaving": {"chain": "S", "atom": "AUTO"},
                 },
-                "thresholds": {"distance_max_A": 4.2, "angle_min_deg": 75.0, "angle_max_deg": 135.0},
+                "thresholds": {"distance_max_A": 4.0, "angle_min_deg": 75.0, "angle_max_deg": 135.0},
                 "target_angle_deg": 107.0,
                 "protected_residues": [78, 114, 141, 271],
                 "parent_id": "Ch1_AmDH_WT" if muts else None,

@@ -100,7 +100,7 @@ def analyze_pair(run_root: Path, enzyme_id: str, substrate_id: str, is_iminium: 
         ang = angle_deg(c4n.xyz, rxn_c.xyz, rxn_het.xyz)
         dist_oh = float(np.linalg.norm(c4n.xyz - hyd_o.xyz)) if hyd_o is not None else None
         head_first = True if dist_oh is None else (dist < dist_oh)
-        productive = (dist <= 4.2) and (75.0 <= ang <= 135.0) and head_first
+        productive = (dist <= 4.0) and (75.0 <= ang <= 135.0) and head_first
 
         p_xyz = np.array([a.xyz for a in prot_atoms])
         s_xyz = np.array([a.xyz for a in sub_atoms])
@@ -166,26 +166,18 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
     iptms = np.array([r["ligand_iptm_mean"] for r in records_im])
     iptm_stds = np.array([r["ligand_iptm_std"] for r in records_im])
 
-    # Shared legend handles at top
-    seen = set()
-    legend_handles = []
-    for g, col in group_colors.items():
-        if g not in seen:
-            seen.add(g)
-            legend_handles.append(
-                plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=col,
-                           markeredgecolor="#0f172a", markersize=8.5, label=g)
-            )
-    legend_handles.append(
-        plt.Line2D([0], [0], marker="*", color="none", markerfacecolor="#f59e0b",
-                   markeredgecolor="#0f172a", markersize=11, label="Hexanal positive control (Fig. 1D)")
-    )
+    # Shared legend handles at top (4 clean variant groups; no hexanal stars cluttering the 6HH correlation axis)
+    legend_handles = [
+        plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=col,
+                   markeredgecolor="#0f172a", markersize=8.5, label=g)
+        for g, col in group_colors.items()
+    ]
 
     # --- Panel A: Ensemble Mean Attack Distance vs. Fold Improvement ---
     ax = axes[0]
-    ax.axhspan(2.6, 4.2, color="#dcfce7", alpha=0.45, zorder=0)
-    ax.axhline(4.2, color="#16a34a", linestyle="--", linewidth=1.1, alpha=0.85, zorder=1)
-    ax.text(0.86, 4.12, "Productive (≤ 4.2 Å)", fontsize=7.6, color="#166534",
+    ax.axhspan(2.6, 4.0, color="#dcfce7", alpha=0.45, zorder=0)
+    ax.axhline(4.0, color="#16a34a", linestyle="--", linewidth=1.1, alpha=0.85, zorder=1)
+    ax.text(0.86, 3.92, "NAC ≤ 4.0 Å", fontsize=7.8, color="#166534",
             fontweight="bold", ha="left", va="top")
 
     slope, intercept = np.polyfit(np.log2(folds), means, 1)
@@ -211,11 +203,6 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
         ax.annotate(short_names[i], (folds[i], means[i]), xytext=(dx, dy),
                     textcoords="offset points", fontsize=7.8, fontweight="bold", zorder=6)
 
-    for rec in records_hex:
-        xv = 1.0 if rec["enzyme_id"] == "Ch1_AmDH_WT" else 12.0
-        ax.scatter(xv, rec["dist_mean_A"], marker="*", s=185, color="#f59e0b",
-                   edgecolor="#0f172a", linewidth=0.8, zorder=7)
-
     rho_m, p_m = spearmanr(folds, means)
     ax.set_xscale("log", base=2)
     ax.set_xticks([1, 2, 4, 8, 12])
@@ -234,27 +221,26 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
     ax.grid(alpha=0.22)
     ax.spines[["top", "right"]].set_visible(False)
 
-    # --- Panel B: Productive Pose Fraction vs. Fold Improvement ---
+    # --- Panel B: Productive NAC Pose Fraction (<= 4.0 A) vs. Fold Improvement ---
     ax = axes[1]
     rho_p, p_p = spearmanr(folds, prods)
     slope_p, int_p = np.polyfit(np.log2(folds), prods, 1)
     ax.plot(xg, np.clip(slope_p * np.log2(xg) + int_p, -4, 106), color="#0f172a",
             linestyle=":", linewidth=1.5, alpha=0.65, zorder=2)
 
-    # Slight horizontal jitter only for exact-overlap (2.0x, 0%) and (2.5x, 60%) so every dot is distinct
     x_plot_b = folds.copy()
     x_plot_b[1] = 1.90  # T124C
     x_plot_b[2] = 2.12  # N303D
-    x_plot_b[4] = 2.40  # P158L
-    x_plot_b[5] = 2.62  # G177A
+    x_plot_b[3] = 2.40  # N155S (2/5)
+    x_plot_b[4] = 2.62  # P158L (2/5)
 
     ann_b = {
         "WT": (8, 5),
         "T124C": (-40, 9),
         "N303D": (7, 9),
-        "N155S": (9, -3),
-        "P158L": (-45, 5),
-        "G177A": (9, -3),
+        "N155S": (-46, 5),
+        "P158L": (9, -4),
+        "G177A": (-45, 5),
         "M130V/C142Y/Y162H": (9, -4),
         "T124C/C142Y/N155S": (-108, 7),
         "AmDH+": (-48, -14),
@@ -265,11 +251,6 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
         ax.annotate(short_names[i], (x_plot_b[i], prods[i]), xytext=(dx, dy),
                     textcoords="offset points", fontsize=7.8, fontweight="bold", zorder=6)
 
-    for rec in records_hex:
-        xv = 1.0 if rec["enzyme_id"] == "Ch1_AmDH_WT" else 12.0
-        ax.scatter(xv, rec["productive_frac"] * 100.0, marker="*", s=185, color="#f59e0b",
-                   edgecolor="#0f172a", linewidth=0.8, zorder=7)
-
     ax.set_xscale("log", base=2)
     ax.set_xticks([1, 2, 4, 8, 12])
     ax.set_xticklabels(["1×\n(WT)", "2×", "4×", "8×", "12×\n(AmDH+)"])
@@ -278,11 +259,11 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_yticklabels(["0/5\n(0%)", "1/5\n(20%)", "2/5\n(40%)", "3/5\n(60%)", "4/5\n(80%)", "5/5\n(100%)"])
     ax.set_xlabel("Experimental Activity Fold-Improvement", fontsize=9.6, fontweight="bold")
-    ax.set_ylabel("Productive Poses (≤ 4.2 Å & 75–135°)", fontsize=9.6, fontweight="bold")
-    ax.set_title("B. Productive Pose Fraction Tracks Activity", fontsize=11, fontweight="bold", pad=9)
+    ax.set_ylabel("NAC Poses (≤ 4.0 Å & 75–135°)", fontsize=9.6, fontweight="bold")
+    ax.set_title("B. Productive NAC Fraction Tracks Activity", fontsize=11, fontweight="bold", pad=9)
     ax.text(
         0.46, 0.06,
-        f"Spearman ρ = {rho_p:+.2f} (p = {p_p:.4f})\n0/5 on low-activity → 3–5/5 on top hits",
+        f"Spearman ρ = {rho_p:+.2f} (p = {p_p:.3f})\n0/5 on low-activity → 2–5/5 on top hits",
         transform=ax.transAxes, fontsize=8.0, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#f0fdf4", edgecolor="#16a34a", alpha=0.95),
     )
@@ -316,16 +297,11 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
             ax.annotate(short_names[i], (x_plot_c[i], iptms[i]), xytext=(dx, dy),
                         textcoords="offset points", fontsize=7.8, fontweight="bold", zorder=6)
 
-    for rec in records_hex:
-        xv = 1.0 if rec["enzyme_id"] == "Ch1_AmDH_WT" else 12.0
-        ax.scatter(xv, rec["ligand_iptm_mean"], marker="*", s=185, color="#f59e0b",
-                   edgecolor="#0f172a", linewidth=0.8, zorder=7)
-
     ax.set_xscale("log", base=2)
     ax.set_xticks([1, 2, 4, 8, 12])
     ax.set_xticklabels(["1×\n(WT)", "2×", "4×", "8×", "12×\n(AmDH+)"])
     ax.set_xlim(0.80, 16.5)
-    ax.set_ylim(0.935, 0.970)
+    ax.set_ylim(0.935, 0.968)
     ax.set_xlabel("Experimental Activity Fold-Improvement", fontsize=9.6, fontweight="bold")
     ax.set_ylabel("Boltz-2 ligand_ipTM", fontsize=9.6, fontweight="bold")
     ax.set_title("C. ligand_ipTM Alone Does Not Predict Activity", fontsize=11, fontweight="bold", pad=9)
@@ -340,7 +316,7 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
 
     fig.legend(
         handles=legend_handles, loc="upper center", bbox_to_anchor=(0.52, 0.915),
-        ncol=5, frameon=True, facecolor="white", edgecolor="#cbd5e1", fontsize=8.6,
+        ncol=4, frameon=True, facecolor="white", edgecolor="#cbd5e1", fontsize=8.8,
     )
     fig.suptitle(
         "Retrospective Boltz-2 Validation (Valentino et al., Green Chem. 2025): Catalytic +1 Iminium Geometry Predicts Ch1-AmDH Activity",

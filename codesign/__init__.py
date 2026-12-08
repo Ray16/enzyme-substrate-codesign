@@ -31,6 +31,7 @@ from .models import (
 )
 from .validation import (
     ValidationResult,
+    assess_oligomeric_interface,
     validate_cofold_input,
     validate_cofolded_structure,
 )
@@ -46,6 +47,7 @@ __all__ = [
     "SubstrateSpec",
     "ValidationResult",
     "apply_point_mutation",
+    "assess_oligomeric_interface",
     "assign_group_roles",
     "build_substrate_feedback",
     "check_amide_planarity",

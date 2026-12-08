@@ -406,4 +406,34 @@ def test_prefold_and_postfold_validation(tmp_path: Path) -> None:
     assert any("sequence differs" in e for e in bad_st.errors)
 
 
+def test_assess_oligomeric_interface(tmp_path: Path) -> None:
+    """Verify diagnostic oligomeric-state recommendation from biological assembly geometry."""
+    from attack_geometry.structure import load_structure
+    from codesign import assess_oligomeric_interface
+
+    # Dimer with partner chain B 4.5 A from active site residue 2 -> oligomer_from_round_0
+    lines = [
+        _pdb_line("ATOM", 1, "CA", "SER", "A", 2, (0.0, 0.0, 0.0), "C"),
+        _pdb_line("ATOM", 2, "CA", "PHE", "B", 272, (4.5, 0.0, 0.0), "C"),
+        "END\n",
+    ]
+    p_close = tmp_path / "close_dimer.pdb"
+    p_close.write_text("".join(lines))
+    res_close = assess_oligomeric_interface(load_structure(p_close), [2])
+    assert res_close["recommendation"] == "oligomer_from_round_0"
+    assert res_close["closest_partner_chain"] == "B"
+
+    # Dimer with partner chain B 9.0 A away -> monomer_screen_dimer_verify
+    lines_rim = [
+        _pdb_line("ATOM", 1, "CA", "SER", "A", 2, (0.0, 0.0, 0.0), "C"),
+        _pdb_line("ATOM", 2, "CA", "PHE", "B", 272, (9.0, 0.0, 0.0), "C"),
+        "END\n",
+    ]
+    p_rim = tmp_path / "rim_dimer.pdb"
+    p_rim.write_text("".join(lines_rim))
+    res_rim = assess_oligomeric_interface(load_structure(p_rim), [2])
+    assert res_rim["recommendation"] == "monomer_screen_dimer_verify"
+
+
+
 

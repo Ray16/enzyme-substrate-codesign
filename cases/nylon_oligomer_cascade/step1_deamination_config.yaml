@@ -1,0 +1,121 @@
+# Step 1 of the Nylon Oligomer Amine-to-Hydroxyl Cascade:
+# Oxidative Deamination (AmDH) or Transamination (omega-TA) of terminal primary amines
+# on PA6 (H, HH, HHHH) and PA66 (CG) oligomers to omega-aldehydes.
+
+output_dir: cases/nylon_oligomer_cascade/results/step1_deamination
+msa_dir: cases/nylon_oligomer_cascade/msa_cache
+msa_cache_dir: cases/nylon_oligomer_cascade/msa_cache/store
+n_rounds: 2
+max_variants_per_enzyme: 3
+skip_existing: true
+
+boltz:
+  executable: boltz
+  diffusion_samples: 3
+  recycling_steps: 3
+  sampling_steps: 100
+  max_parallel_samples: 1
+  output_format: pdb
+  accelerator: gpu
+  devices: 1
+  fp32: true
+  seed: 42
+
+enzymes:
+  - id: CfusAmDH_WT
+    sequence: VPRGSSKRPIRIIQWGCGLMGQTLIRTLREKGAELVGAIDHNAARRDRDAGEVAGLGQSLGVRIHPPDQADAVFREARADVCILCTRSIMSELAGALRVAARHGVNAITIGEEAFYPWTTSQALTEELDQLARANDCTLTGSGFQDVFWGNLITVLAGATHRIDRIVGLTQYNADDYGSALAQKHGVGLDPETFAARIGASNSPSYVWNSNEWLCAQLGWRVRDIRQQLLPTTHTGTLRSASLGREVPAGHATGMKAVVVTETHEGPVIETHCVGKLYAPGEVDLNEWTLRGEPDTTVTIRQPATPALTCATVLNRLPQLLAAPPGFVTTDRFTPATYVSRLETEA
+    mechanism: hydride_transfer
+    protein_chain: A
+    cofactors:
+      - id: C
+        ccd: NAP
+    geometry:
+      donor:
+        chain: C
+        atom: C4N
+      electrophile:
+        chain: S
+        atom: C1
+      leaving:
+        chain: S
+        atom: N1
+    thresholds:
+      max_distance_A: 4.2
+      min_angle_deg: 75.0
+      max_angle_deg: 145.0
+      max_clash_fraction: 0.05
+    protected_residues: [111, 112, 113, 171, 172, 173]
+    metadata:
+      pdb: 6IAU
+      family: AmDH
+      organism: Cystobacter fuscus
+
+  - id: CvTA_WT
+    sequence: MQKQRTTSQWRELDAAHHLHPFTDTASLNQAGARVMTRGEGVYLWDSEGNKIIDGMAGLWCVNVGYGRKDFAEAARRQMEELPFYNTFFKTTHPAVVELSSLLAEVTPAGFDRVFYTNSGSESVDTMIRMVRRYWDVQGKPEKKTLIGRWNGYHGSTIGGASLGGMKYMHEQGDLPIPGMAHIEQPWWYKHGKDMTPDEFGVVAARWLEEKILEIGADKVAAFVGEPIQGAGGVIVPPATYWPEIERICRKYDVLLVADEVICGFGRTGEWFGHQHFGFQPDLFTAAKGLSSGYLPIGAVFVGKRVAEGLIAGGDFNHGFTYSGHPVCAAVAHANVAALRDEGIVQRVKDDIGPYMQKRWRETFSRFEHVDDVRGVGMVQAFTLVKNKAKRELFPDFGEIGTLCRDIFFRNNLIMRACGDHIVSAPPLVMTRAEVDEMLAVAERCLEEFEQTLKARGLA
+    mechanism: covalent_catalysis
+    protein_chain: A
+    cofactors:
+      - id: C
+        ccd: PLP
+    geometry:
+      donor:
+        chain: C
+        atom: C4A
+      electrophile:
+        chain: S
+        atom: N1
+      extra_metrics:
+        - name: catalytic_lys288_to_plp
+          donor:
+            chain: A
+            resnum: 288
+            atom: NZ
+          electrophile:
+            chain: C
+            atom: C4A
+          max_distance_A: 4.5
+    thresholds:
+      max_distance_A: 4.0
+      max_clash_fraction: 0.05
+    protected_residues: [259, 288]
+    metadata:
+      pdb: 4A6T
+      family: omega-TA
+      organism: Chromobacterium violaceum
+
+substrates:
+  - id: PA6_H_amine
+    smiles: "NCCCCCC(=O)O"
+    chain: S
+    reactive_group: amine
+    distal_groups: [carboxylate]
+    metadata:
+      nylon_class: PA6
+      oligomer: H (monomer control)
+
+  - id: PA6_HH_amine
+    smiles: "NCCCCCC(=O)NCCCCCC(=O)O"
+    chain: S
+    reactive_group: amine
+    distal_groups: [amide_N, carboxylate]
+    metadata:
+      nylon_class: PA6
+      oligomer: HH (dimer)
+
+  - id: PA66_CG_amine
+    smiles: "NCCCCCCNC(=O)CCCCC(=O)O"
+    chain: S
+    reactive_group: amine
+    distal_groups: [amide_N, carboxylate]
+    metadata:
+      nylon_class: PA66
+      oligomer: CG (diad)
+
+  - id: PA6_HHHH_amine
+    smiles: "NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)O"
+    chain: S
+    reactive_group: amine
+    distal_groups: [amide_N, carboxylate]
+    metadata:
+      nylon_class: PA6
+      oligomer: HHHH (tetramer target)

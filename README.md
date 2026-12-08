@@ -35,6 +35,7 @@ pytest -q
 | `saturation_mutagenesis` / `saturation-mutagenesis` | Holo scaffold PDB/mmCIF + YAML/JSON config (explicit `positions` or `pocket_cutoff_A`, `alphabet`, `max_mutations`, `ligands`, `mechanism`, `geometry`) | `pocket_positions.csv`, `variants.tsv`, `variants.fasta`, `boltz_inputs/`, `boltz_results/`, `pose_geometry.csv`, `variant_summary.csv`, `top_hits.json` | Whole-complex pocket scan → single/multi-site variant library → Boltz-2 co-folding → mechanism-aware & WT-delta bootstrap ranking |
 | `partial_diffusion` / `partial-diffusion` | Parent/motif CIF + YAML/JSON config (`backend`: `rfd4` or `apnovo`, `diffusion`, `ligands`, `geometry`, optional `motif_residues`) | `diffusion_outputs/` (designed CIF/PDBs + `designs.fasta`), `boltz_inputs/`, `boltz_results/`, `pose_geometry.csv`, `design_summary.csv`, `top_hits.json` | Partial diffusion backbone/sequence redesign → unrestrained Boltz-2 refolding → geometry, backbone & catalytic-motif RMSD ranking |
 | `contact_analysis` / `contact-analysis` | Pose directory or PDB/mmCIF list (for `report`/`ensemble`), single pose + `target_groups.json` (for `audit`), or `pose_geometry.csv` (for `plot-geometry`) | `<name>_contact_frequency.json`, `<name>_contact_summary.csv`, `<name>_contact_report.md`, `<name>_contact_frequency.png` (PyMOL/ChimeraX 3D + bar chart), `audit.json`, `attack_geometry_summary.png` | Active-site functional-group contact frequencies, strict `heavy_atom_donor_acceptor_v2` audit (sidechain or backbone oxyanion-hole), and publication figures |
+| `codesign` / `enzyme-codesign` | Campaign YAML/JSON (`enzymes`, `substrates`, optional `substrate_proposals_template`) or pose structures for `evaluate` | `round_<k>/compatibility_summary.csv`, `compatibility_report.md`, `state.json`, `next_round_enzyme_proposals.json`, `substrate_feedback.json` | Iterative enzyme–substrate compatibility evaluation (SMILES-agnostic reactive-atom resolution, reactive-head vs. distal-tail anchoring, steric bottleneck relief, and JSON feedback contract for external small-molecule generators) |
 
 ---
 
@@ -111,6 +112,14 @@ contact-analysis audit --pose model_0.pdb --target-groups examples/contact_targe
 contact-analysis plot-geometry --pose-geometry-csv saturation_out/pose_geometry.csv --out geometry_summary.png
 enzyme-geometry model_0.pdb model_1.pdb --config examples/saturation_config.yaml --output geometry.json
 ```
+
+### Iterative Enzyme–Substrate Co-Design
+```bash
+enzyme-codesign evaluate model_0.pdb --config pair_config.yaml --output compatibility.json
+enzyme-codesign run-round --config cases/nylon_oligomer_cascade/step1_deamination_config.yaml --round-idx 0
+enzyme-codesign run --config cases/nylon_oligomer_cascade/step2_reduction_config.yaml --run-msa --run-boltz
+```
+See [cases/nylon_oligomer_cascade/README.md](cases/nylon_oligomer_cascade/README.md) for the live Boltz-2 benchmark on the PA6 (`H`/`HH`/`HHHH`) & PA66 (`CG`) $\omega$-amine $\to$ $\omega$-hydroxyl cascade (`CfusAmDH`, `Cv-ω-TA`, and `Ht-ADH`).
 
 ### Python API
 ```python

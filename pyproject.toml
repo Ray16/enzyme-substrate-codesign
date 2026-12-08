@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "enzyme-substrate-codesign"
-version = "0.4.0"
+version = "0.5.0"
 description = "Standalone saturation mutagenesis, partial diffusion, Boltz-2 co-folding, catalytic attack-geometry, and active-site contact analysis workflows."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -37,11 +37,13 @@ partial-diffusion = "partial_diffusion.cli:main"
 boltz-cofold = "boltz_cofold.cli:main"
 contact-analysis = "contact_analysis.cli:main"
 enzyme-geometry = "attack_geometry.cli:main"
+enzyme-codesign = "codesign.cli:main"
 
 [tool.setuptools.packages.find]
 include = [
     "attack_geometry*",
     "boltz_cofold*",
+    "codesign*",
     "contact_analysis*",
     "partial_diffusion*",
     "saturation_mutagenesis*",

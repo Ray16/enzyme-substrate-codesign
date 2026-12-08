@@ -1,0 +1,99 @@
+# Step 2 of the Nylon Oligomer Amine-to-Hydroxyl Cascade:
+# Reduction of omega-aldehyde nylon oligomers to omega-hydroxy nylon oligomers
+# using Alcohol Dehydrogenase (Ht-ADH, Geobacillus stearothermophilus, 1RJW).
+
+output_dir: cases/nylon_oligomer_cascade/results/step2_reduction
+msa_dir: cases/nylon_oligomer_cascade/msa_cache
+msa_cache_dir: cases/nylon_oligomer_cascade/msa_cache/store
+n_rounds: 2
+max_variants_per_enzyme: 3
+skip_existing: true
+
+boltz:
+  executable: boltz
+  diffusion_samples: 3
+  recycling_steps: 3
+  sampling_steps: 100
+  max_parallel_samples: 1
+  output_format: pdb
+  accelerator: gpu
+  devices: 1
+  fp32: true
+  seed: 42
+
+enzymes:
+  - id: HtADH_WT
+    sequence: MKAAVVEQFKEPLKIKEVEKPTISYGEVLVRIKACGVCHTDLHAAHGDWPVKPKLPLIPGHEGVGIVEEVGPGVTHLKVGDRVGIPWLYSACGHCDYCLSGQETLCEHQKNAGYSVDGGYAEYCRAAADYVVKIPDNLSFEEAAPIFCAGVTTYKALKVTGAKPGEWVAIYGIGGLGHVAVQYAKAMGLNVVAVDIGDEKLELAKELGADLVVNPLKEDAAKFMKEKVGGVHAAVVTAVSKPAFQSAYNSIRRGGACVLVGLPPEEMPIPIFDTVLNGIKIIGSIVGTRKDLQEALQFAAEGKVKTIIEVQPLEKINEVFDRMLKGQINGRVVLTLEDK
+    mechanism: hydride_transfer
+    protein_chain: A
+    cofactors:
+      - id: C
+        ccd: NAD
+      - id: Z
+        ccd: ZN
+    geometry:
+      donor:
+        chain: C
+        atom: C4N
+      electrophile:
+        chain: S
+        atom: C1
+      leaving:
+        chain: S
+        atom: O1
+      extra_metrics:
+        - name: catalytic_zn_coordination
+          donor:
+            chain: Z
+            elements: [ZN]
+          electrophile:
+            chain: S
+            atom: O1
+          max_distance_A: 3.0
+    thresholds:
+      max_distance_A: 4.0
+      min_angle_deg: 80.0
+      max_angle_deg: 140.0
+      max_clash_fraction: 0.05
+    protected_residues: [35, 38, 39, 40, 41, 60, 61, 148]
+    metadata:
+      pdb: 1RJW
+      family: ADH
+      organism: Geobacillus stearothermophilus
+
+substrates:
+  - id: PA6_H_ald
+    smiles: "O=CCCCCC(=O)O"
+    chain: S
+    reactive_group: carbonyl
+    distal_groups: [carboxylate]
+    metadata:
+      nylon_class: PA6
+      oligomer: H-aldehyde (monomer control)
+
+  - id: PA6_HH_ald
+    smiles: "O=CCCCCC(=O)NCCCCCC(=O)O"
+    chain: S
+    reactive_group: carbonyl
+    distal_groups: [amide_N, carboxylate]
+    metadata:
+      nylon_class: PA6
+      oligomer: HH-aldehyde (dimer)
+
+  - id: PA66_CG_ald
+    smiles: "O=CCCCCCNC(=O)CCCCC(=O)O"
+    chain: S
+    reactive_group: carbonyl
+    distal_groups: [amide_N, carboxylate]
+    metadata:
+      nylon_class: PA66
+      oligomer: CG-aldehyde (diad)
+
+  - id: PA6_HHHH_ald
+    smiles: "O=CCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)O"
+    chain: S
+    reactive_group: carbonyl
+    distal_groups: [amide_N, carboxylate]
+    metadata:
+      nylon_class: PA6
+      oligomer: HHHH-aldehyde (tetramer target)

@@ -35,6 +35,8 @@ boltz_inputs/
 diffusion_outputs/
 saturation_out/
 partial_diffusion_out/
+codesign_out/
+msa_cache*/
 hydra/
 outputs/
 results/

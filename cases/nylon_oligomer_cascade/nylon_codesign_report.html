@@ -256,7 +256,9 @@
     <a href="#rigor">3. Chemistry, Stereochemistry &amp; QC</a>
     <a href="#panel">4. 12-Enzyme Panel &amp; Substrates</a>
     <a href="#iterations">5. Iterative Engineering Strategy</a>
-    <a href="#pilot">6. Pilot Boltz-2 Results</a>
+    <a href="#pilot">6. Results &amp; Shortlist</a>
+    <a href="#visualizations">7. 3D Active-Site Views</a>
+    <a href="#audit">8. Self-Audit &amp; Next Steps</a>
   </div>
 </nav>
 
@@ -1004,6 +1006,33 @@
         Pan-oligomer double mutant (<code>R49</code>/<code>Q51</code> in green) cradling the full 33-atom
         <code>PA66_CGCG</code> tetrad with <code>Zn<sup>2+</sup></code> (2.4 Å) and <code>NAI C4N</code> (3.4 Å).
       </p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8 -->
+<section id="audit">
+  <h2>8. Quantitative Modeling Self-Audit &amp; What Can Be Improved</h2>
+
+  <h3>What Was Verified as Modeled Correctly (Round 2 Quantitative Audit)</h3>
+  <div class="grid-2">
+    <div class="box green">
+      <h4>Fold, Quaternary &amp; Cofactor Fidelity</h4>
+      <ul>
+        <li><strong>Fold Preservation (WT C&alpha;-RMSD):</strong> All Step 2 double mutants stay within <strong>0.20&ndash;0.52 Å</strong> of WT (<code>ADHA Y54S/A273R</code> 0.20 Å, <code>ADHA Y54S/I271Q</code> 0.25 Å, <code>HtADH W49R/I285R</code> 0.29 Å, <code>HtADH W49R/V51Q</code> 0.52 Å). Full 916-aa <code>PjTA</code> homodimers stay within <strong>0.85&ndash;0.96 Å</strong>.</li>
+        <li><strong>Catalytic Zn<sup>2+</sup> Coordination Shell:</strong> Textbook tetrahedral geometry preserved in every Step 2 mutant (<code>HtADH</code>: <code>C38:SG</code> 2.34&ndash;2.41 Å, <code>H61:NE2</code> 1.97&ndash;2.00 Å, <code>C148:SG</code> 2.09&ndash;2.13 Å; <code>ADHA</code>: <code>C38:SG</code> 2.30&ndash;2.31 Å, <code>H62:NE2</code> 2.02&ndash;2.05 Å).</li>
+        <li><strong>Dual-PLP Homodimer Occupancy:</strong> Both Chain A and Chain B active sites of <code>PjTA</code> are holo in Round 2 (<code>K287(A)&rarr;C4A</code> 3.46&ndash;3.58 Å; <code>K287(B)&rarr;C4A</code> 3.45&ndash;3.58 Å).</li>
+        <li><strong>Physical &amp; Stereochemical Fidelity:</strong> Deprotonated distal <code>-COO<sup>&minus;</sup></code>, reduced <code>NAI</code>/<code>NDP</code> for ADHs, oxidized <code>NAD</code>/<code>NAP</code> for AmDHs, metal-excluded clash checks (<code>0.000</code>), and ensemble <code>trans</code>-amide verification (<code>0/5 cis</code> on shortlist winners).</li>
+      </ul>
+    </div>
+    <div class="box amber">
+      <h4>Remaining Modeling Limitations &amp; Concrete Improvements</h4>
+      <ul>
+        <li><strong>ADH Homotetramer / Dimer Exit-Rim Check:</strong> <code>HtADH</code> (<code>1RJW</code>) and <code>ADHA</code> (<code>2XAA</code>) were modeled as monomers in Round 2. Because they are biological homotetramers, verifying the top 4 ADH double mutants as <strong>homodimers (A+B)</strong> before gene synthesis will confirm no neighboring-subunit loop blocks the long <code>HHHH</code>/<code>CGCG</code> tail.</li>
+        <li><strong>Covalent PLP Internal Aldimine:</strong> Boltz-2 modeled unrestrained free <code>PLP</code> (<code>C4A=O4A</code>) beside <code>K287 NZ</code> (~3.5 Å) rather than the covalent <code>C4A=N_Lys287</code> Schiff base. Modeling the covalent external aldimine (via Boltz-2 <code>bond</code> constraints or QM/MM) would tighten transaldimination accuracy.</li>
+        <li><strong>Ground-State Diffusion vs. Kinetics &amp; Solubility:</strong> Boltz-2 predicts ground-state Michaelis complexes, not activation barriers (&Delta;G<sup>&ddagger;</sup>), water-mediated proton transfers, or aqueous solubility/aggregation of long nylon tetramers (<code>HHHH</code>/<code>CGCG</code>).</li>
+        <li><strong>Orthogonal Model &amp; Stability Cross-Check:</strong> Cross-validating the 7 shortlist genes with a second co-folding model (e.g., <code>mol-1</code>/<code>protenix</code>), short explicit-solvent MD, and MSA evolutionary conservation / &Delta;&Delta;G stability scoring will further de-risk wet-lab ordering.</li>
+      </ul>
     </div>
   </div>
 </section>

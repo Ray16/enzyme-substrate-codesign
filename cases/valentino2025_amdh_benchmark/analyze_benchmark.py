@@ -241,7 +241,7 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
     ann_b = {
         "WT": (9, -4),
         "T124C": (-46, 5),
-        "N303D": (9, -8),
+        "N303D": (-46, -6),
         "N155S": (-46, 6),
         "P158L": (9, -10),
         "G177A": (-46, 4),
@@ -263,12 +263,14 @@ def make_figure(records_im: list[dict], records_hex: list[dict]) -> Path:
     ax.set_xlim(0.80, 16.5)
     ax.set_ylim(-0.04, 1.04)
     ax.set_xlabel("Experimental Activity Fold-Improvement", fontsize=9.6, fontweight="bold")
-    ax.set_ylabel("Continuous NAC Score (d₀=3.2 Å, θ₀=107°)", fontsize=9.4, fontweight="bold")
-    ax.set_title("B. Smooth Distance+Angle NAC Tracks Activity", fontsize=10.8, fontweight="bold", pad=9)
+    ax.set_ylabel("Continuous NAC Score $p_{\\mathrm{NAC}}(d,\\theta)$", fontsize=9.5, fontweight="bold")
+    ax.set_title("B. Continuous NAC Score Tracks Activity", fontsize=10.8, fontweight="bold", pad=9)
     ax.text(
-        0.44, 0.06,
-        f"Spearman ρ = {rho_p:+.2f} (p = {p_p:.4f})\nSmooth Gaussian kernel (no hard cliff)",
-        transform=ax.transAxes, fontsize=8.0, fontweight="bold",
+        0.34, 0.04,
+        "Spearman ρ = " + f"{rho_p:+.2f} (p = {p_p:.4f})\n"
+        + r"$p_{\mathrm{NAC}} = \exp\!\left[-\frac{1}{2}\left(\frac{(d-d_0)_+^2}{\sigma_d^2} + \frac{(\theta-\theta_0)^2}{\sigma_\theta^2}\right)\right]$"
+        + "\n" + r"($d_0=3.2\,\mathrm{\AA},\,\sigma_d=0.8\,\mathrm{\AA};\,\theta_0=107^\circ,\,\sigma_\theta=25^\circ$)",
+        transform=ax.transAxes, fontsize=7.6,
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#f0fdf4", edgecolor="#16a34a", alpha=0.95),
     )
     ax.grid(alpha=0.22)

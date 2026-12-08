@@ -176,7 +176,7 @@ MECHANISMS: dict[str, MechanismSpec] = {
             "covalent bond constraints."
         ),
         target_angle_deg=None,
-        ideal_distance_A=2.8,
+        ideal_distance_A=3.0,
         default_rank_by="distance",
         default_thresholds=ThresholdConfig(
             max_distance_A=3.5,

@@ -306,6 +306,7 @@ def _write_round_reports(
         "confidence_score",
         "mean_distance_A",
         "mean_angle_deg",
+        "continuous_nac",
         "mean_clash_fraction",
         "ligand_iptm",
         "extra_metrics",
@@ -337,6 +338,7 @@ def _write_round_reports(
                 "confidence_score": round(r.confidence_score, 4) if r.confidence_score is not None else "",
                 "mean_distance_A": round(r.mean_distance_A, 3) if r.mean_distance_A is not None else "",
                 "mean_angle_deg": round(r.mean_angle_deg, 2) if r.mean_angle_deg is not None else "",
+                "continuous_nac": round(r.continuous_nac, 4) if r.continuous_nac is not None else "",
                 "mean_clash_fraction": round(r.mean_clash_fraction, 4),
                 "ligand_iptm": r.confidence_metrics.get("ligand_iptm") or "",
                 "extra_metrics": ";".join(
@@ -355,8 +357,8 @@ def _write_round_reports(
         f"- Compatible pairs: **{sum(1 for r in ranked if r.compatible)}**",
         f"- Proposed next-round enzyme variants: **{len(state.proposed_enzymes)}**",
         "",
-        "| Pair | Compatible | Dist (Å) | Angle (°) | Clash | Anchors | ligand_iptm | Top Suggested Mutations |",
-        "|---|:---:|---:|---:|---:|:---:|---:|---|",
+        "| Pair | Compatible | Dist (Å) | Angle (°) | NAC | Clash | Anchors | ligand_iptm | Top Suggested Mutations |",
+        "|---|:---:|---:|---:|---:|---:|:---:|---:|---|",
     ]
     for r in ranked:
         top_muts = [
@@ -367,12 +369,13 @@ def _write_round_reports(
         ][:4]
         d_s = f"{r.mean_distance_A:.2f}" if r.mean_distance_A is not None else "—"
         a_s = f"{r.mean_angle_deg:.1f}" if r.mean_angle_deg is not None else "—"
+        n_s = f"{r.continuous_nac:.3f}" if r.continuous_nac is not None else "—"
         c_s = f"{r.confidence_score:.3f}" if r.confidence_score is not None else "—"
         n_sat = sum(1 for fg in r.functional_groups if fg.satisfied)
         n_tot = len(r.functional_groups)
         anc_s = f"{n_sat}/{n_tot}" if n_tot else "—"
         lines.append(
-            f"| `{r.pair_id}` | {'YES' if r.compatible else 'NO'} | {d_s} | {a_s} | "
+            f"| `{r.pair_id}` | {'YES' if r.compatible else 'NO'} | {d_s} | {a_s} | {n_s} | "
             f"{r.mean_clash_fraction:.3f} | {anc_s} | {c_s} | "
             f"{', '.join(top_muts) if top_muts else '—'} |"
         )

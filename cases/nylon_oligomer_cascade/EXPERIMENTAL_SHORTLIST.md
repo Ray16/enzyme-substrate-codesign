@@ -1,12 +1,27 @@
 # Experimental Shortlist: Nylon Oligomer $\omega$-Amine $\to$ $\omega$-Hydroxyl Cascade
 
-**Campaign Summary:** Screened **12 diverse wild-type scaffolds** (4 AmDHs, 4 homodimeric $\omega$-TAs, 4 ADHs) across 5 PA6/PA66 oligomers (`PA6_H`, `PA6_HH`, `PA66_CG`, `PA6_HHHH`, `PA66_CGCG`) in Round 0 (60 complexes), followed by Round 1 single-site tunnel/anchor engineering (54 complexes) and **Round 2 full-precision validation (`sampling_steps = 200`, `diffusion_samples = 5`, 165 models)** with deprotonated carboxylates (`-COO⁻`), exact cofactor redox states (`NAI`/`NDP`/`NAD`/`NAP`/`PLP`), 2×Zn²⁺ for 2-Zn ADHs, and holo 2×`PLP` obligate homodimers for $\omega$-TAs.
+**Campaign Summary:** Screened **14 diverse wild-type/benchmark scaffolds** (4 AmDHs + Josh's `Ch1-AmDH WT` & `AmDH+`, 4 homodimeric $\omega$-TAs, 4 ADHs) across PA6/PA66 oligomers (`PA6_H`, `PA6_HH`, `PA66_CG`, `PA6_HHHH`, `PA66_CGCG`) in Round 0 (60 complexes), Round 1 single-site tunnel/anchor engineering (54 complexes), Round 2 full-precision validation (`200 steps × 5 samples`), and **Stages 1–3 retrospective-validated refinement**:
+- **Continuous NAC (`p_NAC`) & stacked 2-step holo-homodimer ranking** ($p_{\text{cascade}} = p_{\text{Step 1}} \times p_{\text{Step 2}}$), using the exact `p_NAC` metric retrospectively validated on Valentino et al. (*Green Chem.* 2025, Spearman $\rho = +0.84, p = 0.0043$).
+- **Chemically exact `LLP287` covalent internal-aldimine homodimer verification** for Step 1 `PjTA` (`Lys287 → CCD: LLP` on both subunits `A` and `B`, eliminating the spurious `O4A` of free `PLP`).
+- **Direct `Ch1-AmDH WT` & `AmDH+` (`+ NAD⁺`) negative control** across `HH`, `CG` (zwitterion & neutral), `HHHH`, and `CGCG` (`p_NAC = 0.000` on all target substrates, confirming $\omega$-TA is required for Step 1).
+- **Orthogonal de-risking (Stage 3):** RDKit pH 8.0 aqueous solubility/flexibility profiling and MSA PSSM evolutionary conservation check (`~1,900–2,940` homologs per scaffold).
 
-All rankings below use **hard physical gates** (structural validity, metal-excluded clash fraction `≤ 0.05`, catalytic distance/angle, Zn²⁺/PLP/proton-relay coordination, head-first orientation, and ensemble `trans`-amide planarity) and **native physical units** — no arbitrary composite scores.
+All rankings below use **hard physical gates** (structural validity, metal-excluded clash fraction `≤ 0.05`, catalytic distance/angle, Zn²⁺/PLP/proton-relay coordination, head-first orientation, and ensemble `trans`-amide planarity), **native physical units**, and the parameter-free **`p_NAC` / stacked $p_{\text{cascade}}$** — no arbitrary weighted composite scores.
 
 ---
 
-## Recommended Cascade Pairings by Synthetic Route
+## Stage 1–3 Refined Route Ranking (Holo-Homodimer + Covalent `LLP287` + Solubility + Conservation)
+
+| Priority | Target Route | Step 1 (`PjTA` `LLP287` covalent dimer) | Step 2 (`ADH` holo dimer) | Stacked $p_{\text{cascade}}$ | Solubility / Flexibility (RDKit, pH 8) | Mutation Risk (MSA PSSM) |
+|---|---|---|---|---:|---|---|
+| **1 (Top Pick)** | **Route 1: PA66 `CG` Diad** *(convert half of CG, then ligate to CGCG)* | **`PjTA_WT_W58A`** (`3.29 Å`, `4/5` NAC, `min_O 11.24 Å`, `p_NAC = 0.798`) | **`HtADH W49R/I285R`** (`0.751`) or **`W49R/V51Q`** (`0.722`) | **`0.599` / `0.576`** | **Best:** MW 244, `cLogP = −0.78 / +0.17`, 11 rot. bonds, 1 amide | `PjTA W58A` moderate (`−2.81`); `HtADH` thermophilic scaffold buffers `V51Q` (`−4.28`) / `I285R` (`−4.88`) |
+| **2 (Runner-up)** | **Route 2B: PA66 `CGCG` Tetrad** *(direct conversion)* | **`PjTA_WT`** (`4.85 Å`, `3/5` NAC, `p_NAC = 0.517`) | **`HtADH W49R/V51Q`** (`0.724`); `ADHA` fails (`0.000`) | **`0.374`** | Harder: MW 471, `cLogP = +0.57 / +1.53`, 23 rot. bonds, 3 amides | Only `HtADH` survives homodimer exit-rim check |
+| **3 (Harder)** | **Route 2A: PA6 `HHHH` Tetramer** *(direct conversion)* | **`PjTA_WT_M419Q`** (`5.34 Å`, `1/5` NAC, `p_NAC = 0.229`, down from `0.853` non-cov.) | **`ADHA Y54S/A273R`** (`0.836`) or **`HtADH W49R/V51Q`** (`0.776`) | **`0.191` / `0.178`** | Harder: MW 471, `cLogP = +0.57 / +1.53`, 23 rot. bonds, 3 amides | **Lowest conservation risk:** `ADHA Y54S/A273R` (`−2.41 / −0.68`) & `PjTA M419Q` (`−2.01`) |
+| **Excluded** | **In-house AmDH Control (`Ch1-AmDH WT / AmDH+` + `NAD⁺`)** | `PA66_CG` (zwit & neut), `HHHH`, `CGCG`: **`0.000`** (`PA6_HH`: `0.232 / 0.050`) | `HtADH W49R/I285R` (`0.751`) | **`0.000`** | — | C6-evolved `AmDH+` narrows pocket further; cannot accept nylon oligomers out-of-the-box |
+
+---
+
+## Recommended Cascade Pairings by Synthetic Route (Round 2 Native Geometry Details)
 
 | Target Route | Step 1 ($\omega$-Amine $\to$ $\omega$-Aldehyde) | Step 2 ($\omega$-Aldehyde $\to$ $\omega$-Hydroxyl) | Thermodynamic Driver |
 |---|---|---|---|
@@ -34,6 +49,7 @@ All rankings below use **hard physical gates** (structural validity, metal-exclu
 ---
 
 ## Key Figures
+- **Stage 1–3 Stacked Holo-Homodimer Route Comparison & Covalent `LLP287` Check:** [nylon_stacked_cascade_routes.png](figures/nylon_stacked_cascade_routes.png)
 - Step 1 WT 8-Enzyme Panel: [step1_r0_panel.png](figures/step1_r0_panel.png)
 - Step 1 Round 2 Holo 2×`PLP` `PjTA` Validation: [step1_r2_pjta_validation.png](figures/step1_r2_pjta_validation.png)
 - Step 2 WT 4-ADH Panel: [step2_r0_adh_panel.png](figures/step2_r0_adh_panel.png)

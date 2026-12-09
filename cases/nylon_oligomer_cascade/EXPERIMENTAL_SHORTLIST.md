@@ -1,57 +1,57 @@
 # Experimental Shortlist: Nylon Oligomer $\omega$-Amine $\to$ $\omega$-Hydroxyl Cascade
 
-**Campaign Summary:** Screened **14 diverse wild-type/benchmark scaffolds** (4 AmDHs + Josh's `Ch1-AmDH WT` & `AmDH+`, 4 homodimeric $\omega$-TAs, 4 ADHs) across PA6/PA66 oligomers (`PA6_H`, `PA6_HH`, `PA66_CG`, `PA6_HHHH`, `PA66_CGCG`) in Round 0 (60 complexes), Round 1 single-site tunnel/anchor engineering (54 complexes), Round 2 full-precision validation (`200 steps × 5 samples`), and **Stages 1–3 retrospective-validated refinement**:
-- **Continuous NAC (`p_NAC`) & stacked 2-step holo-homodimer ranking** ($p_{\text{cascade}} = p_{\text{Step 1}} \times p_{\text{Step 2}}$), using the exact `p_NAC` metric retrospectively validated on Valentino et al. (*Green Chem.* 2025, Spearman $\rho = +0.84, p = 0.0043$).
-- **Chemically exact `LLP287` covalent internal-aldimine homodimer verification** for Step 1 `PjTA` (`Lys287 → CCD: LLP` on both subunits `A` and `B`, eliminating the spurious `O4A` of free `PLP`).
-- **Direct `Ch1-AmDH WT` & `AmDH+` (`+ NAD⁺`) negative control** across `HH`, `CG` (zwitterion & neutral), `HHHH`, and `CGCG` (`p_NAC = 0.000` on all target substrates, confirming $\omega$-TA is required for Step 1).
-- **Orthogonal de-risking (Stage 3):** RDKit pH 8.0 aqueous solubility/flexibility profiling and MSA PSSM evolutionary conservation check (`~1,900–2,940` homologs per scaffold).
-
-All rankings below use **hard physical gates** (structural validity, metal-excluded clash fraction `≤ 0.05`, catalytic distance/angle, Zn²⁺/PLP/proton-relay coordination, head-first orientation, and ensemble `trans`-amide planarity), **native physical units**, and the parameter-free **`p_NAC` / stacked $p_{\text{cascade}}$** — no arbitrary weighted composite scores.
-
----
-
-## Stage 1–3 Refined Route Ranking (Holo-Homodimer + Covalent `LLP287` + Solubility + Conservation)
-
-| Priority | Target Route | Step 1 (`PjTA` `LLP287` covalent dimer) | Step 2 (`ADH` holo dimer) | Stacked $p_{\text{cascade}}$ | Solubility / Flexibility (RDKit, pH 8) | Mutation Risk (MSA PSSM) |
-|---|---|---|---|---:|---|---|
-| **1 (Top Pick)** | **Route 1: PA66 `CG` Diad** *(convert half of CG, then ligate to CGCG)* | **`PjTA_WT_W58A`** (`3.29 Å`, `4/5` NAC, `min_O 11.24 Å`, `p_NAC = 0.798`) | **`HtADH W49R/I285R`** (`0.751`) or **`W49R/V51Q`** (`0.722`) | **`0.599` / `0.576`** | **Best:** MW 244, `cLogP = −0.78 / +0.17`, 11 rot. bonds, 1 amide | `PjTA W58A` moderate (`−2.81`); `HtADH` thermophilic scaffold buffers `V51Q` (`−4.28`) / `I285R` (`−4.88`) |
-| **2 (Runner-up)** | **Route 2B: PA66 `CGCG` Tetrad** *(direct conversion)* | **`PjTA_WT`** (`4.85 Å`, `3/5` NAC, `p_NAC = 0.517`) | **`HtADH W49R/V51Q`** (`0.724`); `ADHA` fails (`0.000`) | **`0.374`** | Harder: MW 471, `cLogP = +0.57 / +1.53`, 23 rot. bonds, 3 amides | Only `HtADH` survives homodimer exit-rim check |
-| **3 (Harder)** | **Route 2A: PA6 `HHHH` Tetramer** *(direct conversion)* | **`PjTA_WT_M419Q`** (`5.34 Å`, `1/5` NAC, `p_NAC = 0.229`, down from `0.853` non-cov.) | **`ADHA Y54S/A273R`** (`0.836`) or **`HtADH W49R/V51Q`** (`0.776`) | **`0.191` / `0.178`** | Harder: MW 471, `cLogP = +0.57 / +1.53`, 23 rot. bonds, 3 amides | **Lowest conservation risk:** `ADHA Y54S/A273R` (`−2.41 / −0.68`) & `PjTA M419Q` (`−2.01`) |
-| **Excluded** | **In-house AmDH Control (`Ch1-AmDH WT / AmDH+` + `NAD⁺`)** | `PA66_CG` (zwit & neut), `HHHH`, `CGCG`: **`0.000`** (`PA6_HH`: `0.232 / 0.050`) | `HtADH W49R/I285R` (`0.751`) | **`0.000`** | — | C6-evolved `AmDH+` narrows pocket further; cannot accept nylon oligomers out-of-the-box |
+**Campaign Summary (Phase 1 + Stages 1–3 + Systematic Discovery Batches 1–8 & Step 2 Track B Batches 1–4):**
+- **Step 1 (`-NH₂ → -CHO`) — Literature-Driven `enzyme_discovery_agent` (3M tokens, 457 candidates across 9 mechanism families) + Phase 1/Stage 2:** Modeled **22+ distinct enzymes/variants across 7 mechanism families** in exact covalent `LLP` internal-aldimine homodimers, `2×NAD` homodimers, `FAD`, and `NAP`.
+- **Step 2 (`-CHO → -OH`) — Two Cleanly Separated Discovery Tracks:**
+  - **Phase 1 / Stage 2 (In-house & Benchmark Engineered MDRs):** `HtADH` (`1RJW`), `ADHA` (`3WNQ`), `TbADH`, `LkADH`.
+  - **Track A (Database/Structure-Driven <40%-ID Screen):** `Ahr_WT` (`7BU2`), `SsADH_WT` (`1JVB`), `YqhD_WT` (`1OJ7`), `YahK_WT` (`1UUF`), `DkgA_WT` (`1MZR`).
+  - **Track B (Literature-Driven `enzyme_discovery_agent`, 3M tokens, 46 ranked leads across 7 families):** Modeled 11 distinct scaffolds (25 holo-oligomer complexes) including `LbADH_WT` (`1ZK4`), `ArChnD_WT` (`Q84H90`), `ChnD_WT` (`C0STX5`), `TmFeADH_WT` (`Q9X022`), `ToSDR_WT` (`K7QXK4`), `LaSDR_WT` (`A0A0F4LR65`), `YghA_WT` (`P0AG84`), `ThADH_WT` (`O54309`), `TmBDH_WT` (`Q9WZS7`), `RrSDR_WT` (`A0ABY1ME57`), and `TpAKR_WT` (`D2C517`).
+- **Rigorous Physical Validation:** Parameter-free continuous `p_NAC` (retrospectively validated on Valentino et al. *Green Chem.* 2025, Spearman $\rho = +0.84, p = 0.0043$), native **holo-homodimer verification** (PDB Assembly 1 + UniProt `SUBUNIT`), 3D local-contact rationalization, RDKit pH 8.0 solubility, and 8,090-homolog MSA PSSM conservation.
 
 ---
 
-## Recommended Cascade Pairings by Synthetic Route (Round 2 Native Geometry Details)
+## 1. Final Diverse, Holo-Oligomer-Verified Champion Panel
 
-| Target Route | Step 1 ($\omega$-Amine $\to$ $\omega$-Aldehyde) | Step 2 ($\omega$-Aldehyde $\to$ $\omega$-Hydroxyl) | Thermodynamic Driver |
-|---|---|---|---|
-| **Route 1: PA66 `CG` Diad** *(convert half of CG, then ligate to CGCG)* | **`PjTA_WT_W58A`** (`6TB1`, `3.20 Å`, `K287 3.50 Å`, `ipTM 0.961`, `0/5 cis`) | **`HtADH_WT_W49R_I285R`** (`1RJW`, `3.34 Å`, `86.7°`, `Zn 2.30 Å`, `ipTM 0.979`, `0/5 cis`) or **`HtADH_WT_W49R_V51Q`** (`3.58 Å`, `81.9°`, `ipTM 0.974`, `0/5 cis`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
-| **Route 2A: PA6 `HHHH` Tetramer** *(direct conversion of hydrolyzed PA6)* | **`PjTA_WT_M419Q`** (`6TB1`, `3.48 Å`, `K287 3.51 Å`, `ipTM 0.934`, `0/5 cis`) or **`PjTA_WT`** (`3.78 Å`, `ipTM 0.933`, `0/5 cis`) | **`ADHA_WT_Y54S_A273R`** (`2XAA`, `3.25 Å`, `84.6°`, `Zn 2.28 Å`, `ipTM 0.945`, `0/5 cis`) or **`HtADH_WT_W49R_V51Q`** (`3.44 Å`, `87.2°`, `ipTM 0.941`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
-| **Route 2B: PA66 `CGCG` Tetrad** *(direct conversion)* | **`PjTA_WT`** (`6TB1`, `3.76 Å`, `K287 3.49 Å`, `ipTM 0.945`, `0/5 cis`) | **`HtADH_WT_W49R_V51Q`** (`1RJW`, **homodimer-verified**: `3.42 Å`, `88.2°`, `Zn 2.39 Å`, `0/3 cis`) or **`HtADH_WT_W49R_I285R`** (**homodimer-verified**: `3.49 Å`, `83.0°`, `0/3 cis`) | Pyruvate $\to$ L-Ala + NADH regen (FDH/GDH) |
+### Step 1 (`-NH₂ → -CHO`) Champions
+| Priority / Role | Candidate | Discovery Track | Native Assembly / Modeled | Cofactor | Target Substrate | Holo-Dimer `p_NAC` | Structural Rationale & Literature / Risk |
+|---|---|---|---|---|---|---:|---|
+| **#1 Engineered ω-TA** | **`PjTA W58A`** (`6TB1`) | Phase 1 + Stage 2 | Homo 2-mer / `2×LLP287` | PLP (+ pyr) | **`PA66_CG`** | **0.798** (4/5, `3.29 Å`) | Deletes Trp58.NE1 H-bond trap (`2.32 Å` to `-COO⁻`) so `PA66_CG` flips 180° head-first; `LLR −2.81` |
+| **#1 Wild-Type ω-TA** | **`OaTA_WT`** (`A6WVC6`, `5GHF`) | **Step 1 Discovery Agent (#4)** | Homo 2-mer / `2×LLP287` | PLP (+ pyr) | **`PA66_CG`** | **0.907** (5/5 head-first, 2/5 clash-free at `2.69–2.89 Å`) | **Zero mutations!** *Ochrobactrum/Brucella anthropi* Class-III ω-TA |
+| **#1 Redox-Self-Sufficient AmDH** | **`LE-AmDH-v11 + M329A/Y238A`** (`Q9AJC6` `V130A/F173A/M329A/Y238A`) | **Step 1 Discovery Agent + 3D Codesign** | Homo 2-mer (`6G1M`) / `2×NAD` | **NAD⁺** *(zero pyruvate!)* | **`PA66_CG_zwit`** | **0.601** (4/5, `101.4°`, max `0.866`) | Thermophilic *G. stearothermophilus*; `V130A/F173A` wet-lab proven (Tseliou et al., *Nat. Commun.* 2019, 3-for-3 match); `M329A` (`−1.26`) & `Y238A` (`−1.70`) unlock native `Arg242···COO⁻` salt bridge |
+| **Non-Ala Polar AmDH Backup** | **`LE-AmDH-v11 + M329S/Y238S`** | 3D Codesign + MSA | Homo 2-mer / `2×NAD` | **NAD⁺** | **`PA66_CG_zwit`** | **0.416** (3/5, `3.92 Å`, max `0.753`) | Avoids 4× Ala; `M329S` has `LLR = −0.05` (virtually zero conservation penalty) |
+| **Tetramer ω-TA** | **`PjTA_WT`** (`6TB1`) | Phase 1 + Stage 2 | Homo 2-mer / `2×LLP287` | PLP (+ pyr) | **`PA66_CGCG`** | **0.517** (3/5) | Retains canonical `Arg417` carboxylate anchor |
 
----
-
-## Round 2 Validated Gene-Order Shortlist (Top 7 Constructs)
-
-### Step 1 ($\omega$-Transaminase — *Pseudomonas jessenii* `Pj-ω-TA`, PDB `6TB1`)
-1. **`PjTA_WT`** (WT): Directly accepts both full tetramers — **`PA66_CGCG_amine`** (`3.76 Å`, `0.945`) and **`PA6_HHHH_amine`** (`3.78 Å`, `0.933`, `4/8` polar anchors, `0/5 cis`). Retain canonical carboxylate-binding `Arg417` intact (mutating `R417A` abolished tetramer binding).
-2. **`PjTA_WT_W58A`**: Single gatekeeper truncation unlocks **`PA66_CG_amine`** (`3.20 Å`, `ipTM 0.961`, `0/5 cis` vs. WT `15.89 Å`).
-3. **`PjTA_WT_M419Q`**: Tightens **`PA6_HHHH_amine`** catalytic approach (`3.48 Å` vs. WT `3.78 Å`, `ipTM 0.934`, `0/5 cis`).
-
-*(Backup Redox-Neutral AmDH for future engineering: **`MsmeAmDH_WT`** [`6IAQ`] was clearly the best AmDH scaffold across oligomers — `3.67 Å` on `PA6_H`, `4.46 Å` on `PA6_HH`, `4.56 Å / 104.0°` on `PA6_HHHH` — and `W141A` pulled `PA66_CG` to `4.98 Å`; requires further pocket mutagenesis or distal ester capping to match `PjTA`.)*
-
-### Step 2 (Alcohol Dehydrogenase — *G. stearothermophilus* `Ht-ADH` `1RJW` & *R. ruber* `ADH-A` `2XAA`, Holo Homodimer-Verified)
-4. **`HtADH_WT_W49R_V51Q`** *(sole pan-oligomer champion across homodimer check)*: Passes **3/3 target oligomers** in both monomer (`200 steps × 5 samples`) AND **holo homodimer (`A+B`, 2×`NAI`, 4×`ZN`)**: `PA6_HHHH` (`3.39 Å / 90.4°`, `0/3 cis`), `PA66_CG` (`3.39 Å / 88.2°`, `0/3 cis`), and `PA66_CGCG` (`3.42 Å / 88.2°`, `Zn 2.39 Å`, `Anchors 3/8`, `0/3 cis`).
-5. **`HtADH_WT_W49R_I285R`** *(PA66 `CG` & `CGCG` specialist)*: Homodimer-verified on both `PA66_CG_ald` (`3.41 Å / 90.6°`, `Zn 2.31 Å`, `ipTM 0.956`, `0/3 cis`) and `PA66_CGCG_ald` (`3.49 Å / 83.0°`, `0/3 cis`).
-6. **`ADHA_WT_Y54S_I271Q`** *(PA6 `HHHH` specialist)*: Homodimer-verified on `PA6_HHHH_ald` (`3.24 Å / 93.8°`, `Zn 2.12 Å`, `S40 2.80 Å`, `Anchors 4/8`, `0/3 cis`) and `PA66_CG_ald` (`3.29 Å / 83.6°`), **but excluded `PA66_CGCG_ald` (`13.05 Å`) in the homodimer**.
-7. **`ADHA_WT_Y54S_A273R`** *(PA6 `HHHH` & PA66 `CG`)*: Homodimer-verified on `PA6_HHHH_ald` (`3.25 Å / 92.6°`, `Zn 2.20 Å`, `0/3 cis`) and `PA66_CG_ald` (`3.35 Å / 81.6°`, `ipTM 0.962`, `0/3 cis`), **but excluded `PA66_CGCG_ald` (`12.84 Å`) in the homodimer**.
+### Step 2 (`-CHO → -OH`) Champions (Tracks Cleanly Separated)
+| Priority / Role | Candidate | Discovery Track | Fold & Cofactor | Target Substrate(s) | Holo-Dimer `p_NAC` | Structural Rationale & Practical Edge |
+|---|---|---|---|---|---:|---|
+| **#1 Overall WT (Metal-Free SDR)** | **`LbADH_WT`** (`Q84EX5`, `1ZK4`) | **Step 2 Track B** (`enzyme_discovery_agent`) | **Metal-free SDR** (NADPH) | **`PA66_CG_ald`** & **`PA6_HHHH_ald`** | **0.975** (5/5, `108.5°`) & **0.798** (5/5) | **Zero mutations, metal-free, industrial g/L *E. coli* workhorse!** Canonical `Ser143/Tyr156` triad + native `Asn96` amide/COO⁻ H-bond (`2.86 Å`) |
+| **#1 WT NADH (`PA6_HHHH`)** | **`ArChnD_WT`** (`Q84H90`) | **Step 2 Track B** (`enzyme_discovery_agent`) | Zn-MDR (**NADH**) | **`PA6_HHHH_ald`** | **0.816** (5/5, `3.17 Å`, `92.6°`) | **Zero mutations!** Native *Arthrobacter* 6-hydroxyhexanoate DH (native `PA6_H_ald` enzyme) |
+| **#1 Engineered NADH (`PA66_CG` & `CGCG`)** | **`HtADH W49R/I285R`** / **`W49R/V51Q`** (`1RJW`) | Phase 1 + Stage 2 | Thermophilic Zn-MDR (**NADH**) | **`PA66_CG_ald`** & **`PA66_CGCG_ald`** | **0.751** / **0.722** (`CGCG`: **0.724**) | Built on Josh's in-house plasmid; bidentate `Arg49`/`Arg285` polar clamp; **pairs redox-neutrally with `LE-AmDH-v11 + M329A/Y238A`** (same host *G. stearothermophilus*, $p_{\text{cascade}} = 0.451$) |
+| **#1 WT Pan-Tetramer NADH** | **`SsADH_WT`** (`P39462`, `1JVB`) | **Step 2 Track A** (DB <40% ID) | Hyperthermophilic Archaeal Zn-ADH (**NADH**, Tm > 85 °C) | **`PA66_CGCG_ald`** & **`PA6_HHHH_ald`** | **0.768** (5/5) & **0.676** (5/5) | **Zero mutations!** Wide hydrophobic cleft (`Ser40`/`His68` + Zn²⁺); pan-tetramer NADH champion |
+| **#1 WT Diad Specialist** | **`Ahr_WT`** (`P27250`, `7BU2`) | **Step 2 Track A** (DB <40% ID) | *E. coli* Zn-MDR (NADPH) | **`PA66_CG_ald`** | **0.735** (4/5, max `0.987`) | **Zero mutations!** `Ser43`/`His63` + native `Trp91.NE1` amide H-bond (`3.25 Å`) |
+| **#1 Engineered `PA6_HHHH` (Low Risk)** | **`ADHA Y54S/A273R`** (`3WNQ`) | Phase 1 + Stage 2 | Bacterial Zn-MDR (**NADH**) | **`PA6_HHHH_ald`** | **0.836** | Lowest conservation risk (`−2.41 / −0.68`); fails on `PA66_CGCG` in dimer |
+| **WT Pan-Tetramer NADH Backup** | **`ChnD_WT`** (`C0STX5`) | **Step 2 Track B** (`enzyme_discovery_agent`) | Zn-MDR (**NADH**) | **`PA6_HHHH_ald`** & **`PA66_CGCG_ald`** | **0.672** (5/5) & **0.601** (5/5) | **Zero mutations!** *Rhodococcus* 6-hydroxyhexanoate DH |
+| **WT Thermophilic NADH Group III** | **`TmFeADH_WT`** (`Q9X022`) | **Step 2 Track B** (`enzyme_discovery_agent`) | Group III Fe/Zn-ADH (**NADH**) | **`PA6_HHHH_ald`** & **`PA66_CG_ald`** | **0.719** (4/5) & **0.476** (5/5) | **Zero mutations!** Hyperthermophilic *T. maritima* (O₂-sensitive Fe²⁺ caveat) |
 
 ---
 
-## Key Figures
-- **Stage 1–3 Stacked Holo-Homodimer Route Comparison & Covalent `LLP287` Check:** [nylon_stacked_cascade_routes.png](figures/nylon_stacked_cascade_routes.png)
-- Step 1 WT 8-Enzyme Panel: [step1_r0_panel.png](figures/step1_r0_panel.png)
-- Step 1 Round 2 Holo 2×`PLP` `PjTA` Validation: [step1_r2_pjta_validation.png](figures/step1_r2_pjta_validation.png)
-- Step 2 WT 4-ADH Panel: [step2_r0_adh_panel.png](figures/step2_r0_adh_panel.png)
-- Step 2 Round 2 Progression (WT $\to$ R1 $\to$ R2 Double Mutants): [step2_r2_progression.png](figures/step2_r2_progression.png)
-- 3D Active-Site PyMOL Renders: [mech_ta_PjTA_W58A_CG.png](figures/mech_ta_PjTA_W58A_CG.png), [mech_ta_PjTA_HHHH.png](figures/mech_ta_PjTA_HHHH.png), [mech_adh_HtADH_W49R_V51Q_CGCG.png](figures/mech_adh_HtADH_W49R_V51Q_CGCG.png), [mech_adh_ADHA_CG.png](figures/mech_adh_ADHA_CG.png), [mech_amdh_MsmeAmDH_CG.png](figures/mech_amdh_MsmeAmDH_CG.png)
+## 2. Recommended Cascade Pairings (Stacked Holo-Homodimer $p_{\text{cascade}}$)
+
+| Cascade Strategy | Target Route | Step 1 (`-NH₂ → -CHO`) | Step 2 (`-CHO → -OH`) | Stacked $p_{\text{cascade}}$ | Thermodynamic / Practical Edge |
+|---|---|---|---|---:|---|
+| **#1 Highest-Geometry (ω-TA + Metal-Free SDR)** | **Route 1: `PA66_CG` Diad** | **`OaTA_WT`** (`0.907`) or **`PjTA W58A`** (`0.798`) | **`LbADH_WT`** (`0.975`, zero mutations, metal-free!) | **`0.884` / `0.778`** | Best solubility (MW 244, cLogP −0.78); zero-mutation WT option (`OaTA_WT × LbADH_WT`)! |
+| **#1 In-House Plasmid (ω-TA + NADH-ADH)** | **Route 1: `PA66_CG` Diad** | **`PjTA W58A`** (`0.798`) | **`HtADH W49R/I285R`** (`0.751`) or **`Ahr_WT`** (`0.735`) | **`0.599` / `0.587`** | Direct extension of Josh's in-house `HtADH` plasmid |
+| **#1 True Redox-Self-Sufficient (Zero Pyruvate!)** | **Route 1: `PA66_CG` Diad** | **`LE-AmDH-v11 + M329A/Y238A`** (`0.601`, NAD⁺) | **`HtADH W49R/I285R`** (`0.751`, NADH) | **`0.451`** | **Closed NAD⁺/NADH loop, zero pyruvate co-substrate**, both thermophilic *G. stearothermophilus*! |
+| **#1 Direct Tetrad (`PA66_CGCG`)** | **Route 2B: `PA66_CGCG`** | **`PjTA_WT`** (`0.517`) | **`SsADH_WT`** (`0.768`, WT!) or **`HtADH W49R/V51Q`** (`0.724`) | **`0.397` / `0.374`** | Zero-mutation hyperthermophilic NADH `SsADH_WT` |
+| **#1 Direct PA6 Tetramer (`PA6_HHHH`)** | **Route 2A: `PA6_HHHH`** | **`PjTA M419Q`** (`0.229`, LLP287) | **`ADHA Y54S/A273R`** (`0.836`), **`ArChnD_WT`** (`0.816`), or **`LbADH_WT`** (`0.798`) | **`0.191` / `0.187` / `0.183`** | Multiple zero-mutation Step 2 winners; Step 1 is the bottleneck on `PA6_HHHH` |
+
+---
+
+## 3. Publication-Grade 3D Local-Contact Figures (All Visually Verified)
+- **Step 1 ω-TA (`PjTA WT` vs `W58A`, `LLP287` dimer):** [pjta_wt_vs_w58a_contacts.png](figures/pjta_wt_vs_w58a_contacts.png)
+- **Step 1 AmDH Discovery (`LysEDH WT` vs `LE-AmDH-v11`):** [lysedh_wt_vs_le_amdh_v11_contacts.png](figures/lysedh_wt_vs_le_amdh_v11_contacts.png)
+- **Step 1 AmDH 3D Bottleneck Relief (`LE-AmDH-v11` vs `+M329A`):** [le_amdh_v11_vs_m329a_contacts.png](figures/le_amdh_v11_vs_m329a_contacts.png)
+- **Step 2 Engineered NADH-ADH (`HtADH WT` vs `W49R/I285R` dimer):** [htadh_wt_vs_w49r_i285r_contacts.png](figures/htadh_wt_vs_w49r_i285r_contacts.png)
+- **Step 2 Track A WT Holo-Dimers (`Ahr_WT` & `SsADH_WT`):** [step2_wt_holo_dimers_ahr_ssadh.png](figures/step2_wt_holo_dimers_ahr_ssadh.png)
+- **Step 2 Track B WT Metal-Free SDR (`LbADH_WT` on `PA66_CG` & `PA6_HHHH`):** [step2_trackB_lbadh_wt_contacts.png](figures/step2_trackB_lbadh_wt_contacts.png)
+- **Self-Contained Interactive Report:** [nylon_codesign_report.html](nylon_codesign_report.html)

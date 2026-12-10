@@ -13,16 +13,16 @@ All scores below come strictly from the single versioned, clash-aware rescorer (
 |---|---|---|---|---|---|
 | **First Wave · Step 1 ω-TA** | **`OaTA_WT`** (`A6WVC6`, `5GHF`) | 0 | PLP | **0.40** (raw 0.93, cf 2/5, LOO 0.25–0.50) | 3/5 models clash with `LLP.NZ` (min `0.79 Å`); 2/5 clash-free NACs (`2.69–2.89 Å`). Test side-by-side with `PjTA W58A`. |
 | **First Wave · Step 1 ω-TA** | **`PjTA W58A`** (`Q88Q98`, `6TB1`) | 1 | PLP | **0.17** (raw 0.77, cf 2/5, LOO 0.01–0.21) | 3/5 models also clash with `LLP.NZ` (`1.36–1.97 Å`; only 1/5 clash-free ≤4 Å). Include **`PjTA_WT`** parent comparator. |
-| **First Wave · Step 2 SDR** | **`LbADH_WT`** (`Q84EX5`, `1ZK4`) | 0 | NADPH + **`Mg²⁺/Mn²⁺`** | **0.96** (raw 0.96, cf 5/5, LOO 0.95–0.97) | **CRITICAL:** Native enzyme is a solution homotetramer requiring **`Mg²⁺` or `Mn²⁺`** coordinated by C-terminal carboxylates — **do NOT add a C-terminal tag**, and supply validated `Mg²⁺/Mn²⁺` buffer! (Modeled here as dimer approx without `Mg²⁺`.) |
+| **First Wave · Step 2 SDR** | **`LbADH_WT`** (`Q84EX5`, `1ZK4`) | 0 | NADPH + **`Mg²⁺/Mn²⁺`** | **0.88** (raw 0.88, cf 5/5, LOO 0.84–0.97) | **Upgraded to exact native `A4 + 4×NDP + 2×Mg²⁺` homotetramer (`1ZK4`)** (`MG···Gln252 = 1.85–1.96 Å`, 10/10 models; old dimer approx deleted). **Do NOT add a C-terminal tag**; supply 1–2 mM `Mg²⁺/Mn²⁺`. |
 | **First Wave · Step 2 MDR** | **`HtADH W49R/I285R`** (`P42328`, `1RJW`) | 2 | **NADH** + `Zn²⁺` | **0.64** (raw 0.64, cf 3/3, LOO 0.49–0.77) | Built on in-house plasmid; 3/3 clash-free. Include **`HtADH_WT`** parent comparator. |
-| **Low-Scoring Comparator** | **`Ch1-AmDH+`** (*Green Chem.* 2025) | Ctrl | `NAD⁺` | **0.00** (monomer; `PA6_HH` = 0.01) | Use existing stock as a low-scoring comparator — **NOT** a substitute for a true no-enzyme blank. |
+| **Low-Scoring Comparator** | **`Ch1-AmDH+`** (*Green Chem.* 2025) | Ctrl | `NAD⁺` | **0.002** (matched `2×NAD` dimer; `PA6_HH` = 0.002) | Use existing stock as a low-scoring comparator — **NOT** a substitute for a true no-enzyme blank. |
 
 ---
 
 ## 2. Stage 2 Deferred Candidates (After Isolated Step 1 & Step 2 Pass on `PA66_CG`)
 
 - **Step 1 Redox-Self-Sufficient AmDHs (`PA66_CG`, 5/5 clash-free in `2×NAD` homodimers):**
-  - **`LE-AmDH-v11 + M329A/Y238A`** (CF **0.71**, alt 0.60, minNB `2.25 Å`) AND tied **`LE-AmDH-v11 + M329A/V156A`** (CF **0.61**, alt 0.60, minNB `2.29 Å`), benchmarked directly against the **`LE-AmDH-v11` parent** (`V130A/F173A`, CF `0.17` monomer). Add polar backup **`+ M329S/Y238S`** (CF `0.49`, `M329S` LLR `−0.05`) if expression/solubility warrants a fourth construct.
+  - **`LE-AmDH-v11 + M329A/Y238A`** (CF **0.71**, alt 0.60, minNB `2.25 Å`) AND tied **`LE-AmDH-v11 + M329A/V156A`** (CF **0.61**, alt 0.60, minNB `2.29 Å`), giving a **24–28× jump** over the matched **`LE-AmDH-v11` parent homodimer** (`V130A/F173A`, CF **`0.025`**). Add polar backup **`+ M329S/Y238S`** (CF `0.49`, `M329S` LLR `−0.05`) if expression/solubility warrants a fourth construct.
 - **Step 2 NADH Tetramer / Substrate-Analogy Candidates (5/5 or 4/5 clash-free):**
   - **`ChnD_WT`** (`C0STX5`, native 6-hydroxyhexanoate DH): 5/5 clash-free on `PA6_HHHH` (CF **0.52**) AND `PA66_CGCG` (CF **0.45**) — also check its 93.2%-ID homolog `Q84H78` (24 positional diffs) before dismissing.
   - **`GkADH368_WT`** (`Q5KW77`): `PA6_HHHH` CF **0.60** (raw `0.78`, 4/5 clash-free; statistically tied with `LbADH` raw `0.79` — drop exclusive-winner label).

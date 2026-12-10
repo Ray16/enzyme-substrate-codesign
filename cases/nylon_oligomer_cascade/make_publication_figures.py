@@ -52,7 +52,9 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
         ("Step 1 AmDH | LE-AmDH-v11 parent (dimer)","LE_AmDH_v11_parent"),
         ("Step 1 Ctrl | Ch1-AmDH+ (dimer)",         "Ch1_AmDH_plus_ctrl"),
         ("Step 2 SDR  | LbADH_WT (A4+2Mg²⁺)",       "LbADH_WT"),
+        ("Step 2 MDR  | HtADH W49R/V51Q (NADH)",    "HtADH_W49R_V51Q"),
         ("Step 2 MDR  | HtADH W49R/I285R (NADH)",   "HtADH_W49R_I285R"),
+        ("Step 2 SDR  | GkSDR287_WT (NADH, 0 mut)", "GkSDR287_WT"),
     ]
     y = np.arange(len(items))[::-1]
     h = 0.34
@@ -68,7 +70,7 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
         axA.text(v_cg + 0.015, yi + h/2, f"{v_cg:.2f} (cf {r_cg['n_clash_free']}/{r_cg['n_present']})", va="center", ha="left", fontsize=7.6, fontweight="bold", color="#0f766e")
         axA.text(v_ma + 0.015, yi - h/2, f"{v_ma:.2f} (cf {r_ma['n_clash_free']}/{r_ma['n_present']})", va="center", ha="left", fontsize=7.6, color="#4338ca")
 
-    axA.axhline(1.5, color="#0f172a", linewidth=1.6)
+    axA.axhline(3.5, color="#0f172a", linewidth=1.6)
     axA.set_yticks(y)
     axA.set_yticklabels([it[0] for it in items], fontsize=8.3, color="#1e293b")
     axA.set_xlim(0, 1.24)

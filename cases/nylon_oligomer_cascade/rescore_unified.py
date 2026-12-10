@@ -409,6 +409,24 @@ REGISTRY = [
      "batch10_true_pa55_cg/boltz_results/**/HtADH_W49R_V51Q_dimer__PA55_CGCG_ald_model_*.pdb"),
     ("Step2_ADH", "ChnD_WT", "PA55_CGCG", "step2_adh", "catalytic dimer (2xNAI+4xZN)", "Track2B_Disc",
      "batch10_true_pa55_cg/boltz_results/**/ChnD_WT_dimer__PA55_CGCG_ald_model_*.pdb"),
+
+    # --- BATCH 11 & 12: PA55 ROUTE FIXES & C5-SPECIFIC DESIGNS ---
+    ("Step2_ADH", "HtADH_W49R_V51Q", "PA55_CG", "step2_adh", "catalytic dimer (2xNAI+4xZN; native=A4)", "Phase1_Codesign",
+     "batch11_pa55_route_fixes/boltz_results/**/HtADH_W49R_V51Q_dimer__PA55_CG_ald_model_*.pdb"),
+    ("Step2_ADH", "GkSDR287_WT", "PA55_CG", "step2_adh", "homodimer (2xNAI)", "Track2B_Disc",
+     "batch11_pa55_route_fixes/boltz_results/**/GkSDR287_WT_dimer__PA55_CG_ald_model_*.pdb"),
+    ("Step1_TA", "PjTA_W58A", "PA55_CGCG", "step1_llp", "homodimer (2xLLP287)", "Phase1_Codesign",
+     "batch11_pa55_route_fixes/boltz_results/**/PjTA_W58A_LLP287_dimer__PA55_CGCG_amine_model_*.pdb"),
+    ("Step1_TA", "OaTA_WT", "PA55_CGCG", "step1_llp", "homodimer (2xLLP287)", "Track1_Disc",
+     "batch11_pa55_route_fixes/boltz_results/**/OaTA_WT_LLP287_dimer__PA55_CGCG_amine_model_*.pdb"),
+    ("Step2_ADH", "HtADH_W49Q_I285R", "PA55_CG", "step2_adh", "catalytic dimer (2xNAI+4xZN; native=A4)", "C5_Codesign",
+     "batch12_c5_specific_designs/boltz_results/**/HtADH_W49Q_I285R_dimer__PA55_CG_ald_model_*.pdb"),
+    ("Step2_ADH", "HtADH_W49S_I285R", "PA55_CG", "step2_adh", "catalytic dimer (2xNAI+4xZN; native=A4)", "C5_Codesign",
+     "batch12_c5_specific_designs/boltz_results/**/HtADH_W49S_I285R_dimer__PA55_CG_ald_model_*.pdb"),
+    ("Step1_AmDH", "LE_AmDH_v11_M329A_T240R", "PA55_CG", "step1_amdh", "homodimer (2xNAD)", "C5_Codesign",
+     "batch12_c5_specific_designs/boltz_results/**/LE_AmDH_v11_M329A_T240R_dimer__PA55_CG_zwit_model_*.pdb"),
+    ("Step1_AmDH", "LE_AmDH_v11_M329A_V156A_T240R", "PA55_CG", "step1_amdh", "homodimer (2xNAD)", "C5_Codesign",
+     "batch12_c5_specific_designs/boltz_results/**/LE_AmDH_v11_M329A_V156A_T240R_dimer__PA55_CG_zwit_model_*.pdb"),
 ]
 
 

@@ -171,8 +171,8 @@ def make_fig2() -> None:
         draw_box(ax, 0.378, 0.545, 0.245, 0.15, "R−CHO", "ω-aldehyde", "#fffbeb", "#d97706")
         draw_box(ax, 0.715, 0.545, 0.245, 0.15, "R−CH₂−OH", "ω-OH acid", "#ecfdf5", "#10b981")
 
-        ax.annotate("", xy=(0.372, 0.62), xytext=(0.292, 0.62), arrowprops=dict(arrowstyle="-|>", color="#1e293b", lw=1.8))
-        ax.annotate("", xy=(0.708, 0.62), xytext=(0.628, 0.62), arrowprops=dict(arrowstyle="-|>", color="#1e293b", lw=1.8))
+        ax.annotate("", xy=(0.372, 0.62), xytext=(0.292, 0.62), arrowprops=dict(arrowstyle="<->", color="#1e293b", lw=1.8))
+        ax.annotate("", xy=(0.708, 0.62), xytext=(0.628, 0.62), arrowprops=dict(arrowstyle="<->", color="#1e293b", lw=1.8))
 
         draw_box(ax, 0.05, 0.285, 0.90, 0.20, "Stoichiometric Loop (Unverified Flux)", loop_txt, "#ffffff", accent, title_c=accent, fs_t=8.4, fs_s=7.6)
         ax.text(0.05, 0.20, net_txt, ha="left", va="center", fontsize=7.9, fontweight="bold", color="#0f172a")
@@ -201,7 +201,7 @@ def make_fig2() -> None:
         "C. ω-TA + LbADH (+Mg²⁺)", "STAGE 1 CORE", "#7c3aed",
         "OaTA_WT (0 mut)\nor PjTA W58A (1 mut)", "LbADH_WT (NADPH,\ntetramer + Mg²⁺/Mn²⁺)",
         "Consumes pyruvate + iPrOH (or GDH/glucose) per\nturnover; generates alanine + acetone byproduct",
-        "Net: R−NH₃⁺ + Pyr + iPrOH → R−OH + Ala + Acetone",
+        "Net: R−NH₃⁺ + Pyr + iPrOH ⇌ R−OH + Ala + Acetone",
         "CRITICAL: LbADH requires Mg²⁺/Mn²⁺ & intact C-term!\nRun isolated Step 2 w/ authentic aldehyde first",
         "#7c3aed",
     )

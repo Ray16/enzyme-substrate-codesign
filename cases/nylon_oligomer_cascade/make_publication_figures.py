@@ -44,9 +44,9 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
         ("Step 1 AmDH | LE-AmDH-v11 + M329A/Y238A",  "LE_AmDH_v11_M329A_Y238A", "PA66_CG", "#059669"),
         ("Step 1 AmDH | LE-AmDH-v11 + M329A/V156A",  "LE_AmDH_v11_M329A_V156A", "PA66_CG", "#10b981"),
         ("Step 1 AmDH | LE-AmDH-v11 + M329S/Y238S",  "LE_AmDH_v11_M329S_Y238S", "PA66_CG", "#34d399"),
-        ("Step 1 AmDH | LE-AmDH-v11 parent (mono)",  "LE_AmDH_v11_parent",      "PA66_CG", "#6ee7b7"),
-        ("Step 1 Ctrl | Ch1-AmDH+ (mono)",           "Ch1_AmDH_plus_ctrl",      "PA66_CG", "#94a3b8"),
-        ("Step 2 SDR  | LbADH_WT (NADPH, +Mg²⁺*)",   "LbADH_WT",                "PA66_CG", "#7c3aed"),
+        ("Step 1 AmDH | LE-AmDH-v11 parent (dimer)", "LE_AmDH_v11_parent",      "PA66_CG", "#6ee7b7"),
+        ("Step 1 Ctrl | Ch1-AmDH+ (dimer)",          "Ch1_AmDH_plus_ctrl",      "PA66_CG", "#94a3b8"),
+        ("Step 2 SDR  | LbADH_WT (A4+2Mg²⁺, NADPH)", "LbADH_WT",                "PA66_CG", "#7c3aed"),
         ("Step 2 MDR  | Ahr_WT (NADPH, 0 mut)",      "Ahr_WT",                  "PA66_CG", "#8b5cf6"),
         ("Step 2 MDR  | HtADH W49R/I285R (NADH)",    "HtADH_W49R_I285R",        "PA66_CG", "#d97706"),
         ("Step 2 MDR  | HtADH W49R/V51Q (NADH)",     "HtADH_W49R_V51Q",         "PA66_CG", "#f59e0b"),
@@ -85,8 +85,8 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
         ("Step 1 | OaTA_WT (LLP dimer)",          "OaTA_WT"),
         ("Step 1 | PjTA W58A (LLP dimer)",        "PjTA_W58A"),
         ("Step 1 | LE-AmDH-v11+M329A/Y238A",      "LE_AmDH_v11_M329A_Y238A"),
-        ("Step 1 | Ch1-AmDH+ (monomer ctrl)",     "Ch1_AmDH_plus_ctrl"),
-        ("Step 2 | LbADH_WT (dimer*, +Mg²⁺)",     "LbADH_WT"),
+        ("Step 1 | Ch1-AmDH+ (dimer/mono ctrl)",  "Ch1_AmDH_plus_ctrl"),
+        ("Step 2 | LbADH_WT (A4+2Mg²⁺ on CG/H4)", "LbADH_WT"),
         ("Step 2 | HtADH W49R/I285R (NADH)",      "HtADH_W49R_I285R"),
         ("Step 2 | HtADH W49R/V51Q (NADH)",       "HtADH_W49R_V51Q"),
         ("Step 2 | GkADH368_WT (NADH)",           "GkADH368_WT"),
@@ -130,7 +130,7 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
 
     fig.text(
         0.5, 0.025,
-        "Unified v2.0 scorer (data/unified_summary.json): single equation per mechanism, heavy-atom clash cutoff <2.0 Å zeroed, full n in denominator. (m) = monomer model. *LbADH modeled as dimer approx; native enzyme is a Mg²⁺/Mn²⁺-dependent tetramer (1ZK4).",
+        "Unified v2.0 scorer (data/unified_summary.json): single equation per mechanism, heavy-atom clash cutoff <2.0 Å zeroed, full n in denominator. (m) = monomer. LbADH upgraded to full native A4+4×NDP+2×Mg²⁺ tetramer on CG (0.88) & HHHH (0.67); ω-TA external aldimines are 5/5 clash-free.",
         ha="center", va="center", fontsize=7.8, color="#475569", style="italic",
     )
 

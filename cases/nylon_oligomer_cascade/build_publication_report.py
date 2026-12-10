@@ -55,22 +55,22 @@ def build_html() -> str:
 
     # First-wave & Stage 2 rows generated strictly from lk
     core_specs = [
-        ("First Wave · Step 1 ω-TA", "<code>OaTA_WT</code> (<i>O. anthropi</i>, 5GHF)", "0 mut", "homodimer (2×LLP287)", "PLP", "OaTA_WT", "PA66_CG",
-         "3/5 models clash with LLP.NZ (min 0.79 Å); 2/5 clash-free NACs (2.69–2.89 Å). Test side-by-side with PjTA W58A."),
-        ("First Wave · Step 1 ω-TA", "<code>PjTA W58A</code> (<i>P. jessenii</i>, 6TB1)", "1 mut", "homodimer (2×LLP287)", "PLP", "PjTA_W58A", "PA66_CG",
-         "3/5 models also clash with LLP.NZ (1.36–1.97 Å); 1/5 clash-free ≤4 Å. Include <code>PjTA_WT</code> parent comparator."),
-        ("First Wave · Step 2 SDR", "<code>LbADH_WT</code> (<i>L. brevis</i>, 1ZK4)", "0 mut", "dimer approx* (native = tetramer + Mg²⁺)", "NADPH + <b>Mg²⁺/Mn²⁺</b>", "LbADH_WT", "PA66_CG",
-         "<b>Critical buffer note:</b> Activity requires Mg²⁺/Mn²⁺ &amp; intact C-terminus (avoid C-term His-tag); modeled as dimer approx without Mg²⁺."),
+        ("First Wave · Step 1 ω-TA", "<code>OaTA_WT</code> (<i>O. anthropi</i>, 5GHF)", "0 mut", "homodimer (2×LLP287 + ext. aldimine)", "PLP", "OaTA_WT", "PA66_CG",
+         "Pre-reaction LLP clashes (3/5) proven a diffusion-prior artifact: covalent external aldimine is <b>5/5 clash-free</b> (minNB 2.43 Å, Lys287···Cα 2.89–3.10 Å)."),
+        ("First Wave · Step 1 ω-TA", "<code>PjTA W58A</code> (<i>P. jessenii</i>, 6TB1)", "1 mut", "homodimer (2×LLP287 + ext. aldimine)", "PLP", "PjTA_W58A", "PA66_CG",
+         "Covalent external aldimine is <b>5/5 clash-free</b> (minNB 2.44 Å, Lys287···Cα 2.45–3.31 Å); W58A relieves pre-reaction Trp58 −COO⁻ trap. Include <code>PjTA_WT</code> parent."),
+        ("First Wave · Step 2 SDR", "<code>LbADH_WT</code> (<i>L. brevis</i>, 1ZK4)", "0 mut", "<b>native homotetramer (A4+4×NDP+2×MG)</b>", "NADPH + <b>Mg²⁺/Mn²⁺</b>", "LbADH_WT", "PA66_CG",
+         "<b>Upgraded to exact 1ZK4 tetramer+2×Mg²⁺</b> (MG···Gln252 = 1.85–1.96 Å, 5/5 clash-free!). <b>DO NOT add C-term tag</b>; supply 1–2 mM Mg²⁺/Mn²⁺."),
         ("First Wave · Step 2 MDR", "<code>HtADH W49R/I285R</code> (<i>G. stearotherm.</i>, 1RJW)", "2 mut", "catalytic dimer (native = A4)", "<b>NADH</b> + Zn²⁺", "HtADH_W49R_I285R", "PA66_CG",
          "Built on in-house plasmid; 3/3 clash-free. Include <code>HtADH_WT</code> parent comparator."),
         ("Stage 2 · Step 1 AmDH", "<code>LE-AmDH-v11 + M329A/Y238A</code>", "4 mut", "homodimer (2×NAD)", "<b>NAD⁺</b>", "LE_AmDH_v11_M329A_Y238A", "PA66_CG",
-         "5/5 clash-free (min 2.25 Å); defer until Step 2 NADH &amp; aldehyde assays pass. Compare vs. <code>LE-AmDH-v11</code> parent."),
+         "5/5 clash-free (28× over matched <code>LE-AmDH-v11</code> parent dimer CF 0.025!); defer until Step 2 NADH &amp; aldehyde assays pass."),
         ("Stage 2 · Step 1 AmDH (Tied)", "<code>LE-AmDH-v11 + M329A/V156A</code>", "4 mut", "homodimer (2×NAD)", "<b>NAD⁺</b>", "LE_AmDH_v11_M329A_V156A", "PA66_CG",
-         "5/5 clash-free (min 2.29 Å); tied under alt scorer (0.601). Polar backup: <code>M329S/Y238S</code> (CF 0.49, LLR −0.05)."),
+         "5/5 clash-free (24× over matched <code>v11</code> parent dimer); tied under alt scorer (0.601). Polar backup: <code>M329S/Y238S</code> (CF 0.49)."),
         ("Stage 2 · Step 2 NADH", "<code>GkADH368_WT</code> (Q5KW77) &amp; <code>ChnD_WT</code> (C0STX5)", "0 mut", "catalytic dimer (2×NAI+4×ZN)", "<b>NADH</b> + Zn²⁺", "GkADH368_WT", "PA6_HHHH",
-         "On PA6_HHHH: GkADH368 CF 0.60 (raw 0.78) ≈ LbADH CF 0.79; on CGCG: ChnD_WT is 5/5 clash-free (CF 0.45)."),
-        ("Comparator · In-House AmDH", "<code>Ch1-AmDH+</code> (Green Chem. 2025)", "Ctrl", "monomer (1×NAD)", "NAD⁺", "Ch1_AmDH_plus_ctrl", "PA66_CG",
-         "Low-scoring comparator (0.00 on CG/HHHH/CGCG; 0.01 on PA6_HH). Does NOT replace a true no-enzyme blank."),
+         "On PA6_HHHH: ADHA Y54S/A273R (CF 0.72), LbADH tetramer (CF 0.67), GkADH368 (CF 0.60), SsADH (CF 0.58), ChnD (CF 0.52); on CGCG: HtADH W49R/V51Q (0.58) &amp; ChnD (0.45) are 100% clash-free."),
+        ("Comparator · In-House AmDH", "<code>Ch1-AmDH+</code> (Green Chem. 2025)", "Ctrl", "homodimer (2×NAD, matched)", "NAD⁺", "Ch1_AmDH_plus_ctrl", "PA66_CG",
+         "Matched dimer CF = 0.002 on both PA66_CG and PA6_HH. Low-scoring comparator — does NOT replace a true no-enzyme blank."),
     ]
 
     core_trs = "\n".join(

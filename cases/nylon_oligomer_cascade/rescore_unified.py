@@ -231,7 +231,7 @@ def score_pose(pdb_path: Path, mechanism: str) -> dict[str, Any]:
         return base
 
     if mechanism == "step2_adh":
-        c4ns = [a["xyz"] for a in atoms if a["chain"] in ("C", "D") and a["atom"] == "C4N"]
+        c4ns = [a["xyz"] for a in atoms if a["chain"] in ("C", "D", "E", "F", "G", "H") and a["atom"] == "C4N"]
         ald_pairs = []
         for i, a in enumerate(sub):
             if a["elem"] == "C" and len(adj[i]) == 2:
@@ -307,26 +307,26 @@ REGISTRY = [
      "rolling_batch9_fair_route_matrix/boltz_results/**/LE_AmDH_v11_M329A_Y238A_dimer__PA6_HHHH_zwit_model_*.pdb"),
     ("Step1_AmDH", "LE_AmDH_v11_M329A_Y238A", "PA66_CGCG", "step1_amdh", "homodimer (2xNAD)", "Track1_Codesign",
      "rolling_batch9_fair_route_matrix/boltz_results/**/LE_AmDH_v11_M329A_Y238A_dimer__PA66_CGCG_zwit_model_*.pdb"),
-    ("Step1_AmDH", "LE_AmDH_v11_parent", "PA66_CG", "step1_amdh", "monomer (1xNAD)", "Track1_Disc",
-     "rolling_batch1_step1_discovered/boltz_results/**/LE_AmDH_v11__PA66_CG_zwit_model_*.pdb"),
+    ("Step1_AmDH", "LE_AmDH_v11_parent", "PA66_CG", "step1_amdh", "homodimer (2xNAD, matched)", "Track1_Disc",
+     "verification_checks_v2/boltz_results/**/LE_AmDH_v11_parent_dimer__PA66_CG_zwit_model_*.pdb"),
 
-    ("Step1_AmDH", "Ch1_AmDH_plus_ctrl", "PA66_CG", "step1_amdh", "monomer (1xNAD)", "InHouse_Ctrl",
-     "stage2_ch1_amdh_inverse/boltz_results/**/Ch1_AmDH_plus__PA66_CG_zwit_model_*.pdb"),
-    ("Step1_AmDH", "Ch1_AmDH_plus_ctrl", "PA6_HH", "step1_amdh", "monomer (1xNAD)", "InHouse_Ctrl",
-     "stage2_ch1_amdh_inverse/boltz_results/**/Ch1_AmDH_plus__PA6_HH_zwit_model_*.pdb"),
+    ("Step1_AmDH", "Ch1_AmDH_plus_ctrl", "PA66_CG", "step1_amdh", "homodimer (2xNAD, matched)", "InHouse_Ctrl",
+     "verification_checks_v2/boltz_results/**/Ch1_AmDH_plus_dimer__PA66_CG_zwit_model_*.pdb"),
+    ("Step1_AmDH", "Ch1_AmDH_plus_ctrl", "PA6_HH", "step1_amdh", "homodimer (2xNAD, matched)", "InHouse_Ctrl",
+     "verification_checks_v2/boltz_results/**/Ch1_AmDH_plus_dimer__PA6_HH_zwit_model_*.pdb"),
     ("Step1_AmDH", "Ch1_AmDH_plus_ctrl", "PA6_HHHH", "step1_amdh", "monomer (1xNAD)", "InHouse_Ctrl",
      "stage2_ch1_amdh_inverse/boltz_results/**/Ch1_AmDH_plus__PA6_HHHH_zwit_model_*.pdb"),
     ("Step1_AmDH", "Ch1_AmDH_plus_ctrl", "PA66_CGCG", "step1_amdh", "monomer (1xNAD)", "InHouse_Ctrl",
      "stage2_ch1_amdh_inverse/boltz_results/**/Ch1_AmDH_plus__PA66_CGCG_zwit_model_*.pdb"),
 
-    # --- STEP 2: ADHs / SDRs (holo-homodimers; LbADH flagged as dimer approx lacking Mg2+ tetramer) ---
-    ("Step2_ADH", "LbADH_WT", "PA66_CG", "step2_adh", "dimer approx (2xNDP; native=tetramer+Mg2+)", "Track2B_Disc",
-     "rolling_step2_trackB_batch2/boltz_results/**/LbADH_Q84EX5_dimer__PA66_CG_ald_model_*.pdb"),
-    ("Step2_ADH", "LbADH_WT", "PA6_HH", "step2_adh", "dimer approx (2xNDP; native=tetramer+Mg2+)", "Track2B_Disc",
+    # --- STEP 2: ADHs / SDRs (LbADH upgraded to full native A4 + 4xNDP + 2xMG tetramer on CG & HHHH!) ---
+    ("Step2_ADH", "LbADH_WT", "PA66_CG", "step2_adh", "homotetramer (A4+4xNDP+2xMG, native 1ZK4)", "Track2B_Disc",
+     "verification_checks_v2/boltz_results/**/LbADH_WT_tetramer_2MG__PA66_CG_ald_model_*.pdb"),
+    ("Step2_ADH", "LbADH_WT", "PA6_HH", "step2_adh", "dimer approx (2xNDP; native=A4+2xMG)", "Track2B_Disc",
      "rolling_batch9_fair_route_matrix/boltz_results/**/LbADH_Q84EX5_dimer__PA6_HH_ald_model_*.pdb"),
-    ("Step2_ADH", "LbADH_WT", "PA6_HHHH", "step2_adh", "dimer approx (2xNDP; native=tetramer+Mg2+)", "Track2B_Disc",
-     "rolling_step2_trackB_batch2/boltz_results/**/LbADH_Q84EX5_dimer__PA6_HHHH_ald_model_*.pdb"),
-    ("Step2_ADH", "LbADH_WT", "PA66_CGCG", "step2_adh", "dimer approx (2xNDP; native=tetramer+Mg2+)", "Track2B_Disc",
+    ("Step2_ADH", "LbADH_WT", "PA6_HHHH", "step2_adh", "homotetramer (A4+4xNDP+2xMG, native 1ZK4)", "Track2B_Disc",
+     "verification_checks_v2/boltz_results/**/LbADH_WT_tetramer_2MG__PA6_HHHH_ald_model_*.pdb"),
+    ("Step2_ADH", "LbADH_WT", "PA66_CGCG", "step2_adh", "dimer approx (2xNDP; native=A4+2xMG)", "Track2B_Disc",
      "rolling_step2_trackB_batch4/boltz_results/**/LbADH_Q84EX5_dimer__PA66_CGCG_ald_model_*.pdb"),
 
     ("Step2_ADH", "HtADH_W49R_I285R", "PA66_CG", "step2_adh", "catalytic dimer (2xNAI+4xZN; native=A4)", "Phase1_Codesign",

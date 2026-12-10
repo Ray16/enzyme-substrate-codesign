@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Generate publication-grade Fig. 1 and Fig. 2 strictly from data/unified_summary.json.
 
-Zero hardcoded scores — fails fast if data/unified_summary.json is missing.
+Now cleanly distinguishes ALL 6 nylon oligomer substrates:
+  - PA55_CG   (C5 cadaverine + C5 glutarate diad, MW 216, circular-by-design)
+  - PA66_MA   (C6 hexamethylenediamine + C6 adipate diad, MW 244)
+  - PA6_HH    (C6 6-aminohexanoate dimer, MW 244)
+  - PA55_CGCG (C5+C5 tetrad, MW 414, circular-by-design)
+  - PA66_MAMA (C6+C6 tetrad, MW 471, PA66 upcycling)
+  - PA6_HHHH  (C6 tetramer, MW 471, PA6 upcycling)
 """
 from __future__ import annotations
 
@@ -29,70 +35,66 @@ def load_lookup() -> dict[tuple[str, str], dict]:
 
 def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
     fig, (axA, axB) = plt.subplots(
-        1, 2, figsize=(17.6, 7.6), dpi=220, facecolor="white",
-        gridspec_kw={"width_ratios": [1.12, 1.0], "wspace": 0.44, "left": 0.20, "right": 0.96, "top": 0.85, "bottom": 0.13},
+        1, 2, figsize=(18.4, 7.6), dpi=220, facecolor="white",
+        gridspec_kw={"width_ratios": [1.02, 1.15], "wspace": 0.42, "left": 0.19, "right": 0.96, "top": 0.85, "bottom": 0.13},
     )
     fig.suptitle(
-        "Unified Clash-Aware Rescoring (v2.0): PA66_CG First-Wave Candidates & Cross-Oligomer Matrix",
-        fontsize=14.2, fontweight="bold", color="#0f172a", y=0.955,
+        "Unified Clash-Aware Rescoring (v2.0): True PA55 CG (C5+C5) vs. PA66 MA (C6+C6) & Full 6-Oligomer Matrix",
+        fontsize=14.0, fontweight="bold", color="#0f172a", y=0.955,
     )
 
-    # --- Panel A: PA66_CG Raw vs. Clash-Filtered p_NAC (Separated by Mechanism, NO uncalibrated multiplication) ---
-    panelA_items = [
-        ("Step 1 ω-TA | OaTA_WT (0 mut)",            "OaTA_WT",                 "PA66_CG", "#2563eb"),
-        ("Step 1 ω-TA | PjTA W58A (1 mut)",          "PjTA_W58A",               "PA66_CG", "#3b82f6"),
-        ("Step 1 AmDH | LE-AmDH-v11 + M329A/Y238A",  "LE_AmDH_v11_M329A_Y238A", "PA66_CG", "#059669"),
-        ("Step 1 AmDH | LE-AmDH-v11 + M329A/V156A",  "LE_AmDH_v11_M329A_V156A", "PA66_CG", "#10b981"),
-        ("Step 1 AmDH | LE-AmDH-v11 + M329S/Y238S",  "LE_AmDH_v11_M329S_Y238S", "PA66_CG", "#34d399"),
-        ("Step 1 AmDH | LE-AmDH-v11 parent (dimer)", "LE_AmDH_v11_parent",      "PA66_CG", "#6ee7b7"),
-        ("Step 1 Ctrl | Ch1-AmDH+ (dimer)",          "Ch1_AmDH_plus_ctrl",      "PA66_CG", "#94a3b8"),
-        ("Step 2 SDR  | LbADH_WT (A4+2Mg²⁺, NADPH)", "LbADH_WT",                "PA66_CG", "#7c3aed"),
-        ("Step 2 MDR  | Ahr_WT (NADPH, 0 mut)",      "Ahr_WT",                  "PA66_CG", "#8b5cf6"),
-        ("Step 2 MDR  | HtADH W49R/I285R (NADH)",    "HtADH_W49R_I285R",        "PA66_CG", "#d97706"),
-        ("Step 2 MDR  | HtADH W49R/V51Q (NADH)",     "HtADH_W49R_V51Q",         "PA66_CG", "#f59e0b"),
-        ("Step 2 SDR  | GkSDR287_WT (NADH, 0 mut)",  "GkSDR287_WT",             "PA66_CG", "#ea580c"),
+    # --- Panel A: Direct Side-by-Side C5+C5 (PA55_CG) vs C6+C6 (PA66_MA) Clash-Filtered p_NAC ---
+    items = [
+        ("Step 1 ω-TA | OaTA_WT (0 mut)",           "OaTA_WT"),
+        ("Step 1 ω-TA | PjTA W58A (1 mut)",         "PjTA_W58A"),
+        ("Step 1 AmDH | LE-AmDH-v11 + M329A/Y238A", "LE_AmDH_v11_M329A_Y238A"),
+        ("Step 1 AmDH | LE-AmDH-v11 + M329A/V156A", "LE_AmDH_v11_M329A_V156A"),
+        ("Step 1 AmDH | LE-AmDH-v11 parent (dimer)","LE_AmDH_v11_parent"),
+        ("Step 1 Ctrl | Ch1-AmDH+ (dimer)",         "Ch1_AmDH_plus_ctrl"),
+        ("Step 2 SDR  | LbADH_WT (A4+2Mg²⁺)",       "LbADH_WT"),
+        ("Step 2 MDR  | HtADH W49R/I285R (NADH)",   "HtADH_W49R_I285R"),
     ]
-    y = np.arange(len(panelA_items))[::-1]
-    for yi, (lbl, enz, sub, col) in zip(y, panelA_items):
-        r = lk[(enz, sub)]
-        raw_v = r["raw_p_nac_mean"]
-        cf_v = r["clash_filtered_p_nac_mean"]
-        # Light background bar for raw (unfiltered) score; solid bar for clash-filtered score
-        axA.barh(yi, raw_v, height=0.62, color=col, alpha=0.22, edgecolor=col, linewidth=0.9, linestyle="--")
-        axA.barh(yi, cf_v, height=0.62, color=col, alpha=0.92, edgecolor="#1e293b", linewidth=0.65)
-        # LOO error bar on clash-filtered mean
-        xerr_lo = max(0.0, cf_v - r["loo_min"])
-        xerr_hi = max(0.0, r["loo_max"] - cf_v)
-        if xerr_lo > 0 or xerr_hi > 0:
-            axA.errorbar(cf_v, yi, xerr=[[xerr_lo], [xerr_hi]], fmt="none", ecolor="#0f172a", elinewidth=1.2, capsize=2.5)
-        txt = f"{cf_v:.2f} (raw {raw_v:.2f}, cf {r['n_clash_free']}/{r['n_present']})"
-        axA.text(max(raw_v, cf_v, r["loo_max"]) + 0.018, yi, txt, va="center", ha="left", fontsize=7.8, fontweight="bold", color="#0f172a")
+    y = np.arange(len(items))[::-1]
+    h = 0.34
+    for yi, (lbl, enz) in zip(y, items):
+        r_cg = lk[(enz, "PA55_CG")]
+        r_ma = lk[(enz, "PA66_MA")]
+        v_cg, v_ma = r_cg["clash_filtered_p_nac_mean"], r_ma["clash_filtered_p_nac_mean"]
+        # Top bar: PA55_CG (C5+C5) in rich teal/blue; Bottom bar: PA66_MA (C6+C6) in warm indigo/amber
+        axA.barh(yi + h/2, v_cg, height=h, color="#0d9488", edgecolor="#0f172a", linewidth=0.6,
+                 label="PA55_CG (C5+C5, MW 216)" if yi == y[0] else "")
+        axA.barh(yi - h/2, v_ma, height=h, color="#6366f1", edgecolor="#0f172a", linewidth=0.6, alpha=0.82,
+                 label="PA66_MA (C6+C6, MW 244)" if yi == y[0] else "")
+        axA.text(v_cg + 0.015, yi + h/2, f"{v_cg:.2f} (cf {r_cg['n_clash_free']}/{r_cg['n_present']})", va="center", ha="left", fontsize=7.6, fontweight="bold", color="#0f766e")
+        axA.text(v_ma + 0.015, yi - h/2, f"{v_ma:.2f} (cf {r_ma['n_clash_free']}/{r_ma['n_present']})", va="center", ha="left", fontsize=7.6, color="#4338ca")
 
-    axA.axhline(4.5, color="#0f172a", linewidth=1.6, linestyle="-")
+    axA.axhline(1.5, color="#0f172a", linewidth=1.6)
     axA.set_yticks(y)
-    axA.set_yticklabels([it[0] for it in panelA_items], fontsize=8.2, color="#1e293b")
-    axA.set_xlim(0, 1.38)
-    axA.set_xlabel("Unified v2.0 $p_{\\mathrm{NAC}}$ on PA66_CG  (Solid = Clash-Filtered ≥2.0 Å + LOO range; Faded = Raw)", fontsize=8.9, fontweight="bold", color="#0f172a")
-    axA.set_title("A. PA66_CG First-Wave & Comparator Scores (Not Multiplied)", fontsize=11.0, fontweight="bold", color="#0f172a", pad=10, loc="left")
+    axA.set_yticklabels([it[0] for it in items], fontsize=8.3, color="#1e293b")
+    axA.set_xlim(0, 1.24)
+    axA.set_xlabel("Unified v2.0 Clash-Filtered $p_{\\mathrm{NAC}}$ (≥2.0 Å, full $n$ in denominator)", fontsize=8.9, fontweight="bold", color="#0f172a")
+    axA.set_title("A. Chain-Length Co-Design: PA55_CG (C5+C5) vs. PA66_MA (C6+C6)", fontsize=10.6, fontweight="bold", color="#0f172a", pad=10, loc="left")
+    axA.legend(loc="upper right", fontsize=8.0, frameon=True, facecolor="white", edgecolor="#cbd5e1")
     axA.grid(axis="x", linestyle="--", alpha=0.35, color="#94a3b8")
     axA.spines["top"].set_visible(False)
     axA.spines["right"].set_visible(False)
 
-    # --- Panel B: Unified Clash-Filtered Heatmap across 4 Oligomers ---
-    subs = ["PA66_CG", "PA6_HH", "PA6_HHHH", "PA66_CGCG"]
-    sub_lbls = ["PA66_CG\n(Diad)", "PA6_HH\n(Diad)", "PA6_HHHH\n(Tetramer)", "PA66_CGCG\n(Tetrad)"]
+    # --- Panel B: Full 6-Substrate Unified Clash-Filtered Heatmap ---
+    subs = ["PA55_CG", "PA66_MA", "PA6_HH", "PA55_CGCG", "PA66_MAMA", "PA6_HHHH"]
+    sub_lbls = ["PA55_CG\n(C5+C5)", "PA66_MA\n(C6+C6)", "PA6_HH\n(C6×2)", "PA55_CGCG\n(C5 tetrad)", "PA66_MAMA\n(C6 tetrad)", "PA6_HHHH\n(PA6 tetr.)"]
     rows_B = [
         ("Step 1 | OaTA_WT (LLP dimer)",          "OaTA_WT"),
         ("Step 1 | PjTA W58A (LLP dimer)",        "PjTA_W58A"),
+        ("Step 1 | PjTA_WT (LLP dimer)",          "PjTA_WT"),
         ("Step 1 | LE-AmDH-v11+M329A/Y238A",      "LE_AmDH_v11_M329A_Y238A"),
-        ("Step 1 | Ch1-AmDH+ (dimer/mono ctrl)",  "Ch1_AmDH_plus_ctrl"),
-        ("Step 2 | LbADH_WT (A4+2Mg²⁺ on CG/H4)", "LbADH_WT"),
+        ("Step 1 | LE-AmDH-v11+M329A/V156A",      "LE_AmDH_v11_M329A_V156A"),
+        ("Step 1 | Ch1-AmDH+ (dimer ctrl)",       "Ch1_AmDH_plus_ctrl"),
+        ("Step 2 | LbADH_WT (A4+2Mg²⁺)",          "LbADH_WT"),
         ("Step 2 | HtADH W49R/I285R (NADH)",      "HtADH_W49R_I285R"),
         ("Step 2 | HtADH W49R/V51Q (NADH)",       "HtADH_W49R_V51Q"),
         ("Step 2 | GkADH368_WT (NADH)",           "GkADH368_WT"),
         ("Step 2 | GkSDR287_WT (NADH)",           "GkSDR287_WT"),
         ("Step 2 | SsADH_WT (NADH)",              "SsADH_WT"),
-        ("Step 2 | ArChnD_WT (NADH)",             "ArChnD_WT"),
         ("Step 2 | ChnD_WT (NADH)",               "ChnD_WT"),
         ("Step 2 | Ahr_WT (NADPH)",               "Ahr_WT"),
     ]
@@ -106,38 +108,37 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
     cmap = plt.cm.YlGnBu.copy()
     cmap.set_bad(color="#f1f5f9")
     im = axB.imshow(mat, cmap=cmap, vmin=0.0, vmax=1.0, aspect="auto")
-    axB.axhline(3.5, color="#0f172a", linewidth=2.0)
+    axB.axhline(5.5, color="#0f172a", linewidth=2.0)
+    axB.axvline(2.5, color="#64748b", linewidth=1.2, linestyle="--")
 
     for i, (_, enz) in enumerate(rows_B):
         for j, sub in enumerate(subs):
             if (enz, sub) not in lk:
-                axB.text(j, i, "unmod.", ha="center", va="center", fontsize=7.4, color="#94a3b8", style="italic")
+                axB.text(j, i, "—", ha="center", va="center", fontsize=8.0, color="#94a3b8")
             else:
-                r = lk[(enz, sub)]
-                v = r["clash_filtered_p_nac_mean"]
+                v = lk[(enz, sub)]["clash_filtered_p_nac_mean"]
                 tc = "white" if v >= 0.56 else "#0f172a"
-                tag = " (m)" if "monomer" in r["assembly"] else ""
-                axB.text(j, i, f"{v:.2f}{tag}", ha="center", va="center", fontsize=8.1, fontweight="bold" if v >= 0.40 else "normal", color=tc)
+                axB.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=8.0, fontweight="bold" if v >= 0.35 else "normal", color=tc)
 
     axB.set_xticks(np.arange(len(subs)))
-    axB.set_xticklabels(sub_lbls, fontsize=8.6, fontweight="bold", color="#0f172a")
+    axB.set_xticklabels(sub_lbls, fontsize=8.0, fontweight="bold", color="#0f172a")
     axB.set_yticks(np.arange(len(rows_B)))
-    axB.set_yticklabels([r[0] for r in rows_B], fontsize=8.1, color="#1e293b")
-    axB.set_title("B. Unified Clash-Filtered $p_{\\mathrm{NAC}}$ Across Oligomers", fontsize=11.0, fontweight="bold", color="#0f172a", pad=10, loc="left")
+    axB.set_yticklabels([r[0] for r in rows_B], fontsize=8.0, color="#1e293b")
+    axB.set_title("B. Unified Clash-Filtered $p_{\\mathrm{NAC}}$ Across All 6 Oligomers (Diads | Tetrads)", fontsize=10.6, fontweight="bold", color="#0f172a", pad=10, loc="left")
 
-    cbar = fig.colorbar(im, ax=axB, fraction=0.042, pad=0.03)
-    cbar.set_label("Clash-Filtered $p_{\\mathrm{NAC}}$ (v2.0)", fontsize=8.6, fontweight="bold", color="#0f172a")
+    cbar = fig.colorbar(im, ax=axB, fraction=0.036, pad=0.025)
+    cbar.set_label("Clash-Filtered $p_{\\mathrm{NAC}}$ (v2.0)", fontsize=8.5, fontweight="bold", color="#0f172a")
 
     fig.text(
         0.5, 0.025,
-        "Unified v2.0 scorer (data/unified_summary.json): single equation per mechanism, heavy-atom clash cutoff <2.0 Å zeroed, full n in denominator. (m) = monomer. LbADH upgraded to full native A4+4×NDP+2×Mg²⁺ tetramer on CG (0.88) & HHHH (0.67); ω-TA external aldimines are 5/5 clash-free.",
-        ha="center", va="center", fontsize=7.8, color="#475569", style="italic",
+        "Unified v2.0 (data/unified_summary.json): PA55_CG/CGCG = C5 cadaverine + C5 glutarate; PA66_MA/MAMA = C6 HMDA + C6 adipate; PA6_HH/HHHH = 6-aminohexanoate. LbADH modeled as full native A4+4×NDP+2×Mg²⁺ tetramer (1ZK4); ω-TA covalent external aldimines are 5/5 (OaTA) & 4–5/5 (PjTA W58A) clash-free.",
+        ha="center", va="center", fontsize=7.6, color="#475569", style="italic",
     )
 
     out = FIGS / "fig1_fair_route_matrix.png"
     fig.savefig(out, dpi=220)
     plt.close(fig)
-    print("Saved data-driven Fig 1:", out)
+    print("Saved 6-substrate data-driven Fig 1:", out)
 
 
 def make_fig2() -> None:
@@ -181,16 +182,16 @@ def make_fig2() -> None:
     draw_arch(
         fig.add_subplot(gs[0, 0]),
         "A. AmDH + NADH-ADH", "STAGE 2 TEST", "#047857",
-        "LE-AmDH-v11\n+M329A/Y238A or V156A", "HtADH W49R/I285R\n(NADH, 2 mut)",
+        "LE-AmDH-v11 +M329A\n/V156A (CG) or /Y238A (MA)", "HtADH W49R/I285R\nor W49R/V51Q (NADH)",
         "1:1 internal NAD⁺ / NADH stoichiometric balance\nDefer until Step 2 NADH assay & aldehyde QC pass",
         "Net (stoich.): R−NH₃⁺ + H₂O ⇌ R−OH + NH₄⁺",
-        "Test v11 parent vs. Y238A & V156A (± M329S/Y238S)\nCheck NH₄⁺ reversal/inhibition independently",
+        "Chain-length split: V156A wins PA55_CG (0.32), Y238A\nwins PA66_MA (0.71). Check NH₄⁺ reversal independently",
         "#059669",
     )
     draw_arch(
         fig.add_subplot(gs[0, 1]),
         "B. ω-TA + AlaDH + NADH-ADH", "STAGE 1 CORE", "#1d4ed8",
-        "OaTA_WT (0 mut)\nor PjTA W58A (1 mut)", "HtADH W49R/I285R\n(or GkADH368 / ChnD)",
+        "OaTA_WT (0 mut)\nor PjTA W58A (1 mut)", "HtADH W49R/I285R (MA)\nor W49R/V51Q / ChnD",
         "AlaDH balances BOTH pyruvate & NADH (requires\nmatched L-Ala stereochemistry & NAD specificity)",
         "Net (stoich.): R−NH₃⁺ + H₂O ⇌ R−OH + NH₄⁺",
         "Gate: prove isolated TA & ADH first, then stoichiometric\nrescue, then catalytic-pool turnover (>1× pool)",
@@ -199,10 +200,10 @@ def make_fig2() -> None:
     draw_arch(
         fig.add_subplot(gs[0, 2]),
         "C. ω-TA + LbADH (+Mg²⁺)", "STAGE 1 CORE", "#7c3aed",
-        "OaTA_WT (0 mut)\nor PjTA W58A (1 mut)", "LbADH_WT (NADPH,\ntetramer + Mg²⁺/Mn²⁺)",
+        "OaTA_WT (0 mut)\nor PjTA W58A (1 mut)", "LbADH_WT (NADPH,\nA4 tetramer + 2×Mg²⁺)",
         "Consumes pyruvate + iPrOH (or GDH/glucose) per\nturnover; generates alanine + acetone byproduct",
         "Net: R−NH₃⁺ + Pyr + iPrOH ⇌ R−OH + Ala + Acetone",
-        "CRITICAL: LbADH requires Mg²⁺/Mn²⁺ & intact C-term!\nRun isolated Step 2 w/ authentic aldehyde first",
+        "CRITICAL: LbADH requires Mg²⁺/Mn²⁺ & intact C-term!\nStrong on BOTH PA55_CG (0.74) & PA66_MA (0.88)",
         "#7c3aed",
     )
 
@@ -220,7 +221,7 @@ def make_fig2() -> None:
         "D. Aldehyde Fate & Analytical Qualification",
         [
             "• Distal −COO⁻ prevents hydroxyaldehyde lactol,\n  but hydration, imine & over-oxidation remain risks.",
-            "• CG & HH share identical nominal mass (244 Da)\n  → qualify authentic standards + RT + MS/MS first.",
+            "• PA66_MA & PA6_HH share mass 244 Da; PA55_CG\n  is 216 Da → qualify authentic standards + MS/MS.",
             "• Spike authentic aldehyde into buffer + amine +\n  enzyme matrix before interpreting any null assay."
         ],
         "#fffbeb", "#f59e0b", "#b45309",
@@ -229,8 +230,8 @@ def make_fig2() -> None:
         fig.add_subplot(gs[1, 1]),
         "E. Calculated Descriptors vs. Measured Solubility",
         [
-            "• RDKit descriptors (MW 244 vs 471; cLogP −0.78\n  vs +0.57) are calculated — NOT measured ceilings.",
-            "• Constitutional isomers (CG vs HH; HHHH vs CGCG)\n  have identical RDKit descriptors; measure supern.",
+            "• PA55_CG (MW 216, cLogP −1.56) < PA66_MA (244,\n  −0.78) < Tetrads (414–471) — calculated only.",
+            "• Measure clarified supernatant concentrations at\n  assay temperature before setting route ceilings.",
             "• Hold 50–65 °C cascade & in vivo claims until TA,\n  AlaDH, cofactor stability & uptake are measured."
         ],
         "#f0f9ff", "#0284c7", "#0369a1",
@@ -239,9 +240,9 @@ def make_fig2() -> None:
         fig.add_subplot(gs[1, 2]),
         "F. Conditional Go: 4-Construct Feasibility Gate",
         [
-            "• First wave (purified PA66_CG): OaTA_WT, PjTA\n  W58A, LbADH_WT (+Mg²⁺), HtADH W49R/I285R.",
+            "• First wave (purified CG/MA): OaTA_WT, PjTA\n  W58A, LbADH_WT (+Mg²⁺), HtADH W49R/I285R.",
             "• Comparators: PjTA_WT, HtADH_WT, Ch1-AmDH+\n  (low-scoring comparator) + true no-enzyme blank.",
-            "• Milestone: authenticated HO-CG with independent\n  isolated Step 1 & Step 2 time-courses before coupling."
+            "• Milestone: authenticated HO-CG/HO-MA with\n  isolated Step 1 & Step 2 time-courses first."
         ],
         "#f5f3ff", "#8b5cf6", "#6d28d9",
     )

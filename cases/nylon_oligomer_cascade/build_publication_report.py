@@ -55,22 +55,22 @@ def build_html() -> str:
 
     # First-wave & Stage 2 rows generated strictly from lk
     core_specs = [
-        ("First Wave · Step 1 ω-TA", "<code>OaTA_WT</code> (<i>O. anthropi</i>, 5GHF)", "0 mut", "homodimer (2×LLP287 + ext. aldimine)", "PLP", "OaTA_WT", "PA66_CG",
+        ("First Wave · Step 1 ω-TA", "<code>OaTA_WT</code> (<i>O. anthropi</i>, 5GHF)", "0 mut", "homodimer (2×LLP287 + ext. aldimine)", "PLP", "OaTA_WT", "PA66_MA",
          "Pre-reaction LLP clashes (3/5) proven a diffusion-prior artifact: covalent external aldimine is <b>5/5 clash-free</b> (minNB 2.43 Å, Lys287···Cα 2.89–3.10 Å)."),
-        ("First Wave · Step 1 ω-TA", "<code>PjTA W58A</code> (<i>P. jessenii</i>, 6TB1)", "1 mut", "homodimer (2×LLP287 + ext. aldimine)", "PLP", "PjTA_W58A", "PA66_CG",
+        ("First Wave · Step 1 ω-TA", "<code>PjTA W58A</code> (<i>P. jessenii</i>, 6TB1)", "1 mut", "homodimer (2×LLP287 + ext. aldimine)", "PLP", "PjTA_W58A", "PA66_MA",
          "Covalent external aldimine is <b>5/5 clash-free</b> (minNB 2.44 Å, Lys287···Cα 2.45–3.31 Å); W58A relieves pre-reaction Trp58 −COO⁻ trap. Include <code>PjTA_WT</code> parent."),
-        ("First Wave · Step 2 SDR", "<code>LbADH_WT</code> (<i>L. brevis</i>, 1ZK4)", "0 mut", "<b>native homotetramer (A4+4×NDP+2×MG)</b>", "NADPH + <b>Mg²⁺/Mn²⁺</b>", "LbADH_WT", "PA66_CG",
+        ("First Wave · Step 2 SDR", "<code>LbADH_WT</code> (<i>L. brevis</i>, 1ZK4)", "0 mut", "<b>native homotetramer (A4+4×NDP+2×MG)</b>", "NADPH + <b>Mg²⁺/Mn²⁺</b>", "LbADH_WT", "PA66_MA",
          "<b>Upgraded to exact 1ZK4 tetramer+2×Mg²⁺</b> (MG···Gln252 = 1.85–1.96 Å, 5/5 clash-free!). <b>DO NOT add C-term tag</b>; supply 1–2 mM Mg²⁺/Mn²⁺."),
-        ("First Wave · Step 2 MDR", "<code>HtADH W49R/I285R</code> (<i>G. stearotherm.</i>, 1RJW)", "2 mut", "catalytic dimer (native = A4)", "<b>NADH</b> + Zn²⁺", "HtADH_W49R_I285R", "PA66_CG",
+        ("First Wave · Step 2 MDR", "<code>HtADH W49R/I285R</code> (<i>G. stearotherm.</i>, 1RJW)", "2 mut", "catalytic dimer (native = A4)", "<b>NADH</b> + Zn²⁺", "HtADH_W49R_I285R", "PA66_MA",
          "Built on in-house plasmid; 3/3 clash-free. Include <code>HtADH_WT</code> parent comparator."),
-        ("Stage 2 · Step 1 AmDH", "<code>LE-AmDH-v11 + M329A/Y238A</code>", "4 mut", "homodimer (2×NAD)", "<b>NAD⁺</b>", "LE_AmDH_v11_M329A_Y238A", "PA66_CG",
+        ("Stage 2 · Step 1 AmDH", "<code>LE-AmDH-v11 + M329A/Y238A</code>", "4 mut", "homodimer (2×NAD)", "<b>NAD⁺</b>", "LE_AmDH_v11_M329A_Y238A", "PA66_MA",
          "5/5 clash-free (28× over matched <code>LE-AmDH-v11</code> parent dimer CF 0.025!); defer until Step 2 NADH &amp; aldehyde assays pass."),
-        ("Stage 2 · Step 1 AmDH (Tied)", "<code>LE-AmDH-v11 + M329A/V156A</code>", "4 mut", "homodimer (2×NAD)", "<b>NAD⁺</b>", "LE_AmDH_v11_M329A_V156A", "PA66_CG",
+        ("Stage 2 · Step 1 AmDH (Tied)", "<code>LE-AmDH-v11 + M329A/V156A</code>", "4 mut", "homodimer (2×NAD)", "<b>NAD⁺</b>", "LE_AmDH_v11_M329A_V156A", "PA66_MA",
          "5/5 clash-free (24× over matched <code>v11</code> parent dimer); tied under alt scorer (0.601). Polar backup: <code>M329S/Y238S</code> (CF 0.49)."),
         ("Stage 2 · Step 2 NADH", "<code>GkADH368_WT</code> (Q5KW77) &amp; <code>ChnD_WT</code> (C0STX5)", "0 mut", "catalytic dimer (2×NAI+4×ZN)", "<b>NADH</b> + Zn²⁺", "GkADH368_WT", "PA6_HHHH",
          "On PA6_HHHH: ADHA Y54S/A273R (CF 0.72), LbADH tetramer (CF 0.67), GkADH368 (CF 0.60), SsADH (CF 0.58), ChnD (CF 0.52); on CGCG: HtADH W49R/V51Q (0.58) &amp; ChnD (0.45) are 100% clash-free."),
-        ("Comparator · In-House AmDH", "<code>Ch1-AmDH+</code> (Green Chem. 2025)", "Ctrl", "homodimer (2×NAD, matched)", "NAD⁺", "Ch1_AmDH_plus_ctrl", "PA66_CG",
-         "Matched dimer CF = 0.002 on both PA66_CG and PA6_HH. Low-scoring comparator — does NOT replace a true no-enzyme blank."),
+        ("Comparator · In-House AmDH", "<code>Ch1-AmDH+</code> (Green Chem. 2025)", "Ctrl", "homodimer (2×NAD, matched)", "NAD⁺", "Ch1_AmDH_plus_ctrl", "PA66_MA",
+         "Matched dimer CF = 0.002 on both PA55_CG / PA66_MA and PA6_HH. Low-scoring comparator — does NOT replace a true no-enzyme blank."),
     ]
 
     core_trs = "\n".join(
@@ -91,9 +91,10 @@ def build_html() -> str:
 
     # First-wave per-pose clash audit table for Appendix B
     fw_keys = {
-        ("OaTA_WT", "PA66_CG"), ("PjTA_W58A", "PA66_CG"),
-        ("LbADH_WT", "PA66_CG"), ("HtADH_W49R_I285R", "PA66_CG"),
-        ("LE_AmDH_v11_M329A_Y238A", "PA66_CG"), ("LE_AmDH_v11_M329A_V156A", "PA66_CG"),
+        ("OaTA_WT", "PA55_CG"), ("PjTA_W58A", "PA55_CG"), ("LbADH_WT", "PA55_CG"), ("HtADH_W49R_I285R", "PA55_CG"),
+        ("OaTA_WT", "PA66_MA"), ("PjTA_W58A", "PA66_MA"),
+        ("LbADH_WT", "PA66_MA"), ("HtADH_W49R_I285R", "PA66_MA"),
+        ("LE_AmDH_v11_M329A_Y238A", "PA66_MA"), ("LE_AmDH_v11_M329A_V156A", "PA66_MA"),
     }
     fw_poses = [p for p in poses if (p["enzyme"], p["substrate"]) in fw_keys]
     pose_trs = "\n".join(
@@ -109,12 +110,12 @@ def build_html() -> str:
         (
             "Fig. 3 · Step 1 ω-TA Pose Hypothesis (PjTA WT vs. W58A, LLP287 Dimer)",
             "pjta_wt_vs_w58a_contacts.png",
-            f"Single representative pose hypothesis. Under unified v2.0 clash filtering, PjTA W58A scores CF = {lk[('PjTA_W58A','PA66_CG')]['clash_filtered_p_nac_mean']:.2f} (raw {lk[('PjTA_W58A','PA66_CG')]['raw_p_nac_mean']:.2f}; 3/5 poses clash with LLP.NZ at 1.36–1.97 Å).",
+            f"Single representative pose hypothesis. Under unified v2.0 clash filtering, PjTA W58A scores CF = {lk[('PjTA_W58A','PA66_MA')]['clash_filtered_p_nac_mean']:.2f} (raw {lk[('PjTA_W58A','PA66_MA')]['raw_p_nac_mean']:.2f}; 3/5 poses clash with LLP.NZ at 1.36–1.97 Å).",
         ),
         (
             "Fig. 4 · Step 1 Pose Hypotheses (OaTA_WT & LE-AmDH-v11 + M329A/Y238A)",
             "step1_oata_wt_and_le_amdh_y238a_contacts.png",
-            f"Left: OaTA_WT clash-free model (2.69 Å; 5-model CF = {lk[('OaTA_WT','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}, raw {lk[('OaTA_WT','PA66_CG')]['raw_p_nac_mean']:.2f}, 2/5 clash-free). Right: LE-AmDH-v11 + M329A/Y238A dimer (CF = {lk[('LE_AmDH_v11_M329A_Y238A','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free).",
+            f"Left: OaTA_WT clash-free model (2.69 Å; 5-model CF = {lk[('OaTA_WT','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}, raw {lk[('OaTA_WT','PA66_MA')]['raw_p_nac_mean']:.2f}, 2/5 clash-free). Right: LE-AmDH-v11 + M329A/Y238A dimer (CF = {lk[('LE_AmDH_v11_M329A_Y238A','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free).",
         ),
         (
             "Fig. 5 · Step 1 AmDH Steric-Relief Progression (LE-AmDH-v11 vs. +M329A)",
@@ -124,22 +125,22 @@ def build_html() -> str:
         (
             "Fig. 6 · Step 2 Engineered NADH-ADH Pose Hypothesis (HtADH WT vs. W49R/I285R)",
             "htadh_wt_vs_w49r_i285r_contacts.png",
-            f"W49R/I285R introduces polar exit-rim contacts (CF = {lk[('HtADH_W49R_I285R','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}, 3/3 clash-free on PA66_CG_ald; in-house plasmid).",
+            f"W49R/I285R introduces polar exit-rim contacts (CF = {lk[('HtADH_W49R_I285R','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}, 3/3 clash-free on PA66_MA_ald; in-house plasmid).",
         ),
         (
             "Fig. 7 · Step 2 SDR Pose Hypothesis (LbADH_WT, 1ZK4 — Dimer Approx, Mg²⁺ Required in Assay)",
             "step2_trackB_lbadh_wt_contacts.png",
-            f"Canonical Ser143/Tyr156 triad + Asn96 contact (PA66_CG CF = {lk[('LbADH_WT','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}, PA6_HHHH CF = {lk[('LbADH_WT','PA6_HHHH')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free). Note: native LbADH is a Mg²⁺/Mn²⁺-dependent homotetramer (1ZK4).",
+            f"Canonical Ser143/Tyr156 triad + Asn96 contact (PA55_CG / PA66_MA CF = {lk[('LbADH_WT','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}, PA6_HHHH CF = {lk[('LbADH_WT','PA6_HHHH')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free). Note: native LbADH is a Mg²⁺/Mn²⁺-dependent homotetramer (1ZK4).",
         ),
         (
             "Fig. 8 · Step 2 Thermophilic NADH Pose Hypotheses (GkADH368_WT & GkSDR287_WT)",
             "step2_trackB_gkadh368_gksdr287_contacts.png",
-            f"Left: GkADH368_WT on PA6_HHHH_ald (CF = {lk[('GkADH368_WT','PA6_HHHH')]['clash_filtered_p_nac_mean']:.2f}, raw {lk[('GkADH368_WT','PA6_HHHH')]['raw_p_nac_mean']:.2f}, 4/5 clash-free). Right: GkSDR287_WT on PA66_CG_ald (CF = {lk[('GkSDR287_WT','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free).",
+            f"Left: GkADH368_WT on PA6_HHHH_ald (CF = {lk[('GkADH368_WT','PA6_HHHH')]['clash_filtered_p_nac_mean']:.2f}, raw {lk[('GkADH368_WT','PA6_HHHH')]['raw_p_nac_mean']:.2f}, 4/5 clash-free). Right: GkSDR287_WT on PA66_MA_ald (CF = {lk[('GkSDR287_WT','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free).",
         ),
         (
             "Fig. 9 · Step 2 Track A Wild-Type Pose Hypotheses (Ahr_WT & SsADH_WT)",
             "step2_wt_holo_dimers_ahr_ssadh.png",
-            f"Left: Ahr_WT on PA66_CG_ald (CF = {lk[('Ahr_WT','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free). Right: SsADH_WT on PA6_HHHH_ald (CF = {lk[('SsADH_WT','PA6_HHHH')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free; note SsADH on CGCG drops to CF {lk[('SsADH_WT','PA66_CGCG')]['clash_filtered_p_nac_mean']:.2f} due to 4/5 clashes).",
+            f"Left: Ahr_WT on PA66_MA_ald (CF = {lk[('Ahr_WT','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free). Right: SsADH_WT on PA6_HHHH_ald (CF = {lk[('SsADH_WT','PA6_HHHH')]['clash_filtered_p_nac_mean']:.2f}, 5/5 clash-free; note SsADH on CGCG drops to CF {lk[('SsADH_WT','PA66_MAMA')]['clash_filtered_p_nac_mean']:.2f} due to 4/5 clashes).",
         ),
     ]
 
@@ -199,24 +200,24 @@ def build_html() -> str:
     <h1>Inverse Nylon Oligomer Cascade (−NH₂ → −OH): Unified Co-Design Report</h1>
     <div class="sub">Data-Driven from <code>data/unified_summary.json</code> (Scorer: <code>{ver}</code>, clash cutoff &lt;{cut} Å) · {now}</div>
   </div>
-  <div><span class="pill">VERDICT: CONDITIONAL GO (4-Construct Purified PA66_CG Screen)</span></div>
+  <div><span class="pill">VERDICT: CONDITIONAL GO (4-Construct Purified PA55_CG / PA66_MA Screen)</span></div>
 </header>
 
 <div class="kpi-grid">
   <div class="kpi">
-    <div class="k">First-Wave Step 1 ω-TAs (PA66_CG)</div>
-    <div class="v">OaTA {lk[('OaTA_WT','PA66_CG')]['clash_filtered_p_nac_mean']:.2f} · PjTA W58A {lk[('PjTA_W58A','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}</div>
+    <div class="k">Wave 1 Step 1 ω-TAs (PA55_CG | PA66_MA)</div>
+    <div class="v">OaTA {lk[('OaTA_WT','PA55_CG')]['clash_filtered_p_nac_mean']:.2f}|{lk[('OaTA_WT','PA66_MA')]['clash_filtered_p_nac_mean']:.2f} · PjTA {lk[('PjTA_W58A','PA55_CG')]['clash_filtered_p_nac_mean']:.2f}|{lk[('PjTA_W58A','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}</div>
     <div class="d">Both clash with LLP.NZ in 3/5 poses → test side-by-side</div>
   </div>
   <div class="kpi p">
-    <div class="k">First-Wave Step 2 ADHs (PA66_CG)</div>
-    <div class="v">LbADH {lk[('LbADH_WT','PA66_CG')]['clash_filtered_p_nac_mean']:.2f} · HtADH {lk[('HtADH_W49R_I285R','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}</div>
+    <div class="k">Wave 1 Step 2 ADHs (PA55_CG | PA66_MA)</div>
+    <div class="v">LbADH {lk[('LbADH_WT','PA55_CG')]['clash_filtered_p_nac_mean']:.2f}|{lk[('LbADH_WT','PA66_MA')]['clash_filtered_p_nac_mean']:.2f} · HtADH {lk[('HtADH_W49R_I285R','PA55_CG')]['clash_filtered_p_nac_mean']:.2f}|{lk[('HtADH_W49R_I285R','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}</div>
     <div class="d">NADPH (+Mg²⁺/Mn²⁺ required!) &amp; NADH (in-house plasmid)</div>
   </div>
   <div class="kpi g">
-    <div class="k">Stage 2 Redox-Neutral AmDHs</div>
-    <div class="v">Y238A {lk[('LE_AmDH_v11_M329A_Y238A','PA66_CG')]['clash_filtered_p_nac_mean']:.2f} · V156A {lk[('LE_AmDH_v11_M329A_V156A','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}</div>
-    <div class="d">5/5 clash-free vs. v11 parent ({lk[('LE_AmDH_v11_parent','PA66_CG')]['clash_filtered_p_nac_mean']:.2f}); defer to Stage 2</div>
+    <div class="k">Stage 2 AmDHs (PA55_CG | PA66_MA)</div>
+    <div class="v">V156A {lk[('LE_AmDH_v11_M329A_V156A','PA55_CG')]['clash_filtered_p_nac_mean']:.2f}|{lk[('LE_AmDH_v11_M329A_V156A','PA66_MA')]['clash_filtered_p_nac_mean']:.2f} · Y238A {lk[('LE_AmDH_v11_M329A_Y238A','PA55_CG')]['clash_filtered_p_nac_mean']:.2f}|{lk[('LE_AmDH_v11_M329A_Y238A','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}</div>
+    <div class="d">5/5 clash-free vs. v11 parent ({lk[('LE_AmDH_v11_parent','PA66_MA')]['clash_filtered_p_nac_mean']:.2f}); defer to Stage 2</div>
   </div>
   <div class="kpi o">
     <div class="k">Blocking Prerequisites</div>
@@ -227,7 +228,7 @@ def build_html() -> str:
 
 <h2>1. Unified Clash-Aware Scoring &amp; Cross-Oligomer Matrix</h2>
 <figure class="fig-card">
-  <div class="fig-title">Fig. 1 · Unified v2.0 Rescoring on PA66_CG (Raw vs. Clash-Filtered + LOO) &amp; 4-Oligomer Matrix</div>
+  <div class="fig-title">Fig. 1 · Unified v2.0 Rescoring on PA55_CG / PA66_MA (Raw vs. Clash-Filtered + LOO) &amp; 4-Oligomer Matrix</div>
   <img src="{img_uri('fig1_fair_route_matrix.png')}" alt="Unified Fig 1"/>
   <figcaption>Generated directly from <code>data/unified_summary.json</code>. Mechanism scores are kept separate (no uncalibrated cascade multiplication). Retrospective benchmark (Valentino et al., <i>Green Chem.</i> 2025: ρ = +0.84, p = 0.0043 on 9 Ch1-AmDH variants) supports geometry as a prioritization feature only — not a calibrated predictor of TA rates, inverse-direction yields, or cascade flux.</figcaption>
 </figure>
@@ -250,7 +251,7 @@ def build_html() -> str:
 <div class="callout">
   <b>Blocking Pre-Order Checklist:</b>
   (1) Verify exact sequences, termini, and <b>Mg²⁺/Mn²⁺ buffer</b> for <code>LbADH_WT</code> (do not add a C-terminal tag).
-  (2) Qualify authentic <code>PA66_CG</code> amine, aldehyde, and alcohol standards by RT + MS/MS (<code>CG</code> and <code>HH</code> share nominal mass 244 Da) and test aldehyde recovery/stability in matrix.
+  (2) Qualify authentic <code>PA55_CG / PA66_MA</code> amine, aldehyde, and alcohol standards by RT + MS/MS (<code>CG</code> and <code>HH</code> share nominal mass 244 Da) and test aldehyde recovery/stability in matrix.
   (3) Run isolated Step 1 (quantify aldehyde + alanine) and isolated Step 2 (quantify alcohol + acid) with parent controls (<code>PjTA_WT</code>, <code>HtADH_WT</code>), <code>Ch1-AmDH+</code> comparator, and a true no-enzyme blank before attempting coupling or regeneration.
 </div>
 

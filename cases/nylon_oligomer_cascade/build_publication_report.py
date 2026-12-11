@@ -47,7 +47,9 @@ def load_data():
 
     mol1_p = DATA / "mol1_crosscheck_summary.json"
     mol1_data = json.loads(mol1_p.read_text()) if mol1_p.exists() else None
-    return summary, lk, poses, specs, mol1_data
+    exp_p = DATA / "step1_expansion_summary.json"
+    exp_data = json.loads(exp_p.read_text()) if exp_p.exists() else None
+    return summary, lk, poses, specs, mol1_data, exp_data
 
 
 def fmt_score(lk: dict, enz: str, sub: str) -> str:
@@ -134,7 +136,7 @@ def build_reaction_svg() -> str:
 
 def build_html() -> str:
     now = datetime.datetime.now().strftime("%Y-%m-%d")
-    summary, lk, poses, specs, mol1_data = load_data()
+    summary, lk, poses, specs, mol1_data, exp_data = load_data()
     ver = summary["scorer_version"]
     cut = summary["clash_cutoff_A"]
     n_pairs = len(summary["rows"])
@@ -340,6 +342,31 @@ def build_html() -> str:
         <tr><th>Consensus Tier</th><th>Step</th><th>Complex</th><th>Boltz-2 (CF / raw / cf)</th><th>Mol-1 (CF / raw / cf)</th><th>Joint Mean</th><th>Mol-1 Geometry</th></tr>
       </thead>
       <tbody>{"".join(mol1_trs)}</tbody>
+    </table>
+  </div>"""
+
+        if exp_data and exp_data.get("rows"):
+            exp_trs = []
+            for er in sorted(exp_data["rows"], key=lambda z: (-z["b2_cf"], -z["b2_raw"], z["substrate"])):
+                m1_cell = (
+                    f"<b>{er['m1_cf']:.2f}</b> <span class='muted'>(cf {er['m1_ncf']}/5, dmin {er['m1_dmin']:.2f} Å)</span>"
+                    if er["m1_cf"] is not None
+                    else "<span class='pill-pending'>IN-FLIGHT</span>"
+                )
+                exp_trs.append(
+                    f"<tr><td><code>{er['enzyme']}</code> ({er['mech']})</td><td><code>{er['substrate']}</code></td>"
+                    f"<td><b>{er['b2_cf']:.3f}</b> <span class='muted'>(raw {er['b2_raw']:.3f}, cf {er['b2_ncf']}/5, HF {er['b2_hf']}/5)</span></td>"
+                    f"<td>{er['b2_dmin']:.2f} Å</td><td>{m1_cell}</td></tr>"
+                )
+            mol1_section6_html += f"""
+  <h3>Step 1 Route 2 (<code>PA55_CGCG</code>) &amp; Route 3 (<code>PA6_HHHH</code>) Expansion Panel (16/16 Boltz-2 Done · Mol-1 In-Flight)</h3>
+  <p class="muted" style="margin:0 0 8px;">
+    Targets the tetramer Step 1 bottleneck via 5 long-chain/internal-amide natural scaffolds (<code>AAC_4UHO</code> nylon-12 ω-TA, <code>Lat_2CJG</code>, <code>SpuC</code>, <code>Fms1</code>, <code>MAO-N D5</code>) and 3 Zone 3 polar-track redesigns (<code>W58A</code> + <code>L164Q</code> / <code>F86Y</code>). Wild-type <code>AAC_4UHO</code> (<code>CF 0.163</code>, 5/5 cf) and <code>PjTA W58A/L164Q/F86Y</code> (<code>CF 0.200</code>, 4/5 cf on HHHH; <code>raw 0.641</code> on CGCG) break the 0.00 tetramer barrier!
+  </p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Candidate (Class)</th><th>Target</th><th>Boltz-2 (CF / raw / cf / HF)</th><th>Boltz-2 d_min</th><th>Mol-1 Cross-Check</th></tr></thead>
+      <tbody>{"".join(exp_trs)}</tbody>
     </table>
   </div>"""
 

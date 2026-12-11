@@ -316,8 +316,18 @@ def build_html() -> str:
                 f"<td>min {d_min:.2f} Å (mean {d_mean:.2f} Å) · minCof {min_cof:.2f} Å</td></tr>"
             )
 
+        mol1_fig_html = ""
+        if (FIGS / "fig_boltz2_vs_mol1.png").exists():
+            mol1_fig_html = f"""
+  <figure class="fig-card">
+    <div class="fig-title">Fig. 5 · Joint Boltz-2 × Mol-1-constraint Concordance (Rolling: {n_m1_done}/{n_m1_tot} Completed · {n_m1_run} Running)</div>
+    <img src="{img_uri('fig_boltz2_vs_mol1.png')}" alt="Joint Boltz-2 vs Mol-1 Concordance"/>
+    <figcaption>Auto-updated as Mol-1 fleet results complete. Top-right green quadrant = <b>Tier 1 Consensus Hits</b> (CF ≥ 0.30 in both independent models); off-diagonal = <b>Tier 2 Divergent</b> (flags competing traps or model sensitivity); bottom-left = <b>Tier 3 Consensus Negatives</b>.</figcaption>
+  </figure>"""
+
         mol1_section6_html = f"""
   <h3>Joint Boltz-2 × Mol-1-constraint Consensus Ranking (Rolling: {n_m1_done}/{n_m1_tot} Completed · {n_m1_run} Running)</h3>
+  {mol1_fig_html}
   <p class="muted" style="margin:0 0 8px;">
     Candidates are evaluated <b>jointly</b> across both independent structure predictors under <code>{ver}</code>:
     <b>Tier 1 (Consensus Hit)</b> = CF ≥ 0.30 in <i>both</i> Boltz-2 &amp; Mol-1;

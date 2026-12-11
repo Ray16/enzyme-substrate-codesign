@@ -361,8 +361,105 @@ def make_fig_funnel_and_families(lk: dict):
     print("Saved Funnel & Families figure:", out)
 
 
+def make_fig_boltz2_vs_mol1():
+    """Rolling Joint Boltz-2 vs. Mol-1-constraint concordance scatter plot."""
+    m1_p = CASE / "data/mol1_crosscheck_summary.json"
+    if not m1_p.exists():
+        return
+    m1 = json.loads(m1_p.read_text())
+    rows = m1.get("rows", [])
+    n_done = m1.get("n_completed", len(rows))
+    n_tot = m1.get("total_systems", 67)
+    n_run = m1.get("n_running", 0)
+
+    fig, ax = plt.subplots(figsize=(8.6, 5.8))
+    fig.patch.set_facecolor("white")
+
+    # Shaded consensus quadrants
+    ax.axvspan(0.30, 1.05, ymin=0.30 / 1.05, ymax=1.0, color="#dcfce7", alpha=0.45, zorder=0)
+    ax.axvspan(0.0, 0.30, ymin=0.0, ymax=0.30 / 1.05, color="#f1f5f9", alpha=0.65, zorder=0)
+    ax.axvline(0.30, color="#64748b", linestyle="--", linewidth=1.1, zorder=1)
+    ax.axhline(0.30, color="#64748b", linestyle="--", linewidth=1.1, zorder=1)
+    ax.plot([0, 1.0], [0, 1.0], color="#cbd5e1", linestyle=":", linewidth=1.1, zorder=1)
+
+    ax.text(0.98, 0.96, "Tier 1 · Consensus Hits\n(Both ≥ 0.30)", ha="right", va="top",
+            fontsize=9.0, fontweight="bold", color="#166534")
+    ax.text(0.98, 0.27, "Tier 2 · Boltz-2 Only\n(Mol-1 Flags Trap/Drift)", ha="right", va="top",
+            fontsize=8.3, fontweight="semibold", color="#92400e")
+    ax.text(0.02, 0.96, "Tier 2 · Mol-1 Only", ha="left", va="top",
+            fontsize=8.3, fontweight="semibold", color="#92400e")
+    ax.text(0.285, 0.015, "Tier 3 · Consensus Neg", ha="right", va="bottom",
+            fontsize=8.0, fontweight="semibold", color="#64748b")
+
+    palette = {
+        "Step1_TA": ("#1d4ed8", "o", "Step 1 · ω-TA"),
+        "Step1_AmDH": ("#059669", "s", "Step 1 · AmDH"),
+        "Step2_ADH": ("#7c3aed", "^", "Step 2 · ADH/SDR"),
+    }
+    plotted_labels = set()
+    to_label = []
+    n_zero = 0
+    for r in rows:
+        grp = r.get("group", "Step1_TA")
+        col, mk, lbl = palette.get(grp, ("#334155", "o", grp))
+        x = float(r.get("boltz2_cf", 0.0))
+        y = float(r.get("clash_filtered_p_nac_mean", 0.0))
+        use_lbl = lbl if lbl not in plotted_labels else None
+        if use_lbl:
+            plotted_labels.add(lbl)
+        ax.scatter(x, y, s=95, color=col, marker=mk, edgecolor="white", linewidth=1.1, zorder=4, label=use_lbl)
+        if x < 0.05 and y < 0.05:
+            n_zero += 1
+        elif x >= 0.08 or y >= 0.08:
+            short = f"{r['enzyme'].replace('LE_AmDH_v11_', 'LE+').replace('_ctrl', '')} ({r['substrate'].replace('PA55_', '').replace('PA66_', '').replace('PA6_', '')})"
+            to_label.append((x, y, short))
+
+    # Collision-free label placement sorted by y
+    placed: list[tuple[float, float]] = []
+    for x, y, short in sorted(to_label, key=lambda t: (t[1], t[0])):
+        tx = x + 0.045 if x < 0.68 else x - 0.045
+        ha = "left" if x < 0.68 else "right"
+        ty = min(0.94, max(0.05, y + 0.04))
+        for px, py in placed:
+            if abs(tx - px) < 0.28 and abs(ty - py) < 0.062:
+                ty = min(0.95, py + 0.065)
+        placed.append((tx, ty))
+        ax.annotate(
+            short, (x, y), xytext=(tx, ty),
+            fontsize=7.8, fontweight="semibold", color="#1e293b", ha=ha, va="center",
+            arrowprops=dict(arrowstyle="-", color="#94a3b8", lw=0.8), zorder=5,
+        )
+    if n_zero > 0:
+        ax.annotate(
+            f"{n_zero} consensus-neg\ncomplexes at (0, 0)",
+            (0.0, 0.0), xytext=(0.03, 0.07),
+            fontsize=7.6, color="#475569", style="italic",
+            arrowprops=dict(arrowstyle="-", color="#94a3b8", lw=0.7), zorder=5,
+        )
+
+    ax.set_xlim(-0.03, 1.03)
+    ax.set_ylim(-0.03, 1.03)
+    ax.set_xlabel("Boltz-2 Clash-Filtered p_NAC (unified_v2.0)", fontsize=9.8, fontweight="bold")
+    ax.set_ylabel("Mol-1-constraint Clash-Filtered p_NAC (unified_v2.0)", fontsize=9.8, fontweight="bold")
+    ax.set_title(
+        f"Joint Boltz-2 × Mol-1-constraint Concordance (Rolling: {n_done}/{n_tot} Completed · {n_run} Running)",
+        fontsize=11.0, fontweight="bold", loc="left", pad=10,
+    )
+    ax.grid(True, linestyle="--", alpha=0.3)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3, frameon=False, fontsize=8.8)
+
+    plt.tight_layout()
+    out = FIGS / "fig_boltz2_vs_mol1.png"
+    fig.savefig(out, dpi=220, bbox_inches="tight")
+    plt.close(fig)
+    print("Saved Joint Boltz-2 vs Mol-1 figure:", out)
+
+
 if __name__ == "__main__":
     lk = load_lookup()
     make_fig1(lk)
     make_fig2()
     make_fig_funnel_and_families(lk)
+    make_fig_boltz2_vs_mol1()

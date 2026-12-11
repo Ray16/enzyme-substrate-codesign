@@ -226,7 +226,14 @@ def build_html() -> str:
   </div>
 </div>
 
-<h2>1. Unified Clash-Aware Scoring &amp; Cross-Oligomer Matrix</h2>
+<h2>1. Executive Overview: Top Candidates Across Josh's Three Target Routes</h2>
+<figure class="fig-card">
+  <div class="fig-title">Fig. 1A · Top Candidates for Each of the Three Routes (PA55_CG, PA55_CGCG, PA6_HHHH)</div>
+  <img src="{img_uri('fig0_three_routes_top_candidates.png')}" alt="Top Candidates per Route"/>
+  <figcaption>One-glance summary of Josh's three target routes (all scores from <code>data/unified_summary.json</code>, scorer <code>{ver}</code>). Route 1 (<code>PA55_CG</code>) is Wave-1 ready across both steps; Routes 2 &amp; 3 have multiple clash-free Step 2 winners while Step 1 remains the bottleneck.</figcaption>
+</figure>
+
+<h2>2. Unified Clash-Aware Scoring &amp; Cross-Oligomer Matrix (C5 vs. C6)</h2>
 <figure class="fig-card">
   <div class="fig-title">Fig. 1 · Unified v2.0 Rescoring on PA55_CG / PA66_MA (Raw vs. Clash-Filtered + LOO) &amp; 4-Oligomer Matrix</div>
   <img src="{img_uri('fig1_fair_route_matrix.png')}" alt="Unified Fig 1"/>

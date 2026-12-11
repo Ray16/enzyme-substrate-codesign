@@ -2,14 +2,12 @@
   "model": "mol-1-constraint",
   "scorer_version": "unified_v2.0",
   "total_systems": 67,
-  "n_completed": 9,
-  "n_running": 11,
-  "n_failed_oom": 3,
+  "n_completed": 11,
+  "n_running": 9,
+  "n_failed_oom": 2,
   "running_names": [
-    "ADHA_Y54S_A273R__PA6_HHHH",
-    "ChnD_WT__PA55_CGCG",
-    "GkADH368_WT__PA6_HHHH",
     "GkSDR287_WT__PA55_CG",
+    "GkSDR287_WT__PA6_HHHH",
     "HtADH_W49R_V51Q__PA55_CG",
     "HtADH_W49R_V51Q__PA55_CGCG",
     "LE_AmDH_v11_M329A_V156A__PA55_CG",
@@ -19,9 +17,8 @@
     "SsADH_WT__PA6_HHHH"
   ],
   "failed_names": [
-    "HtADH_W49Q_I285R__PA55_CG",
-    "LbADH_WT__PA55_CGCG",
-    "LbADH_WT__PA6_HHHH"
+    "GkADH368_WT__PA6_HHHH",
+    "GkADH378_WT__PA6_HHHH"
   ],
   "rows": [
     {
@@ -101,6 +98,88 @@
           "min_nb": 2.539,
           "min_cof_A": 3.293,
           "worst_pair": "S.O5--A:TRP58.NE1",
+          "raw": 0.0,
+          "cf": 0.0
+        }
+      ]
+    },
+    {
+      "enzyme": "ADHA_Y54S_A273R",
+      "substrate": "PA6_HHHH",
+      "group": "Step2_ADH",
+      "complex": "ADHA_Y54S_A273R__PA6_HHHH",
+      "n_models": 5,
+      "n_qc_ok": 5,
+      "n_clash_free": 4,
+      "n_cof_clashes": 0,
+      "d_min_A": 14.08,
+      "d_mean_A": 15.89,
+      "min_nb_A": 1.97,
+      "min_cof_A": 2.98,
+      "raw_p_nac_mean": 0.0,
+      "clash_filtered_p_nac_mean": 0.0,
+      "boltz2_cf": 0.717,
+      "joint_min_cf": 0.0,
+      "joint_mean_cf": 0.358,
+      "tier": "Tier 2 \u00b7 Divergent",
+      "poses": [
+        {
+          "model": "ADHA_Y54S_A273R__PA6_HHHH_sample_0.cif",
+          "qc": "OK",
+          "reactive_dist_A": 15.11,
+          "reactive_angle_deg": 98.0,
+          "head_first": null,
+          "min_nb": 2.039,
+          "min_cof_A": 3.047,
+          "worst_pair": "S.O6--W:ZN1.ZN",
+          "raw": 0.0,
+          "cf": 0.0
+        },
+        {
+          "model": "ADHA_Y54S_A273R__PA6_HHHH_sample_1.cif",
+          "qc": "OK",
+          "reactive_dist_A": 14.084,
+          "reactive_angle_deg": 152.5,
+          "head_first": null,
+          "min_nb": 2.098,
+          "min_cof_A": 3.043,
+          "worst_pair": "S.O6--W:ZN1.ZN",
+          "raw": 0.0,
+          "cf": 0.0
+        },
+        {
+          "model": "ADHA_Y54S_A273R__PA6_HHHH_sample_2.cif",
+          "qc": "OK",
+          "reactive_dist_A": 14.148,
+          "reactive_angle_deg": 153.0,
+          "head_first": null,
+          "min_nb": 1.967,
+          "min_cof_A": 2.976,
+          "worst_pair": "S.O6--W:ZN1.ZN",
+          "raw": 0.0,
+          "cf": 0.0
+        },
+        {
+          "model": "ADHA_Y54S_A273R__PA6_HHHH_sample_3.cif",
+          "qc": "OK",
+          "reactive_dist_A": 17.345,
+          "reactive_angle_deg": 86.9,
+          "head_first": null,
+          "min_nb": 2.123,
+          "min_cof_A": 3.04,
+          "worst_pair": "S.O6--W:ZN1.ZN",
+          "raw": 0.0,
+          "cf": 0.0
+        },
+        {
+          "model": "ADHA_Y54S_A273R__PA6_HHHH_sample_4.cif",
+          "qc": "OK",
+          "reactive_dist_A": 18.752,
+          "reactive_angle_deg": 72.7,
+          "head_first": null,
+          "min_nb": 2.102,
+          "min_cof_A": 3.054,
+          "worst_pair": "S.O6--W:ZN1.ZN",
           "raw": 0.0,
           "cf": 0.0
         }
@@ -513,6 +592,88 @@
           "worst_pair": "S.O1--A:LEU15.N",
           "raw": 0.0,
           "cf": 0.0
+        }
+      ]
+    },
+    {
+      "enzyme": "ChnD_WT",
+      "substrate": "PA55_CGCG",
+      "group": "Step2_ADH",
+      "complex": "ChnD_WT__PA55_CGCG",
+      "n_models": 5,
+      "n_qc_ok": 5,
+      "n_clash_free": 5,
+      "n_cof_clashes": 0,
+      "d_min_A": 3.0,
+      "d_mean_A": 3.09,
+      "min_nb_A": 2.08,
+      "min_cof_A": 3.0,
+      "raw_p_nac_mean": 0.693,
+      "clash_filtered_p_nac_mean": 0.693,
+      "boltz2_cf": 0.476,
+      "joint_min_cf": 0.476,
+      "joint_mean_cf": 0.584,
+      "tier": "Tier 1 \u00b7 Consensus Hit",
+      "poses": [
+        {
+          "model": "ChnD_WT__PA55_CGCG_sample_0.cif",
+          "qc": "OK",
+          "reactive_dist_A": 3.06,
+          "reactive_angle_deg": 92.5,
+          "head_first": null,
+          "min_nb": 2.103,
+          "min_cof_A": 3.06,
+          "worst_pair": "S.O1--E:ZN1.ZN",
+          "raw": 0.7236,
+          "cf": 0.7236
+        },
+        {
+          "model": "ChnD_WT__PA55_CGCG_sample_1.cif",
+          "qc": "OK",
+          "reactive_dist_A": 3.003,
+          "reactive_angle_deg": 94.3,
+          "head_first": null,
+          "min_nb": 2.078,
+          "min_cof_A": 3.003,
+          "worst_pair": "S.O1--E:ZN1.ZN",
+          "raw": 0.78,
+          "cf": 0.78
+        },
+        {
+          "model": "ChnD_WT__PA55_CGCG_sample_2.cif",
+          "qc": "OK",
+          "reactive_dist_A": 3.13,
+          "reactive_angle_deg": 89.4,
+          "head_first": null,
+          "min_nb": 2.096,
+          "min_cof_A": 3.049,
+          "worst_pair": "S.O1--E:ZN1.ZN",
+          "raw": 0.62,
+          "cf": 0.62
+        },
+        {
+          "model": "ChnD_WT__PA55_CGCG_sample_3.cif",
+          "qc": "OK",
+          "reactive_dist_A": 3.114,
+          "reactive_angle_deg": 92.3,
+          "head_first": null,
+          "min_nb": 2.137,
+          "min_cof_A": 3.108,
+          "worst_pair": "S.O1--E:ZN1.ZN",
+          "raw": 0.718,
+          "cf": 0.718
+        },
+        {
+          "model": "ChnD_WT__PA55_CGCG_sample_4.cif",
+          "qc": "OK",
+          "reactive_dist_A": 3.161,
+          "reactive_angle_deg": 89.5,
+          "head_first": null,
+          "min_nb": 2.115,
+          "min_cof_A": 3.107,
+          "worst_pair": "S.O1--E:ZN1.ZN",
+          "raw": 0.6225,
+          "cf": 0.6225
         }
       ]
     },

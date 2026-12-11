@@ -516,13 +516,19 @@
   </div>
 
   
-  <h3>Independent Cross-Check: Boltz-2 vs. Mol-1-constraint (<code>2×LLP287</code> Homodimers, 20 Models)</h3>
+  <h3>Joint Boltz-2 × Mol-1-constraint Consensus Ranking (Rolling: 4/67 Completed · 11 Running)</h3>
+  <p class="muted" style="margin:0 0 8px;">
+    Candidates are evaluated <b>jointly</b> across both independent structure predictors under <code>unified_v2.0</code>:
+    <b>Tier 1 (Consensus Hit)</b> = CF ≥ 0.30 in <i>both</i> Boltz-2 &amp; Mol-1;
+    <b>Tier 2 (Divergent)</b> = CF ≥ 0.30 in one model only (flags competing non-productive traps or model sensitivity);
+    <b>Tier 3 (Consensus Neg)</b> = CF &lt; 0.30 in both models.
+  </p>
   <div class="tbl-wrap">
     <table>
       <thead>
-        <tr><th>Complex</th><th>Boltz-2 (CF / raw / cf)</th><th>Mol-1-constraint (CF / cf / LLP clashes)</th><th>Mol-1 Geometry</th><th>Mechanistic Takeaway</th></tr>
+        <tr><th>Consensus Tier</th><th>Step</th><th>Complex</th><th>Boltz-2 (CF / raw / cf)</th><th>Mol-1 (CF / raw / cf)</th><th>Joint Mean</th><th>Mol-1 Geometry</th></tr>
       </thead>
-      <tbody><tr><td><code>OaTA_WT</code> × <code>PA55_CG</code></td><td><b>0.40</b> <span class='muted'>(raw 0.58, cf 2/5)</span></td><td><b>0.00</b> <span class='muted'>(cf 5/5, <b>0/5 LLP clashes</b>)</span></td><td>min 12.70 Å (mean 14.90 Å) · minLLP 2.94 Å</td><td>Zero LLP clashes; −COO⁻ trapped by Trp58.NE1/Arg417.NH2 (2.39–2.84 Å), holding −NH₂ backwards</td></tr><tr><td><code>PjTA_W58A</code> × <code>PA55_CG</code></td><td><b>0.38</b> <span class='muted'>(raw 0.51, cf 3/5)</span></td><td><b>0.00</b> <span class='muted'>(cf 4/5, <b>0/5 LLP clashes</b>)</span></td><td>min 9.15 Å (mean 9.43 Å) · minLLP 3.33 Å</td><td>Zero LLP clashes; W58A removes deep Trp58 trap (COO⁻ moves 3.4→9.0 Å) but Arg417 tethers tail at rim</td></tr><tr><td><code>OaTA_WT</code> × <code>PA6_HHHH</code></td><td><b>0.00</b> <span class='muted'>(raw 0.20, cf 4/5)</span></td><td><b>0.00</b> <span class='muted'>(cf 5/5, <b>0/5 LLP clashes</b>)</span></td><td>min 18.51 Å (mean 21.88 Å) · minLLP 3.22 Å</td><td>Zero LLP clashes; −COO⁻ trapped by Trp58.NE1/Arg417.NH2 (2.39–2.84 Å), holding −NH₂ backwards</td></tr><tr><td><code>PjTA_W58A</code> × <code>PA55_CGCG</code></td><td><b>0.00</b> <span class='muted'>(raw 0.27, cf 1/5)</span></td><td><b>0.00</b> <span class='muted'>(cf 5/5, <b>0/5 LLP clashes</b>)</span></td><td>min 17.66 Å (mean 18.43 Å) · minLLP 2.83 Å</td><td>100% agreement with Boltz-2 (CF = 0.000): tetramer binds backwards</td></tr></tbody>
+      <tbody><tr><td><span class='pill-pending'>Tier 2 · Divergent</span></td><td><span class='badge b-ta'>Step 1 · ω-TA</span></td><td><code>OaTA_WT</code> × <code>PA55_CG</code></td><td><b>0.40</b> <span class='muted'>(raw 0.58, cf 2/5)</span></td><td><b>0.00</b> <span class='muted'>(raw 0.00, cf 5/5, cof-clash 0/5)</span></td><td><b>0.20</b></td><td>min 12.70 Å (mean 14.90 Å) · minCof 2.94 Å</td></tr><tr><td><span class='pill-pending'>Tier 2 · Divergent</span></td><td><span class='badge b-ta'>Step 1 · ω-TA</span></td><td><code>PjTA_W58A</code> × <code>PA55_CG</code></td><td><b>0.38</b> <span class='muted'>(raw 0.51, cf 3/5)</span></td><td><b>0.00</b> <span class='muted'>(raw 0.00, cf 4/5, cof-clash 0/5)</span></td><td><b>0.19</b></td><td>min 9.15 Å (mean 9.43 Å) · minCof 3.33 Å</td></tr><tr><td><span class='badge' style='background:#f1f5f9;color:#475569'>Tier 3 · Consensus Neg</span></td><td><span class='badge b-ta'>Step 1 · ω-TA</span></td><td><code>OaTA_WT</code> × <code>PA6_HHHH</code></td><td><b>0.00</b> <span class='muted'>(raw 0.20, cf 4/5)</span></td><td><b>0.00</b> <span class='muted'>(raw 0.00, cf 5/5, cof-clash 0/5)</span></td><td><b>0.00</b></td><td>min 18.51 Å (mean 21.88 Å) · minCof 3.22 Å</td></tr><tr><td><span class='badge' style='background:#f1f5f9;color:#475569'>Tier 3 · Consensus Neg</span></td><td><span class='badge b-ta'>Step 1 · ω-TA</span></td><td><code>PjTA_W58A</code> × <code>PA55_CGCG</code></td><td><b>0.00</b> <span class='muted'>(raw 0.27, cf 1/5)</span></td><td><b>0.00</b> <span class='muted'>(raw 0.00, cf 5/5, cof-clash 0/5)</span></td><td><b>0.00</b></td><td>min 17.66 Å (mean 18.43 Å) · minCof 2.83 Å</td></tr></tbody>
     </table>
   </div>
 
@@ -764,7 +770,7 @@
 <section id="s7-status">
   <h2><span class="sec-num">7</span> Run Status &amp; Discussion Points</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> All core Boltz-2 evaluations across PA55/PA66/PA6 <b>and all 4 independent Mol-1-constraint cross-check runs are complete</b>; next wet-lab step is Gate 0 analyte qualification before ordering constructs, while Route 2/3 polar-track mutagenesis awaits collaborator alignment.
+    <b>Takeaway:</b> All core Boltz-2 evaluations across PA55/PA66/PA6 are complete, and the <b>full 67-system Mol-1-constraint cross-check is rolling out across a 12-GPU fleet</b> (live progress below; completed systems are ranked jointly in Section 6). Next wet-lab step is Gate 0 analyte qualification before ordering constructs.
   </div>
 
   <h3>Computational Run Status (Completed vs. Pending)</h3>
@@ -791,11 +797,11 @@
           <td>Identified buried amide-1 desolvation walls (<code>L164N/Q</code>, <code>F86Y/H</code>, <code>A230S/T</code>) + 3 unmodeled long-chain leads (<code>4UHO</code> nylon-12 AAC, <code>2CJG</code> Lat, <code>1RSG</code> Fms1).</td>
         </tr>
         
-        <tr class="row-done">
-          <td><span class="pill-done">COMPLETED</span></td>
-          <td><b>Mol-1-constraint Independent Cross-Check (4 ω-TA Homodimers)</b></td>
-          <td>4 complexes · 20 <code>.cif</code> models (<code>PjTA_W58A</code> on V100; <code>OaTA_WT</code> on H100)</td>
-          <td><b>0/20 LLP clashes</b> (proving Boltz-2's <code>LLP.NZ</code> clash is a model artifact); flags a <code>Trp58.NE1/Arg417.NH2</code> −COO⁻ trapping risk in <code>OaTA_WT</code> and confirms Route 2/3 Step 1 bottleneck (see Section 6 table).</td>
+        <tr class="row-pending">
+          <td><span class="pill-pending">ROLLING (4/67 · 6%)</span></td>
+          <td><b>Mol-1-constraint Full-Panel Cross-Check (All 67 Unified Systems)</b></td>
+          <td>4 completed · 11 actively running on 12-GPU fleet · 1 OOM/retry</td>
+          <td>Updated on a rolling basis via <code>score_mol1_unified.py</code>. Completed complexes appear in the Joint Boltz-2 × Mol-1 table (Section 6); in-flight complexes remain excluded from completed Mol-1 statistics until all 5 <code>.cif</code> models finish.</td>
         </tr>
         <tr>
           <td><span class="pill-planned">PLANNED NEXT</span></td>

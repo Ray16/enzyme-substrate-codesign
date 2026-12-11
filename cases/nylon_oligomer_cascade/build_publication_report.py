@@ -269,50 +269,79 @@ def build_html() -> str:
         for title, fname, cap in gallery
     )
 
-    # Mol-1 run status & side-by-side comparison block
+    # Mol-1 run status & Joint Boltz-2 x Mol-1 Consensus Table (rolling updates)
     if mol1_data is None:
         mol1_status_row = """
         <tr class="row-pending">
           <td><span class="pill-pending">SUBMITTED / PENDING</span></td>
-          <td><b>Mol-1-constraint Independent Cross-Check (4 ω-TA Homodimers)</b></td>
-          <td><code>OaTA_WT × PA55_CG</code>, <code>PjTA_W58A × PA55_CG</code>, <code>OaTA_WT × PA6_HHHH</code>, <code>PjTA_W58A × PA55_CGCG</code> (all <code>2×LLP287</code> dimers, 5 samples each)</td>
-          <td>Running on <code>lambda2</code> GPUs 1–4. <b>Not mixed into completed statistics above.</b></td>
+          <td><b>Mol-1-constraint Full-Panel Cross-Check</b></td>
+          <td>67 systems queued</td>
+          <td>Pending initial completions.</td>
         </tr>"""
         mol1_section6_html = ""
     else:
+        n_m1_done = mol1_data.get("n_completed", len(mol1_data["rows"]))
+        n_m1_tot = mol1_data.get("total_systems", n_pairs)
+        n_m1_run = mol1_data.get("n_running", 0)
+        n_m1_fail = mol1_data.get("n_failed_oom", 0)
+        pct = int(round(100 * n_m1_done / max(1, n_m1_tot)))
+
+        def tier_badge(t: str) -> str:
+            if "Tier 1" in t:
+                return "<span class='pill-done'>Tier 1 · Consensus Hit</span>"
+            if "Tier 2" in t:
+                return "<span class='pill-pending'>Tier 2 · Divergent</span>"
+            return "<span class='badge' style='background:#f1f5f9;color:#475569'>Tier 3 · Consensus Neg</span>"
+
+        m1_rows_sorted = sorted(
+            mol1_data["rows"],
+            key=lambda m: (-m.get("joint_mean_cf", 0.0), m["substrate"], m["enzyme"]),
+        )
         mol1_trs = []
-        for m in mol1_data["rows"]:
+        for m in m1_rows_sorted:
             b2 = lk[(m["enzyme"], m["substrate"])]
-            trap_note = (
-                "Zero LLP clashes; −COO⁻ trapped by Trp58.NE1/Arg417.NH2 (2.39–2.84 Å), holding −NH₂ backwards"
-                if m["enzyme"] == "OaTA_WT"
-                else ("Zero LLP clashes; W58A removes deep Trp58 trap (COO⁻ moves 3.4→9.0 Å) but Arg417 tethers tail at rim"
-                      if m["substrate"] == "PA55_CG"
-                      else "100% agreement with Boltz-2 (CF = 0.000): tetramer binds backwards")
-            )
+            d_min = m.get("d_min_A", m.get("d_c4p_min_A", 99.0))
+            d_mean = m.get("d_mean_A", m.get("d_c4p_mean_A", 99.0))
+            min_cof = m.get("min_cof_A", m.get("min_llp_A", 99.0))
+            n_cof_cl = m.get("n_cof_clashes", m.get("n_llp_clashes", 0))
+            tier = m.get("tier", "Tier 2 · Divergent")
+            j_mean = m.get("joint_mean_cf", 0.5 * (b2["clash_filtered_p_nac_mean"] + m["clash_filtered_p_nac_mean"]))
             mol1_trs.append(
-                f"<tr><td><code>{m['enzyme']}</code> × <code>{m['substrate']}</code></td>"
-                f"<td><b>{b2['clash_filtered_p_nac_mean']:.2f}</b> <span class='muted'>(raw {b2['raw_p_nac_mean']:.2f}, cf {b2['n_clash_free']}/5)</span></td>"
-                f"<td><b>{m['clash_filtered_p_nac_mean']:.2f}</b> <span class='muted'>(cf {m['n_clash_free']}/5, <b>{m['n_llp_clashes']}/5 LLP clashes</b>)</span></td>"
-                f"<td>min {m['d_c4p_min_A']:.2f} Å (mean {m['d_c4p_mean_A']:.2f} Å) · minLLP {m['min_llp_A']:.2f} Å</td>"
-                f"<td>{trap_note}</td></tr>"
+                f"<tr><td>{tier_badge(tier)}</td>"
+                f"<td>{step_badge(m.get('group', b2['group']))}</td>"
+                f"<td><code>{m['enzyme']}</code> × <code>{m['substrate']}</code></td>"
+                f"<td><b>{b2['clash_filtered_p_nac_mean']:.2f}</b> <span class='muted'>(raw {b2['raw_p_nac_mean']:.2f}, cf {b2['n_clash_free']}/{b2['n_present']})</span></td>"
+                f"<td><b>{m['clash_filtered_p_nac_mean']:.2f}</b> <span class='muted'>(raw {m['raw_p_nac_mean']:.2f}, cf {m['n_clash_free']}/5, cof-clash {n_cof_cl}/5)</span></td>"
+                f"<td><b>{j_mean:.2f}</b></td>"
+                f"<td>min {d_min:.2f} Å (mean {d_mean:.2f} Å) · minCof {min_cof:.2f} Å</td></tr>"
             )
+
         mol1_section6_html = f"""
-  <h3>Independent Cross-Check: Boltz-2 vs. Mol-1-constraint (<code>2×LLP287</code> Homodimers, 20 Models)</h3>
+  <h3>Joint Boltz-2 × Mol-1-constraint Consensus Ranking (Rolling: {n_m1_done}/{n_m1_tot} Completed · {n_m1_run} Running)</h3>
+  <p class="muted" style="margin:0 0 8px;">
+    Candidates are evaluated <b>jointly</b> across both independent structure predictors under <code>{ver}</code>:
+    <b>Tier 1 (Consensus Hit)</b> = CF ≥ 0.30 in <i>both</i> Boltz-2 &amp; Mol-1;
+    <b>Tier 2 (Divergent)</b> = CF ≥ 0.30 in one model only (flags competing non-productive traps or model sensitivity);
+    <b>Tier 3 (Consensus Neg)</b> = CF &lt; 0.30 in both models.
+  </p>
   <div class="tbl-wrap">
     <table>
       <thead>
-        <tr><th>Complex</th><th>Boltz-2 (CF / raw / cf)</th><th>Mol-1-constraint (CF / cf / LLP clashes)</th><th>Mol-1 Geometry</th><th>Mechanistic Takeaway</th></tr>
+        <tr><th>Consensus Tier</th><th>Step</th><th>Complex</th><th>Boltz-2 (CF / raw / cf)</th><th>Mol-1 (CF / raw / cf)</th><th>Joint Mean</th><th>Mol-1 Geometry</th></tr>
       </thead>
       <tbody>{"".join(mol1_trs)}</tbody>
     </table>
   </div>"""
+
+        pill_cls = "pill-done" if n_m1_done >= n_m1_tot else "pill-pending"
+        pill_txt = "COMPLETED" if n_m1_done >= n_m1_tot else f"ROLLING ({n_m1_done}/{n_m1_tot} · {pct}%)"
+        row_cls = "row-done" if n_m1_done >= n_m1_tot else "row-pending"
         mol1_status_row = f"""
-        <tr class="row-done">
-          <td><span class="pill-done">COMPLETED</span></td>
-          <td><b>Mol-1-constraint Independent Cross-Check (4 ω-TA Homodimers)</b></td>
-          <td>{len(mol1_data['rows'])} complexes · 20 <code>.cif</code> models (<code>PjTA_W58A</code> on V100; <code>OaTA_WT</code> on H100)</td>
-          <td><b>0/20 LLP clashes</b> (proving Boltz-2's <code>LLP.NZ</code> clash is a model artifact); flags a <code>Trp58.NE1/Arg417.NH2</code> −COO⁻ trapping risk in <code>OaTA_WT</code> and confirms Route 2/3 Step 1 bottleneck (see Section 6 table).</td>
+        <tr class="{row_cls}">
+          <td><span class="{pill_cls}">{pill_txt}</span></td>
+          <td><b>Mol-1-constraint Full-Panel Cross-Check (All {n_m1_tot} Unified Systems)</b></td>
+          <td>{n_m1_done} completed · {n_m1_run} actively running on 12-GPU fleet · {n_m1_fail} OOM/retry</td>
+          <td>Updated on a rolling basis via <code>score_mol1_unified.py</code>. Completed complexes appear in the Joint Boltz-2 × Mol-1 table (Section 6); in-flight complexes remain excluded from completed Mol-1 statistics until all 5 <code>.cif</code> models finish.</td>
         </tr>"""
 
     return f"""<!DOCTYPE html>
@@ -839,7 +868,7 @@ def build_html() -> str:
 <section id="s7-status">
   <h2><span class="sec-num">7</span> Run Status &amp; Discussion Points</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> All core Boltz-2 evaluations across PA55/PA66/PA6 <b>and all 4 independent Mol-1-constraint cross-check runs are complete</b>; next wet-lab step is Gate 0 analyte qualification before ordering constructs, while Route 2/3 polar-track mutagenesis awaits collaborator alignment.
+    <b>Takeaway:</b> All core Boltz-2 evaluations across PA55/PA66/PA6 are complete, and the <b>full 67-system Mol-1-constraint cross-check is rolling out across a 12-GPU fleet</b> (live progress below; completed systems are ranked jointly in Section 6). Next wet-lab step is Gate 0 analyte qualification before ordering constructs.
   </div>
 
   <h3>Computational Run Status (Completed vs. Pending)</h3>

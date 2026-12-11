@@ -255,7 +255,114 @@ def make_fig2() -> None:
     print("Saved updated Fig 2:", out)
 
 
+def make_fig_funnel_and_families(lk: dict):
+    """2-panel figure: (A) Quantitative Discovery & Modeling Funnel, (B) Enzyme-Family Performance Breakdown."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.5, 6.2), gridspec_kw={"width_ratios": [1.05, 1.15]})
+    fig.patch.set_facecolor("white")
+
+    # Consistent palette across the entire report
+    C_TA = "#1d4ed8"     # Step 1 ω-TA (blue)
+    C_AMDH = "#059669"   # Step 1 AmDH (emerald)
+    C_S2_SDR = "#7c3aed" # Step 2 SDR (purple)
+    C_S2_MDR = "#d97706" # Step 2 MDR (amber)
+    C_FAIL = "#94a3b8"   # Inactive / excluded folds (slate)
+
+    # ---- Panel A: Quantitative Candidate Funnel (log-scaled horizontal bars, Step 1 vs Step 2) ----
+    stages = [
+        "1. Discovery Agent Harvest\n(candidate_coverage.csv)",
+        "2. Ranked Leads + Lineage\n(ranked_candidates.csv)",
+        "3. Unified v2.0 Modeled\n(distinct constructs)",
+        "4. Passing Clash-Free QC\n(CF p_NAC ≥ 0.30)",
+        "5. Wave-1 Core Shortlist\n(purified PA55_CG screen)",
+    ]
+    s1_vals = [542, 8, 11, 5, 2]
+    s2_vals = [272, 46, 13, 10, 2]
+    s1_lbls = [
+        "542 harvested (9 families)",
+        "7 ranked + LysEDH harvest",
+        "11 constructs (30 pairs)",
+        "5 hits (2 ω-TA, 3 AmDH)",
+        "2 Wave-1 ω-TAs (+2 Stg-2 AmDH)",
+    ]
+    s2_lbls = [
+        "272 harvested (7 families)",
+        "46 ranked (100% audited)",
+        "13 constructs (37 pairs)",
+        "10 hits (SDR/MDR/Grp-III)",
+        "2 Wave-1 ADHs (NADPH + NADH)",
+    ]
+
+    y = np.arange(len(stages))[::-1]
+    h = 0.34
+    ax1.barh(y + h / 2, s1_vals, height=h, color=C_TA, alpha=0.88, label="Step 1 (−NH₂ → −CHO)")
+    ax1.barh(y - h / 2, s2_vals, height=h, color=C_S2_SDR, alpha=0.88, label="Step 2 (−CHO → −OH)")
+    ax1.set_xscale("log")
+    ax1.set_xlim(1, 5500)
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(stages, fontsize=9.2, fontweight="bold")
+    ax1.set_xlabel("Candidate Count (log scale · total 326 Boltz-2 holo-complexes modeled)", fontsize=9.2)
+    ax1.set_title("A. Quantitative Discovery & Structural Modeling Funnel", fontsize=11.5, fontweight="bold", loc="left", pad=10)
+    ax1.grid(axis="x", linestyle="--", alpha=0.35)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+
+    for yi, v1, l1, v2, l2 in zip(y, s1_vals, s1_lbls, s2_vals, s2_lbls):
+        ax1.text(v1 * 1.18, yi + h / 2, l1, va="center", ha="left", fontsize=8.1, color="#1e3a8a", fontweight="semibold")
+        ax1.text(v2 * 1.18, yi - h / 2, l2, va="center", ha="left", fontsize=8.1, color="#4c1d95", fontweight="semibold")
+
+    ax1.legend(loc="lower right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=8.8)
+
+    # ---- Panel B: Enzyme-Family Structural Performance Breakdown (Best Clash-Filtered p_NAC) ----
+    # Pull live best CF scores from unified_summary.json lookup `lk`
+    best_ta = max(lk[("OaTA_WT", "PA55_CG")]["clash_filtered_p_nac_mean"], lk[("PjTA_W58A", "PA55_CG")]["clash_filtered_p_nac_mean"])
+    best_le_cg = lk[("LE_AmDH_v11_M329A_V156A", "PA55_CG")]["clash_filtered_p_nac_mean"]
+    best_le_ma = lk[("LE_AmDH_v11_M329A_Y238A", "PA66_MA")]["clash_filtered_p_nac_mean"]
+    best_ch1 = lk[("Ch1_AmDH_plus_ctrl", "PA66_MA")]["clash_filtered_p_nac_mean"]
+    best_sdr = lk[("LbADH_WT", "PA66_MA")]["clash_filtered_p_nac_mean"]
+    best_mdr = lk[("ADHA_Y54S_A273R", "PA6_HHHH")]["clash_filtered_p_nac_mean"]
+    best_grp3 = lk[("Ahr_WT", "PA66_MA")]["clash_filtered_p_nac_mean"]
+
+    fams = [
+        ("Step 1 · Class-III ω-TA (Fold-Type I)\nOaTA_WT, PjTA W58A", best_ta, C_TA, f"{best_ta:.2f} LLP (5/5 cf ExtAld)"),
+        ("Step 1 · LysEDH-AmDH (EC 1.4.1.15)\nLE-AmDH-v11 + M329A/V156A|Y238A", best_le_ma, C_AMDH, f"{best_le_cg:.2f} CG · {best_le_ma:.2f} MA (5/5 cf)"),
+        ("Step 1 · Canonical/Nat AmDHs\nCh1+, CfusAmDH, AmDH4", best_ch1, C_FAIL, f"{best_ch1:.3f} (pocket too narrow)"),
+        ("Step 1 · Fold-Type IV (R)-TA\nATA-117 WT & rd11", 0.001, C_FAIL, "0.00 (sterically blocked)"),
+        ("Step 1 · FAD Putrescine Oxidase\nR. erythropolis (2YG3)", 0.000, C_FAIL, "0.00 (15.7 Å off-register)"),
+        ("Step 2 · Mg²⁺/Metal-Free SDR\nLbADH (A4+2Mg), GkSDR287", best_sdr, C_S2_SDR, f"0.74 CG · {best_sdr:.2f} MA · 0.67 HHHH"),
+        ("Step 2 · Zn²⁺-MDR ADH\nHtADH V51Q, GkADH368, ChnD, ADHA", best_mdr, C_S2_MDR, f"0.53 CG · 0.71 CGCG · {best_mdr:.2f} HHHH"),
+        ("Step 2 · Group III Fe/Zn-ADH\nAhr_WT, ThADH", best_grp3, "#0891b2", f"{best_grp3:.2f} MA (0.00 tetramers)"),
+        ("Step 2 · TIM-Barrel AKR\nDkgA, TpAKR (18 triaged)", 0.000, C_FAIL, "0.00 (0/2 sentinels failed)"),
+    ]
+
+    yb = np.arange(len(fams))[::-1]
+    vals = [f[1] for f in fams]
+    cols = [f[2] for f in fams]
+    ax2.barh(yb, vals, height=0.62, color=cols, alpha=0.88)
+    ax2.axvline(0.30, color="#dc2626", linestyle=":", linewidth=1.2, label="Hit cutoff (CF ≥ 0.30)")
+    ax2.axhline(3.5, color="#cbd5e1", linestyle="-", linewidth=1.2)
+    ax2.set_xlim(0, 1.38)
+    ax2.set_yticks(yb)
+    ax2.set_yticklabels([f[0] for f in fams], fontsize=8.4, fontweight="semibold")
+    ax2.set_xlabel("Best Clash-Filtered p_NAC (unified_v2.0, < 2.0 Å clashes zeroed)", fontsize=9.2)
+    ax2.set_title("B. Enzyme-Family Structural Performance Breakdown", fontsize=11.5, fontweight="bold", loc="left", pad=10)
+    ax2.grid(axis="x", linestyle="--", alpha=0.35)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+
+    for yi, (_, val, _, lbl) in zip(yb, fams):
+        ax2.text(val + 0.02, yi, lbl, va="center", ha="left", fontsize=8.0, color="#1e293b", fontweight="semibold")
+
+    ax2.legend(loc="lower right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=8.5)
+
+    plt.tight_layout(w_pad=2.5)
+    out = FIGS / "fig_funnel_and_families.png"
+    fig.savefig(out, dpi=220)
+    plt.close(fig)
+    print("Saved Funnel & Families figure:", out)
+
+
 if __name__ == "__main__":
     lk = load_lookup()
     make_fig1(lk)
     make_fig2()
+    make_fig_funnel_and_families(lk)

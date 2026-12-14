@@ -29,6 +29,7 @@ from .models import (
     SCHEMA_VERSION,
     SubstrateSpec,
 )
+from .pharmacophore_viz import plot_pharmacophore_codesign_map
 from .pocket_pharmacophore import (
     ActiveSitePharmacophore,
     ModalityMatchResult,

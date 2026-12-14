@@ -365,7 +365,7 @@ def build_html() -> str:
 </style>
 </head>
 <body>
-<div id="lightbox" onclick="closeLightbox()"><img id="lightbox-img" src="" alt="Zoomed figure"/></div>
+<div id="lightbox" onclick="closeLightbox()"><img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Zoomed figure"/></div>
 
 <div class="layout">
 <nav class="sidebar" aria-label="Section Navigation">

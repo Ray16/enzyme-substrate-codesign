@@ -29,6 +29,14 @@ from .models import (
     SCHEMA_VERSION,
     SubstrateSpec,
 )
+from .geometry_designer import (
+    GeometryReadiness,
+    GeometryVerification,
+    propose_geometry_actions,
+    recombine_geometry_proposals,
+    score_geometry_readiness,
+    verify_geometry_round,
+)
 from .pharmacophore_designer import (
     CodesignAction,
     EngineeringReadiness,

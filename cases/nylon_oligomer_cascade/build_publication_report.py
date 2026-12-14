@@ -8,6 +8,7 @@ strictly from tracked repo data and verified 300-DPI / 18 pt figures:
   - cases/nylon_oligomer_cascade/data/step1_expansion_summary.json          (16/16 complete)
   - cases/nylon_oligomer_cascade/data/step1_dec8_and_probes_summary.json    (20/20 complete)
   - cases/nylon_oligomer_cascade/data/step1_v2_rolling_puo_summary.json     (10 Boltz-2 PuOs)
+  - cases/nylon_oligomer_cascade/data/all_cofold_modality_match.json        (216 ensembles / 1,068 poses)
   - cases/nylon_oligomer_cascade/figures/*.png & figures/pymol_3d/*.png
 
 Zero external CDN dependencies. Includes click-to-zoom lightbox, sticky sidebar nav,
@@ -48,7 +49,8 @@ def load_data():
     exp_p = DATA / "step1_expansion_summary.json"
     dec8_p = DATA / "step1_dec8_and_probes_summary.json"
     puo_p = DATA / "step1_v2_rolling_puo_summary.json"
-    for p in (sum_p, pose_p, spec_p, mol1_p, exp_p, dec8_p, puo_p):
+    pharm_p = DATA / "all_cofold_modality_match.json"
+    for p in (sum_p, pose_p, spec_p, mol1_p, exp_p, dec8_p, puo_p, pharm_p):
         if not p.exists():
             raise FileNotFoundError(f"Missing required tracked data file: {p}")
     summary = json.loads(sum_p.read_text())
@@ -60,9 +62,10 @@ def load_data():
     exp = json.loads(exp_p.read_text())
     dec8 = json.loads(dec8_p.read_text())
     puo = json.loads(puo_p.read_text())
+    pharm = json.loads(pharm_p.read_text())
     lk = {(r["enzyme"], r["substrate"]): r for r in summary["rows"]}
     m1_lk = {(r["enzyme"], r["substrate"]): r for r in mol1["rows"]}
-    return summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo
+    return summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo, pharm
 
 
 def fmt_dual(lk: dict, m1_lk: dict, enz: str, sub: str) -> str:
@@ -97,7 +100,7 @@ def tier_badge(tier: str) -> str:
 
 def build_html() -> str:
     now = datetime.datetime.now().strftime("%Y-%m-%d")
-    summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo = load_data()
+    summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo, pharm = load_data()
     ver = summary["scorer_version"]
     cut = summary["clash_cutoff_A"]
     n_pairs = len(summary["rows"])
@@ -245,6 +248,71 @@ def build_html() -> str:
         f"<td>{html.escape(r['tag_rule'])}</td><td>{html.escape(r['solution_oligomer'])}</td>"
         f"<td>{html.escape(r['cofactor'])}</td><td>{html.escape(r['metal_buffer_req'])}</td><td>{html.escape(r['length_aa'])} aa</td></tr>"
         for r in specs
+    )
+
+    # Section 7 Top-Candidate Active-Site Pharmacophore Summary (live from all_cofold_modality_match.json)
+    pharm_lk = {r["label"]: r for r in pharm["ensembles"]}
+
+    def fmt_pharm_row(title: str, sub: str, b2_lbl: str, m1_lbl: str, diag: str) -> str:
+        b2 = pharm_lk[b2_lbl]
+        m1 = pharm_lk[m1_lbl]
+        b2s, m1s = b2["matched_by_source_total"], m1["matched_by_source_total"]
+        trap_cls = "pill-done" if (b2["mean_zone12_trap"] == 0 and m1["mean_zone12_trap"] == 0) else "pill-pending"
+        return (
+            f"<tr><td>{title}</td><td><code>{sub}</code></td>"
+            f"<td><span class='{trap_cls}'>{b2['mean_zone12_trap']:.2f} / {m1['mean_zone12_trap']:.2f}</span></td>"
+            f"<td>Metal {b2s.get('metal',0)}/{m1s.get('metal',0)} · Cof {b2s.get('cofactor',0)}/{m1s.get('cofactor',0)}</td>"
+            f"<td><b>{b2['mean_buried_match']:.2f}</b> / <b>{m1['mean_buried_match']:.2f}</b></td>"
+            f"<td>{b2['mean_directional_hbond']:.2f} / {m1['mean_directional_hbond']:.2f}</td>"
+            f"<td>{diag}</td></tr>"
+        )
+
+    pharm_top_trs = "\n".join([
+        fmt_pharm_row("<code>HtADH W49R/V51Q</code>", "PA55_CG",
+                      "MAIN_B2::HtADH_W49R_V51Q__PA55_CG", "MAIN_M1::HtADH_W49R_V51Q__PA55_CG",
+                      "Best all-around fit: 5/5 Zn²⁺ + NAI locked, zero traps; engineered V51Q polar track satisfies internal amides."),
+        fmt_pharm_row("<code>HtADH W49R/V51Q</code>", "PA55_CGCG",
+                      "MAIN_B2::HtADH_W49R_V51Q__PA55_CGCG", "MAIN_M1::HtADH_W49R_V51Q__PA55_CGCG",
+                      "Zero-trap tetramer fit with 5/5 Zn²⁺ lock in both models; distal tail exits cleanly into solvent."),
+        fmt_pharm_row("<code>HtADH W49R/I285R</code>", "PA66_MA",
+                      "MAIN_B2::HtADH_W49R_I285R__PA66_MA", "MAIN_M1::HtADH_W49R_I285R__PA66_MA",
+                      "Highest buried complementarity (0.67–0.69 on MA, 0.87 on CG M1), zero traps; rigid clamp favors C6."),
+        fmt_pharm_row("<code>ChnD_WT</code> (Tier 1)", "PA55_CGCG",
+                      "MAIN_B2::ChnD_WT__PA55_CGCG", "MAIN_M1::ChnD_WT__PA55_CGCG",
+                      "Rock-solid wild-type Zn²⁺/NAI catalytic core (5/5 metal, 5–10 cof) with open solvent exit and zero traps."),
+        fmt_pharm_row("<code>ArChnD_WT</code> (Tier 1)", "PA6_HHHH",
+                      "MAIN_B2::ArChnD_WT__PA6_HHHH", "MAIN_M1::ArChnD_WT__PA6_HHHH",
+                      "Wild-type Tier 1 PA6 tetramer hit: 5/5 Zn²⁺ + 5/5 NAI locked, zero traps, strong directional H-bonding."),
+        fmt_pharm_row("<code>Ahr_WT</code> (Tier 1)", "PA66_MA",
+                      "MAIN_B2::Ahr_WT__PA66_MA", "MAIN_M1::Ahr_WT__PA66_MA",
+                      "Strong buried match (0.54–0.69) and cofactor lock (8–10 NDP); Mol-1 confirms 5/5 Zn²⁺ and zero trap."),
+        fmt_pharm_row("<code>LE-AmDH-v11 + M329A/V156A</code>", "PA55_CG",
+                      "MAIN_B2::LE_AmDH_v11_M329A_V156A__PA55_CG", "MAIN_M1::LE_AmDH_v11_M329A_V156A__PA55_CG",
+                      "High buried complementarity (0.63–0.80) and NAD⁺ recognition; clean vs. T240R (which spikes trap to 0.40–0.80)."),
+        fmt_pharm_row("<code>AAC_4UHO</code> WT (ExtAld)", "PA6_HHHH",
+                      "step1_dec8_probes_20_B2::AAC_4UHO_ExtAld__PA6_HHHH", "step1_dec8_probes_20_M1::AAC_4UHO_ExtAld__PA6_HHHH",
+                      "10/10 clash-free covalent ExtAld with zero Zone 1–2 traps and 50/50 sidechain matches across the tunnel."),
+        fmt_pharm_row("<code>PjTA W58A/L164Q/F86Y</code> (ExtAld)", "PA55_CGCG",
+                      "step1_dec8_probes_20_B2::PjTA_W58A_L164Q_F86Y_ExtAld__PA55_CGCG", "step1_dec8_probes_20_M1::PjTA_W58A_L164Q_F86Y_ExtAld__PA55_CGCG",
+                      "Zero traps in both models; engineered L164Q/F86Y polar track engages buried internal amides (42–45 sc matches)."),
+        fmt_pharm_row("<code>RePuO_B0F9F6</code> (WT FAD Lead)", "PA6_HHHH",
+                      "step1_dec8_probes_20_B2::RePuO_B0F9F6__PA6_HHHH", "step1_dec8_probes_20_M1::RePuO_B0F9F6__PA6_HHHH",
+                      "Strongest non-trapping FAD pocket fit (0.58–0.60 buried, 10–14 backbone); single amide-1 gap → <b>L206Q/N</b>."),
+    ])
+
+    # Appendix F: Complete 216-ensemble Active-Site Pharmacophore Modality Match Table
+    pharm_all_trs = "\n".join(
+        f"<tr data-model='{r['model']}'>"
+        f"<td><span class='badge {'b-ta' if r['model']=='Boltz-2' else 'b-amdh'}'>{r['model']}</span></td>"
+        f"<td><code>{html.escape(r['label'].split('::', 1)[-1])}</code></td>"
+        f"<td>{html.escape(r.get('route', ''))}</td>"
+        f"<td data-num='{r['mean_zone12_trap']:.4f}'>{'<span class=\"pill-done\">0.00</span>' if r['mean_zone12_trap']==0 else f'<span class=\"pill-warn\">{r[\"mean_zone12_trap\"]:.2f}</span>'}</td>"
+        f"<td data-num='{r['mean_buried_match']:.4f}'><b>{r['mean_buried_match']:.2f}</b></td>"
+        f"<td data-num='{r['mean_directional_hbond']:.4f}'>{r['mean_directional_hbond']:.2f}</td>"
+        f"<td data-num='{r['matched_by_source_total'].get('metal', 0)}'>{r['matched_by_source_total'].get('metal', 0)}</td>"
+        f"<td data-num='{r['matched_by_source_total'].get('cofactor', 0)}'>{r['matched_by_source_total'].get('cofactor', 0)}</td>"
+        f"<td data-num='{r['matched_by_source_total'].get('sidechain', 0)}'>{r['matched_by_source_total'].get('sidechain', 0)}</td></tr>"
+        for r in sorted(pharm["ensembles"], key=lambda z: (z["mean_zone12_trap"], -z["mean_buried_match"], z["label"]))
     )
 
     # 3D Active-Site Gallery (click any image to zoom)
@@ -732,6 +800,16 @@ def build_html() -> str:
     <figcaption>Auto-generated by <code>codesign/pharmacophore_viz.py</code> (generalizable to any enzyme–substrate pair). Panel A: RDKit 2D PA6_HHHH pharmacophore with positive-design (<code>RePuO L206Q/N</code>) and negative-design (<code>SpuC R417Q/W63F</code>) callouts. Panel B: Explicit WT baselines alongside engineered <code>HtADH W49R/V51Q</code>, showing amide C=O HBA rising <code>0% → 33%</code> and N–H HBD rising <code>0% → 20%</code> to match native Tier 1 <code>ChnD_WT</code>.</figcaption>
   </figure>
 
+  <h3>Top-Candidate Active-Site Pharmacophore Profiles (Live from 216-Ensemble Audit · B2 / M1)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Candidate</th><th>Substrate</th><th>Zone 1–2 Trap (B2 / M1)</th><th>Catalytic Lock (B2 / M1)</th><th>Buried Match (B2 / M1)</th><th>Dir. H-Bond (B2 / M1)</th><th>Pharmacophore Diagnosis</th></tr>
+      </thead>
+      <tbody>{pharm_top_trs}</tbody>
+    </table>
+  </div>
+
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 10 · Systematic NAC-Engineering Playbook: Six General Mutation Categories (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('nac_mutation_framework_6categories.png')}" alt="6-Category Mutation Framework"/>
@@ -880,6 +958,33 @@ def build_html() -> str:
       </table>
     </div>
   </details>
+
+  <details>
+    <summary>Appendix F · Complete Active-Site Pharmacophore Modality Match Table (All {len(pharm['ensembles'])} Ensembles · {pharm['n_poses']} Poses)</summary>
+    <div class="filter-bar">
+      <input type="text" id="pharm-search" placeholder="Filter enzyme, substrate, or route..." oninput="filterPharm()"/>
+      <button class="filter-btn active" onclick="setPharmModel('ALL', this)">All ({len(pharm['ensembles'])})</button>
+      <button class="filter-btn" onclick="setPharmModel('Boltz-2', this)">Boltz-2</button>
+      <button class="filter-btn" onclick="setPharmModel('Mol-1', this)">Mol-1</button>
+      <span id="pharm-count" class="muted" style="margin-left:auto;"></span>
+    </div>
+    <div class="tbl-scroll">
+      <table id="pharm-table">
+        <thead>
+          <tr>
+            <th>Model</th><th>Enzyme × Substrate</th><th>Route</th>
+            <th class="sortable" onclick="sortTable('pharm-table',3,true)">Zone 1–2 Trap ↕</th>
+            <th class="sortable" onclick="sortTable('pharm-table',4,true)">Buried Match ↕</th>
+            <th class="sortable" onclick="sortTable('pharm-table',5,true)">Dir. H-Bond ↕</th>
+            <th class="sortable" onclick="sortTable('pharm-table',6,true)">Metal ↕</th>
+            <th class="sortable" onclick="sortTable('pharm-table',7,true)">Cofactor ↕</th>
+            <th class="sortable" onclick="sortTable('pharm-table',8,true)">Sidechain ↕</th>
+          </tr>
+        </thead>
+        <tbody>{pharm_all_trs}</tbody>
+      </table>
+    </div>
+  </details>
 </section>
 </main>
 </div>
@@ -952,7 +1057,29 @@ function filterAppA() {{
 }}
 filterAppA();
 
-// 5. Click-to-sort columns
+// 5. Appendix F (216-ensemble Pharmacophore) model filter & search
+let curPharmModel = 'ALL';
+function setPharmModel(m, btn) {{
+  curPharmModel = m;
+  btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterPharm();
+}}
+function filterPharm() {{
+  const q = (document.getElementById('pharm-search')?.value || '').toLowerCase().trim();
+  const rows = document.querySelectorAll('#pharm-table tbody tr');
+  let shown = 0;
+  rows.forEach(tr => {{
+    const ok = (curPharmModel === 'ALL' || tr.dataset.model === curPharmModel) && (!q || tr.innerText.toLowerCase().includes(q));
+    tr.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  }});
+  const el = document.getElementById('pharm-count');
+  if (el) el.textContent = `Showing ${{shown}} of ${{rows.length}}`;
+}}
+filterPharm();
+
+// 6. Click-to-sort columns
 const sortState = {{}};
 function sortTable(tableId, colIdx, isNum = false) {{
   const tbody = document.getElementById(tableId).tBodies[0];

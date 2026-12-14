@@ -538,7 +538,7 @@ def build_html() -> str:
 <section id="s6-results">
   <h2><span class="sec-num">6</span> Modeling Results &amp; Intuitive Visualizations</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> <b>5 Tier 1 Consensus Hits</b> (led by <code>ChnD_WT</code> across BOTH tetramers, <code>ArChnD_WT</code>, <code>Ahr_WT</code>, and <code>HtADH</code>) anchor Step 2, while <b>Zone 3 polar-track redesigns (<code>PjTA W58A/L164Q/F86Y</code>)</b> and wild-type nylon-12 ω-TA (<b><code>AAC_4UHO</code></b>) break the Step 1 tetramer barrier.
+    <b>Takeaway:</b> Every route now has <b>Tier 1 dual-model consensus hits for BOTH Step 1 and Step 2</b>: wild-type nylon-12 ω-TA <b><code>AAC_4UHO</code></b> (<b>10/10 cf</b> on <code>PA6_HHHH</code>, <b>8/10 cf</b> on <code>PA55_CGCG</code> as covalent external aldimine) and <b><code>PjTA W58A/L164Q/F86Y</code></b> (<b>8/10 cf</b> on <code>PA55_CGCG</code>) anchor Step 1 on tetramers, while <b>5 Tier 1 Step 2 Consensus Hits</b> (led by <code>ChnD_WT</code> across BOTH tetramers, <code>ArChnD_WT</code>, <code>Ahr_WT</code>, and <code>HtADH</code>) anchor Step 2.
   </div>
 
   <figure class="fig-card">
@@ -570,15 +570,21 @@ def build_html() -> str:
   </div>
 
   <figure class="fig-card">
-    <div class="fig-title"><span>Fig. 8 · Breaking the Step 1 Tetramer Bottleneck: Routes 2 &amp; 3 Expansion (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
+    <div class="fig-title"><span>Fig. 8 · Breaking the Step 1 Tetramer Bottleneck: Routes 2 &amp; 3 Expansion &amp; Covalent ExtAld Validation (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('step1_tetramer_expansion_breakthrough.png')}" alt="Step 1 Tetramer Breakthrough"/>
-    <figcaption>Boltz-2 + Mol-1 (16/16 complete): Wild-type nylon-12 ω-TA <code>AAC_4UHO</code> (<code>CF 0.163</code>, 5/5 cf) and Zone 3 polar-track <code>PjTA W58A/L164Q/F86Y</code> (<code>CF 0.200</code> on HHHH, <code>raw 0.641</code> on CGCG) break the 0.00 barrier in Boltz-2, while zero-pyruvate-pocket <code>MAO_N_D5</code> reaches 4.4–4.5 Å in BOTH models.</figcaption>
+    <figcaption>Dual-model breakthrough (Boltz-2 + Mol-1): Empty-pyruvate-pocket pre-reaction ω-TAs suffer a universal zwitterion <code>−COO⁻</code> inversion trap in Mol-1 (58/60 poses), whereas modeling the true <b>covalent external aldimine (<code>PLP=N–tetramer</code>)</b> proves <b><code>AAC_4UHO</code> WT</b> achieves <b>10/10 clash-free poses</b> on <code>PA6_HHHH</code> (B2 <code>1.000</code> / M1 <code>0.998</code>, <code>2.96–3.01 Å</code>) and <b>8/10 cf</b> on <code>PA55_CGCG</code> (B2 <code>0.600</code> / M1 <code>1.000</code>), and <b><code>PjTA W58A/L164Q/F86Y</code></b> achieves <b>8/10 cf</b> on <code>PA55_CGCG</code> (B2 <code>0.599</code> / M1 <code>0.999</code>). Among non-trapping FAD oxidases, <b><code>RePuO_B0F9F6</code></b> binds <code>HEAD-IN</code> (zero inversion, <code>3.42 Å</code> in B2 / <code>4.64 Å</code> in M1) alongside 5 newly discovered v2 bacterial Putrescine Oxidases.</figcaption>
   </figure>
 
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 9 · Systematic NAC-Engineering Playbook: Six General Mutation Categories (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('nac_mutation_framework_6categories.png')}" alt="6-Category Mutation Framework"/>
     <figcaption>Generalizable framework distilled from our empirical hits and failures across PjTA, OaTA, LE-AmDH, HtADH, LbADH, and ADHA — mapping structural diagnostics to chemistry-reasoned mutations across Zones 1–4.</figcaption>
+  </figure>
+
+  <figure class="fig-card">
+    <div class="fig-title"><span>Fig. 10 · Active-Site–Substrate Pharmacophore Modality Matching (216 Ensembles · 1,068 Poses · 300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
+    <img class="zoomable" src="{img_uri('pharmacophore_codesign_map.png')}" alt="Pharmacophore Co-Design Map"/>
+    <figcaption>Generalizable 3D pharmacophore profiling (<code>codesign/pharmacophore.py</code> + <code>codesign/pocket_pharmacophore.py</code>, <b>99.53%</b> strict 6-invariant validity across 1,068 poses, <b>100.0%</b> on Mol-1, <code>107.6 poses/s</code>): captures protein sidechains, backbone, cofactors (<b>1,061</b> direct matches across <code>NAD/NAI/NDP/FAD/LLP</code>), and metals (<b>253</b> catalytic <code>Zn²⁺/Mg²⁺</code> locks). High-<i>S</i><sub>NAC</sub> hits separate from failed poses by <b>12.4×</b> on Zone 1–2 trap score (<code>0.029</code> vs. <code>0.360</code>), while both Boltz-2 and Mol-1 independently pinpoint <b><code>RePuO L206Q/L206N</code></b> to satisfy buried amide-1 polarity.</figcaption>
   </figure>
 
   <h3>3D Active-Site Local-Contact Gallery (Single-Model Pose Hypotheses · Click to Zoom)</h3>

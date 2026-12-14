@@ -1,6 +1,6 @@
 # Presentation Slide Deck Template: Enzyme–Substrate Co-Design for the Inverse Nylon Oligomer Cascade
 
-> **How to use this template:** Each slide below gives you the exact **Title**, **1-Sentence Headline Takeaway**, **3–4 Speaking Bullets**, **Key Data / Citations**, and a direct link to the corresponding **300-DPI / 18 pt figure** ready to drop straight into PowerPoint, Keynote, or Google Slides. All numbers are verified directly against `data/unified_summary.json`, `data/mol1_crosscheck_summary.json` (24/67 completed), `data/step1_expansion_summary.json`, and `cases/valentino2025_amdh_benchmark/data/*.csv`.
+> **How to use this template:** Each slide below gives you the exact **Title**, **1-Sentence Headline Takeaway**, **3–4 Speaking Bullets**, **Key Data / Citations**, and a direct link to the corresponding **300-DPI / 18 pt figure** ready to drop straight into PowerPoint, Keynote, or Google Slides. All numbers are verified directly against `data/unified_summary.json`, `data/mol1_crosscheck_summary.json` (67/67 completed), `data/step1_expansion_summary.json`, `data/step1_dec8_and_probes_summary.json`, `data/all_cofold_modality_match.json` (216 ensembles / 1,068 poses), and `cases/valentino2025_amdh_benchmark/data/*.csv`.
 
 ---
 
@@ -83,24 +83,25 @@
 ---
 
 ## Slide 9 · Cracking the Step 1 Tetramer Bottleneck (Routes 2 & 3)
-- **Headline Takeaway:** Screening long-chain natural scaffolds and installing **Zone 3 internal amide-1 polar-track mutations (`L164Q`/`F86Y`)** broke the `0.00` Step 1 tetramer barrier on both `PA6_HHHH` and `PA55_CGCG`.
+- **Headline Takeaway:** Bypassing the empty-pyruvate-pocket `−COO⁻` inversion artifact via covalent external aldimines (`PLP=N–tetramer`) proves **wild-type `AAC_4UHO`** (`10/10` cf on `PA6_HHHH`, `8/10` cf on `PA55_CGCG`) and **`PjTA W58A/L164Q/F86Y`** (`8/10` cf on `PA55_CGCG`) are **Tier 1 dual-model consensus Step 1 hits across BOTH tetramer routes**!
 - **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/step1_tetramer_expansion_breakthrough.png`
 - **Speaking Bullets:**
-  - **Why prior ω-TAs failed (`CF = 0.00`):** Entrance `−COO⁻` trapping (`Trp58`/`Arg417`) + buried internal amide-1 desolvation penalty — even though covalent `ExtAld` intermediates fit `5/5` clash-free!
-  - **Wild-type breakthrough:** Nylon-12 ω-TA **`AAC_4UHO`** (0 mut) hits **`CF = 0.163`** (`5/5` cf, `5/5` head-first, `3.58 Å`) on `PA6_HHHH`.
-  - **Chemistry-reasoned redesign proof:** Adding single `L164Q` on `OaTA W58A` flips both tetramers into the pocket (`raw 0.00 → 0.36 / 0.20`); dual polar track **`PjTA W58A/L164Q/F86Y`** reaches **`CF = 0.200` (`4/5` cf, `3.24 Å`) on `PA6_HHHH`** and **`raw = 0.641` on `PA55_CGCG`**. *(In 16/16 Mol-1 cross-checks, all pre-reaction ω-TAs scored `0.00` due to empty pyruvate-pocket `−COO⁻` trapping, while `MAO_N_D5` reached `4.41–4.53 Å` in **both** models.)*
+  - **Root cause diagnosed (58/60 Mol-1 poses):** Empty-pocket pre-reaction ω-TAs suffer universal zwitterion inversion (`−COO⁻` trapped at `Arg417`/`Trp58` `3.9–7.5 Å` from PLP, reactive `−NH₃⁺` flung `12–22 Å` out).
+  - **Dual-model breakthrough (Covalent ExtAld, Boltz-2 + Mol-1):** Wild-type nylon-12 ω-TA **`AAC_4UHO`** hits **`1.000 / 0.998` (`10/10` cf, `2.96–3.01 Å`)** on `PA6_HHHH` and **`0.600 / 1.000` (`8/10` cf)** on `PA55_CGCG`; **`PjTA W58A/L164Q/F86Y`** hits **`0.599 / 0.999` (`8/10` cf)** on `PA55_CGCG` and **`0.400 / 0.400`** on `PA6_HHHH`.
+  - **Non-trapping FAD-oxidase backup:** **`RePuO_B0F9F6`** (*R. erythropolis* Putrescine Oxidase) binds `HEAD-IN` with zero `−COO⁻` inversion (`3.42 Å` in Boltz-2 / `4.64 Å` in Mol-1), joined by 5 v2 bacterial Putrescine Oxidases from our bottleneck-guided `Enzyme_agent` run.
 
 ---
 
-## Slide 10 · Mechanistic Rationalization & 6-Category Mutation Playbook
-- **Headline Takeaway:** Auditing local contacts across winners and failures distills our engineering into **6 general categories of NAC-improving mutations** mapped to active-site Zones 1–4.
-- **Drop-In Figures (300 DPI / 18 pt + PyMOL 3D):**
-  - Primary framework: `cases/nylon_oligomer_cascade/figures/nac_mutation_framework_6categories.png`
-  - Supporting 3D contact proof (optional split slide or side insets): `cases/nylon_oligomer_cascade/figures/pjta_wt_vs_w58a_contacts.png` and `cases/nylon_oligomer_cascade/figures/htadh_wt_vs_w49r_i285r_contacts.png`
+## Slide 10 · Active-Site–Substrate Pharmacophore Co-Design & 6-Category Playbook
+- **Headline Takeaway:** Our generalizable **Active-Site–Substrate Pharmacophore** engine (`codesign/pharmacophore.py` + `codesign/pocket_pharmacophore.py`, `99.53%` valid across `1,068` poses at `107.6 poses/s`) separates high-$S_{\text{NAC}}$ hits from failed poses by **12.4×** on Zone 1–2 traps and automatically generates chemistry-reasoned mutations across 6 general categories.
+- **Drop-In Figures (300 DPI / 18 pt):**
+  - Primary pharmacophore figure: `cases/nylon_oligomer_cascade/figures/pharmacophore_codesign_map.png`
+  - 6-category mutation playbook: `cases/nylon_oligomer_cascade/figures/nac_mutation_framework_6categories.png`
+  - Supporting 3D contact proof (optional insets): `cases/nylon_oligomer_cascade/figures/pjta_wt_vs_w58a_contacts.png` and `cases/nylon_oligomer_cascade/figures/htadh_wt_vs_w49r_i285r_contacts.png`
 - **Speaking Bullets:**
-  - **Negative design (Cat. 1) + Polar track (Cat. 2)** solve the two biggest oligomer failure modes (backwards trapping & buried internal amide desolvation).
-  - **Flexible rim clamping (Cat. 4)** avoids C5/C6 molecular-ruler strain; **Zone 2 backstop preservation (Cat. 5)** prevents angular wobble.
-  - **Conservation & assembly guardrails (Cat. 6)** veto stability- or metal-interface-breaking swaps before GPU time.
+  - **Cofactors & metals are critical:** Across 1,068 poses, cofactors (`1,061` matches across `NAD/NAI/NDP/FAD/LLP`) and metals (`253` catalytic `Zn²⁺/Mg²⁺` locks) contribute more direct recognition than protein backbone (`1,019`).
+  - **WT → Engineered proof:** Comparing `HtADH WT` vs. `HtADH W49R/V51Q` shows internal-amide HBA jumping **`0% → 33%`** and HBD **`0% → 20%`**, matching native Tier 1 `ChnD WT`.
+  - **Dual-model prospective convergence:** Both Boltz-2 and Mol-1 independently pinpoint **`RePuO L206Q / L206N`** to satisfy buried amide-1 polarity (`L206` $C_\alpha\!\to\!C_\beta$ aimed directly at amide-1 `C=O`).
 
 ---
 

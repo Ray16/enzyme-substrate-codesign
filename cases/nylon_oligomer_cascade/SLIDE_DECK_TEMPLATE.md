@@ -97,7 +97,7 @@
 - **Drop-In Figures (300 DPI / 18 pt):**
   - Primary pharmacophore figure: `cases/nylon_oligomer_cascade/figures/pharmacophore_codesign_map.png`
   - 6-category mutation playbook: `cases/nylon_oligomer_cascade/figures/nac_mutation_framework_6categories.png`
-  - Supporting 3D contact proof (optional insets): `cases/nylon_oligomer_cascade/figures/pjta_wt_vs_w58a_contacts.png` and `cases/nylon_oligomer_cascade/figures/htadh_wt_vs_w49r_i285r_contacts.png`
+  - Supporting 3D contact proof (optional insets): `cases/nylon_oligomer_cascade/figures/pymol_3d/pjta_wt_vs_w58a_contacts.png` and `cases/nylon_oligomer_cascade/figures/pymol_3d/htadh_wt_vs_w49r_i285r_contacts.png`
 - **Speaking Bullets:**
   - **Cofactors & metals are critical:** Across 1,068 poses, cofactors (`1,061` matches across `NAD/NAI/NDP/FAD/LLP`) and metals (`253` catalytic `Zn²⁺/Mg²⁺` locks) contribute more direct recognition than protein backbone (`1,019`).
   - **WT → Engineered proof:** Comparing `HtADH WT` vs. `HtADH W49R/V51Q` shows internal-amide HBA jumping **`0% → 33%`** and HBD **`0% → 20%`**, matching native Tier 1 `ChnD WT`.
@@ -136,4 +136,4 @@
   - Figure: `cases/valentino2025_amdh_benchmark/fig6a_linear_scope/figures/valentino2025_fig6a_cascade_model.png` (300 DPI / 18 pt)
   - Point: C4/C5 ω-hydroxyaldehydes cyclize to lactols (`f_open = 6–11%`); nylon oligomers terminate in `−COO⁻` (no free `−OH`), avoiding intramolecular lactol trapping.
 - **Backup B2 · Additional 3D Active-Site Contact Panels:**
-  - Figures: `cases/nylon_oligomer_cascade/figures/step2_trackB_lbadh_wt_contacts.png`, `cases/nylon_oligomer_cascade/figures/step1_oata_wt_and_le_amdh_y238a_contacts.png`, `cases/nylon_oligomer_cascade/figures/step2_trackB_gkadh368_gksdr287_contacts.png`.
+  - Figures: `cases/nylon_oligomer_cascade/figures/pymol_3d/step2_trackB_lbadh_wt_contacts.png`, `cases/nylon_oligomer_cascade/figures/pymol_3d/step1_oata_wt_and_le_amdh_y238a_contacts.png`, `cases/nylon_oligomer_cascade/figures/pymol_3d/step2_trackB_gkadh368_gksdr287_contacts.png`.

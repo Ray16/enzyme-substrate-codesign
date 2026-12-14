@@ -1,0 +1,304 @@
+{
+  "rows": [
+    {
+      "name": "RePuO_B0F9F6__PA55_CG",
+      "enzyme": "RePuO_B0F9F6",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.041,
+        "d": 4.39,
+        "ncf": 3,
+        "hi": 1,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 14.24,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PuO_Kflava_A0A0U2XJX6__PA55_CG",
+      "enzyme": "PuO_Kflava_A0A0U2XJX6",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.0,
+        "d": 8.27,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 14.15,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PuO_Rmaans_A0A1H7RJ22__PA55_CG",
+      "enzyme": "PuO_Rmaans_A0A1H7RJ22",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.0,
+        "d": 11.49,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 14.0,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PuO_Mterr_A0A1I7MS23__PA55_CG",
+      "enzyme": "PuO_Mterr_A0A1I7MS23",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.0,
+        "d": 12.47,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 14.0,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PuO_Kvar_A0A4Y4D3I7__PA55_CG",
+      "enzyme": "PuO_Kvar_A0A4Y4D3I7",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.145,
+        "d": 3.9,
+        "ncf": 4,
+        "hi": 1,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 13.99,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PuO_Kdech_A0A917GIG0__PA55_CG",
+      "enzyme": "PuO_Kdech_A0A917GIG0",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.0,
+        "d": 9.57,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 11.8,
+        "ncf": 3,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PuO_Acupr_A0A1G8Q8L9__PA55_CG",
+      "enzyme": "PuO_Acupr_A0A1G8Q8L9",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.0,
+        "d": 9.35,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 11.82,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PuO_Rkore_A0A1H4QP57__PA55_CG",
+      "enzyme": "PuO_Rkore_A0A1H4QP57",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.0,
+        "d": 10.26,
+        "ncf": 3,
+        "hi": 0,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 14.01,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PuO_Roxyb_A0A2S2BZL1__PA55_CG",
+      "enzyme": "PuO_Roxyb_A0A2S2BZL1",
+      "substrate": "PA55_CG",
+      "mech": "FAD",
+      "b2": {
+        "cf": 0.001,
+        "d": 5.14,
+        "ncf": 3,
+        "hi": 1,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 13.38,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "OaTA_WT_ExtAld__PA55_CG",
+      "enzyme": "OaTA_WT",
+      "substrate": "PA55_CG",
+      "mech": "EXTALD",
+      "b2": {
+        "cf": 1.0,
+        "d": 2.82,
+        "ncf": 5,
+        "hi": 5,
+        "n": 5
+      },
+      "m1": {
+        "cf": 1.0,
+        "d": 2.9,
+        "ncf": 5,
+        "hi": 5,
+        "n": 5
+      }
+    },
+    {
+      "name": "PjTA_W58A_ExtAld__PA55_CG",
+      "enzyme": "PjTA_W58A",
+      "substrate": "PA55_CG",
+      "mech": "EXTALD",
+      "b2": {
+        "cf": 0.988,
+        "d": 3.23,
+        "ncf": 5,
+        "hi": 5,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.998,
+        "d": 3.06,
+        "ncf": 5,
+        "hi": 5,
+        "n": 5
+      }
+    },
+    {
+      "name": "AAC_4UHO_ExtAld__PA55_CG",
+      "enzyme": "AAC_4UHO",
+      "substrate": "PA55_CG",
+      "mech": "EXTALD",
+      "b2": {
+        "cf": 0.989,
+        "d": 2.99,
+        "ncf": 5,
+        "hi": 5,
+        "n": 5
+      },
+      "m1": {
+        "cf": 1.0,
+        "d": 2.92,
+        "ncf": 5,
+        "hi": 5,
+        "n": 5
+      }
+    },
+    {
+      "name": "OaTA_WT_PYR__PA55_CG",
+      "enzyme": "OaTA_WT",
+      "substrate": "PA55_CG",
+      "mech": "TA_PYR",
+      "b2": {
+        "cf": 0.2,
+        "d": 2.27,
+        "ncf": 1,
+        "hi": 5,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 10.49,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    },
+    {
+      "name": "PjTA_W58A_PYR__PA55_CG",
+      "enzyme": "PjTA_W58A",
+      "substrate": "PA55_CG",
+      "mech": "TA_PYR",
+      "b2": {
+        "cf": 0.243,
+        "d": 3.01,
+        "ncf": 2,
+        "hi": 5,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 8.21,
+        "ncf": 4,
+        "hi": 1,
+        "n": 5
+      }
+    },
+    {
+      "name": "AAC_4UHO_PYR__PA55_CG",
+      "enzyme": "AAC_4UHO",
+      "substrate": "PA55_CG",
+      "mech": "TA_PYR",
+      "b2": {
+        "cf": 0.0,
+        "d": 7.45,
+        "ncf": 5,
+        "hi": 3,
+        "n": 5
+      },
+      "m1": {
+        "cf": 0.0,
+        "d": 13.53,
+        "ncf": 5,
+        "hi": 0,
+        "n": 5
+      }
+    }
+  ]
+}

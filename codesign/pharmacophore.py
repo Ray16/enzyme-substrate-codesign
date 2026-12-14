@@ -764,9 +764,10 @@ def _parse_complex(
                         "atom_name": an, "elem": a.element.name, "xyz": pt,
                         "ptypes": _classify_protein_atom(rn, an, a.element.name),
                     })
-            elif rn in ("ZN", "MG", "MN", "FE", "CU"):
+            elif rn in ("ZN", "MG", "MN", "FE", "CU") or (len(res) == 1 and next(iter(res)).element.name.upper() in ("ZN", "MG", "MN", "FE", "CU")):
                 for a in res:
-                    cof_atoms.append((cn, rn, a.name.strip(), np.array([a.pos.x, a.pos.y, a.pos.z], dtype=float)))
+                    el = a.element.name.upper()
+                    cof_atoms.append((cn, el if el in ("ZN", "MG", "MN", "FE", "CU") else rn, a.name.strip(), np.array([a.pos.x, a.pos.y, a.pos.z], dtype=float)))
             elif rn in ("LLP", "PLP", "FAD", "FMN", "NAD", "NAI", "NDP", "NAP") or (ligand_chain is None and cn in ("C", "D") and rn == "LIG"):
                 for a in res:
                     if a.element.name != "H":
@@ -909,11 +910,14 @@ def profile_pose_pharmacophore(
     prot_coords = np.array([pa["xyz"] for pa in prot_atoms], dtype=float)
     cof_coords = np.array([x[3] for x in cof_atoms], dtype=float) if cof_atoms else np.zeros((0, 3))
 
-    # Global heavy-atom clash audit
+    # Global heavy-atom clash audit (allow productive 1.85-2.2 A catalytic metal coordination!)
     d_lp = np.linalg.norm(lig_coords[:, None, :] - prot_coords[None, :, :], axis=-1)
     p_clash_i, p_clash_j = np.where(d_lp < clash_cutoff_A)
-    c_clashes = int((np.linalg.norm(lig_coords[:, None, :] - cof_coords[None, :, :], axis=-1) < clash_cutoff_A).sum()) if len(cof_coords) else 0
-    n_clashes = int(len(p_clash_i)) + c_clashes
+    non_metal_cof = np.array([x[3] for x in cof_atoms if x[1] not in ("ZN", "MG", "MN", "FE", "CU")], dtype=float)
+    metal_cof = np.array([x[3] for x in cof_atoms if x[1] in ("ZN", "MG", "MN", "FE", "CU")], dtype=float)
+    c_clashes = int((np.linalg.norm(lig_coords[:, None, :] - non_metal_cof[None, :, :], axis=-1) < clash_cutoff_A).sum()) if len(non_metal_cof) else 0
+    m_clashes = int((np.linalg.norm(lig_coords[:, None, :] - metal_cof[None, :, :], axis=-1) < 1.75).sum()) if len(metal_cof) else 0
+    n_clashes = int(len(p_clash_i)) + c_clashes + m_clashes
     clash_free = n_clashes == 0
     global_clashing_res = sorted({f"{prot_atoms[j]['chain']}:{prot_atoms[j]['resname']}{prot_atoms[j]['resnum']}" for j in p_clash_j})
 

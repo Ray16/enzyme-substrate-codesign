@@ -66,7 +66,7 @@
 - **Headline Takeaway:** A 2-carbon (~2.5 Å) chain-length shift between `PA55_CG` (216 Da) and `PA66_MA` (244 Da) breaks rigid exit-rim clamps (`HtADH W49R/I285R`: `0.64 → 0.19`) — solved by the flexible pan-oligomer variant **`HtADH W49R/V51Q`** (`0.53–0.71`, 100% clash-free across all 4 PA55/PA66 substrates).
 - **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/fig1_fair_route_matrix.png`
 - **Speaking Bullets:**
-  - **Step 2 ruler effect:** `HtADH W49R/I285R` locks C6 `PA66_MA` cleanly (`0.64`), but `Arg49` clashes (`1.52 Å`) with the shorter C5 amide; replacing `I285R` with neutral `V51Q` yields a pan-oligomer NADH winner on Josh's in-house plasmid.
+  - **Step 2 ruler effect:** `HtADH W49R/I285R` locks C6 `PA66_MA` cleanly (`0.64`), but `Arg49` clashes (`1.52 Å`) with the shorter C5 amide; replacing `I285R` with neutral `V51Q` yields a pan-oligomer NADH winner on the existing in-house plasmid.
   - **Step 1 AmDH ruler effect:** `LE-AmDH-v11 + M329A/V156A` beats `+M329A/Y238A` by **4.3×** on true C5 `PA55_CG` (`0.32` vs. `0.07`), while `Y238A` leads on C6 `PA66_MA` (`0.71` vs. `0.61`).
 
 ---
@@ -115,7 +115,7 @@
 | **Wave 1 · Step 1** | `OaTA_WT` (`5GHF`) | 0 | `A2` dimer | `PLP + Pyruvate` (test vs. `PjTA W58A` for `Trp58` trap) |
 | **Wave 1 · Step 1** | `PjTA W58A` (`6TB1`) | 1 | `A2` dimer | `PLP + Pyruvate` (+ `PjTA_WT` parent) |
 | **Wave 1 · Step 2** | `LbADH_WT` (`1ZK4`) | 0 | **`A4` tetramer** | **`NADPH` + `1–2 mM Mg²⁺/Mn²⁺` REQUIRED; N-term His-tag ONLY!** |
-| **Wave 1 · Step 2** | `HtADH W49R/V51Q` (`1RJW`) | 2 | `A4` tetramer | **`NADH` + `Zn²⁺`** (pan-oligomer on Josh's in-house plasmid) |
+| **Wave 1 · Step 2** | `HtADH W49R/V51Q` (`1RJW`) | 2 | `A4` tetramer | **`NADH` + `Zn²⁺`** (pan-oligomer on existing in-house plasmid) |
 | **Tetramer Backup** | `ChnD_WT` / `ArChnD_WT` | 0 | `A2`/`A4` | **`NADH` + `Zn²⁺`** (Tier 1 Boltz-2 × Mol-1 Consensus Hits!) |
 | **Stage 2 · AmDH** | `LE-AmDH-v11 + M329A/V156A` | 4 | `A2` dimer | **`NAD⁺`** (redox-closed; defer until Step 2 NADH assay passes) |
 

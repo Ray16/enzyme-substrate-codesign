@@ -144,7 +144,7 @@ def build_html() -> str:
         ("Wave 1 · Step 2", "Step2_ADH", "<code>HtADH W49R/V51Q</code> (1RJW)", "2 mut", "A2+2×NAI+4×ZN", "<b>NADH</b> + Zn²⁺",
          fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA55_CG"), fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA66_MA"),
          fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA55_CGCG"),
-         "<b>Pan-oligomer NADH winner</b> on Josh's in-house plasmid (<code>ipTM 0.963</code>, 5/5 cf; Mol-1 hits 3.31–3.38 Å). Optional C6 clamp: <code>W49R/I285R</code> (Tier 1 on MA)."),
+         "<b>Pan-oligomer NADH winner</b> on existing in-house plasmid (<code>ipTM 0.963</code>, 5/5 cf; Mol-1 hits 3.31–3.38 Å). Optional C6 clamp: <code>W49R/I285R</code> (Tier 1 on MA)."),
         ("Tier 1 · Step 2", "Step2_ADH", "<code>ChnD_WT</code> (C0STX5) &amp; <code>ArChnD_WT</code>", "0 mut", "A2+2×NAI+4×ZN", "<b>NADH</b> + Zn²⁺",
          fmt_dual(lk, m1_lk, "ChnD_WT", "PA66_MA"), fmt_dual(lk, m1_lk, "ChnD_WT", "PA55_CGCG"),
          fmt_dual(lk, m1_lk, "ChnD_WT", "PA6_HHHH"),
@@ -591,7 +591,7 @@ def build_html() -> str:
       <tbody>
         <tr><td><code>OaTA</code> / <code>PjTA</code> / <code>AAC_4UHO</code></td><td><code>5GHF</code>, <code>6TB1</code>, <code>4UHO</code></td><td>Obligate homodimer (<code>A2</code>)</td><td><code>A2 + 2×LLP</code> &amp; <code>A2 + 2×ExtAld</code></td><td>Active site spans A–B interface (1,741–2,480 contacts, <code>ipTM 0.92–0.97</code>); standard N-term His-tag.</td></tr>
         <tr><td><code>LbADH_WT</code></td><td><code>1ZK4</code> (D2 tetramer)</td><td><b>Mg²⁺/Mn²⁺ homotetramer (<code>A4</code>)</b></td><td><b><code>A4 + 4×NDP + 2×MG</code></b></td><td><b>CRITICAL:</b> C-term <code>Gln252</code> coordinates structural Mg²⁺ (1.90–1.95 Å). <b>N-term tag ONLY</b> + 1–2 mM Mg²⁺/Mn²⁺!</td></tr>
-        <tr><td><code>HtADH</code> / <code>ChnD</code> / <code>ArChnD</code></td><td><code>1RJW</code>, <code>C0STX5</code></td><td>Homotetramer / dimer (<code>A4</code>/<code>A2</code>)</td><td>Catalytic dimer <code>A2 + 2×NAI + 4×ZN</code></td><td>Tetrahedral catalytic + structural Zn²⁺ (2.00–2.34 Å, <code>ipTM 0.91–0.97</code>); <code>HtADH</code> matches Josh's in-house plasmid.</td></tr>
+        <tr><td><code>HtADH</code> / <code>ChnD</code> / <code>ArChnD</code></td><td><code>1RJW</code>, <code>C0STX5</code></td><td>Homotetramer / dimer (<code>A4</code>/<code>A2</code>)</td><td>Catalytic dimer <code>A2 + 2×NAI + 4×ZN</code></td><td>Tetrahedral catalytic + structural Zn²⁺ (2.00–2.34 Å, <code>ipTM 0.91–0.97</code>); <code>HtADH</code> matches existing in-house plasmid.</td></tr>
         <tr><td><code>LE-AmDH-v11</code> / <code>Ch1+</code></td><td><code>6G1H</code> / <code>1BW9</code></td><td>Homodimer (<code>A2</code>)</td><td>Matched homodimer <code>A2 + 2×NAD</code></td><td>Strictly assembly-matched dimers; NAD⁺ redox-closed with Step 2 NADH-ADHs.</td></tr>
         <tr><td><code>RePuO_B0F9F6</code> / v2 PuOs</td><td><code>2YG3</code>-like</td><td>Homodimer (<code>A2</code>)</td><td><code>A2 + 2×FAD</code></td><td>Irreversible O₂-driven amine oxidation (add catalase to scavenge H₂O₂); zero pyruvate-pocket trap.</td></tr>
       </tbody>

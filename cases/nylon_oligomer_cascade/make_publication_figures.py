@@ -570,7 +570,7 @@ def make_fig_boltz2_vs_mol1():
 
 
 def make_fig_reaction_and_routes():
-    """Single-purpose 300-DPI / 18 pt figure: Target Reversible Inverse Cascade & Josh's 3 Target Routes."""
+    """Single-purpose 300-DPI / 18 pt figure: Target Reversible Inverse Cascade & 3 Target Routes."""
     fig = plt.figure(figsize=(26, 13.0), dpi=DPI, facecolor="white")
     gs = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.12], hspace=0.14, left=0.02, right=0.98, top=0.91, bottom=0.03)
     fig.suptitle(

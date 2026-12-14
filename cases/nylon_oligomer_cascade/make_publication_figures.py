@@ -492,9 +492,9 @@ def make_fig_boltz2_vs_mol1():
         ("ArChnD_WT", "PA6_HHHH"):             ("ArChnD_WT (HHHH)",          (-0.06, -0.09), "#065f46"),
         ("HtADH_W49R_V51Q", "PA55_CGCG"):      ("HtADH W49R/V51Q (CGCG)",    ( 0.04,  0.07), "#1e293b"),
         ("HtADH_W49R_I285R", "PA55_CG"):       ("HtADH W49R/I285R (CG)",     (-0.02,  0.08), "#1e293b"),
-        ("LbADH_WT", "PA66_MA"):               ("LbADH_WT (MA)",             (-0.03,  0.09), "#1e293b"),
-        ("ADHA_Y54S_A273R", "PA6_HHHH"):       ("ADHA Y54S/A273R (HHHH)",    ( 0.02,  0.11), "#92400e"),
-        ("LE_AmDH_v11_M329A_V156A", "PA66_MA"):("LE+M329A/V156A (MA)",       ( 0.04, -0.05), "#065f46"),
+        ("LbADH_WT", "PA66_MA"):               ("LbADH_WT (MA)",             ( 0.01,  0.12), "#1e293b"),
+        ("ADHA_Y54S_A273R", "PA6_HHHH"):       ("ADHA Y54S/A273R (HHHH)",    ( 0.02,  0.04), "#92400e"),
+        ("LE_AmDH_v11_M329A_V156A", "PA66_MA"):("LE+M329A/V156A (MA)",       (-0.04,  0.07), "#065f46"),
         ("OaTA_WT", "PA55_CG"):                ("OaTA_WT & PjTA W58A (CG)",  (-0.02,  0.09), "#1e40af"),
     }
     plotted_labels = set()

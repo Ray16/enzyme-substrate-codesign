@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Build a 100% self-contained, publication-grade, screen-share-ready 7-section walkthrough HTML
+"""Build a 100% self-contained, publication-grade, screen-share-ready 8-section walkthrough HTML
 strictly from tracked repo data and verified 300-DPI / 18 pt figures:
   - cases/nylon_oligomer_cascade/data/unified_summary.json
   - cases/nylon_oligomer_cascade/data/unified_pose_table.csv
   - cases/nylon_oligomer_cascade/data/FIRST_WAVE_CONSTRUCT_SPECS.csv
-  - cases/nylon_oligomer_cascade/data/mol1_crosscheck_summary.json  (67/67 complete)
-  - cases/nylon_oligomer_cascade/data/step1_expansion_summary.json   (16/16 complete)
-  - cases/nylon_oligomer_cascade/figures/*.png
+  - cases/nylon_oligomer_cascade/data/mol1_crosscheck_summary.json         (67/67 complete)
+  - cases/nylon_oligomer_cascade/data/step1_expansion_summary.json          (16/16 complete)
+  - cases/nylon_oligomer_cascade/data/step1_dec8_and_probes_summary.json    (20/20 complete)
+  - cases/nylon_oligomer_cascade/data/step1_v2_rolling_puo_summary.json     (10 Boltz-2 PuOs)
+  - cases/nylon_oligomer_cascade/figures/*.png & figures/pymol_3d/*.png
 
 Zero external CDN dependencies. Includes click-to-zoom lightbox, sticky sidebar nav,
 and interactive search/filter/sort tables.
@@ -20,7 +22,6 @@ import html
 import json
 from pathlib import Path
 
-import numpy as np
 from scipy.stats import spearmanr
 
 ROOT = Path("/nfs/lambda_stor_01/homes/rzhu/Colab_ORNL_enzyme_substrate_codesign")
@@ -45,7 +46,9 @@ def load_data():
     spec_p = DATA / "FIRST_WAVE_CONSTRUCT_SPECS.csv"
     mol1_p = DATA / "mol1_crosscheck_summary.json"
     exp_p = DATA / "step1_expansion_summary.json"
-    for p in (sum_p, pose_p, spec_p, mol1_p, exp_p):
+    dec8_p = DATA / "step1_dec8_and_probes_summary.json"
+    puo_p = DATA / "step1_v2_rolling_puo_summary.json"
+    for p in (sum_p, pose_p, spec_p, mol1_p, exp_p, dec8_p, puo_p):
         if not p.exists():
             raise FileNotFoundError(f"Missing required tracked data file: {p}")
     summary = json.loads(sum_p.read_text())
@@ -55,9 +58,11 @@ def load_data():
         specs = list(csv.DictReader(f))
     mol1 = json.loads(mol1_p.read_text())
     exp = json.loads(exp_p.read_text())
+    dec8 = json.loads(dec8_p.read_text())
+    puo = json.loads(puo_p.read_text())
     lk = {(r["enzyme"], r["substrate"]): r for r in summary["rows"]}
     m1_lk = {(r["enzyme"], r["substrate"]): r for r in mol1["rows"]}
-    return summary, lk, poses, specs, mol1, m1_lk, exp
+    return summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo
 
 
 def fmt_dual(lk: dict, m1_lk: dict, enz: str, sub: str) -> str:
@@ -77,6 +82,8 @@ def step_badge(group: str) -> str:
         return "<span class='badge b-ta'>Step 1 · ω-TA</span>"
     if group == "Step1_AmDH":
         return "<span class='badge b-amdh'>Step 1 · AmDH</span>"
+    if group == "Step1_FAD":
+        return "<span class='badge b-fad'>Step 1 · FAD Ox</span>"
     return "<span class='badge b-adh'>Step 2 · ADH/SDR</span>"
 
 
@@ -90,7 +97,7 @@ def tier_badge(tier: str) -> str:
 
 def build_html() -> str:
     now = datetime.datetime.now().strftime("%Y-%m-%d")
-    summary, lk, poses, specs, mol1, m1_lk, exp = load_data()
+    summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo = load_data()
     ver = summary["scorer_version"]
     cut = summary["clash_cutoff_A"]
     n_pairs = len(summary["rows"])
@@ -108,32 +115,52 @@ def build_html() -> str:
         [r["clash_filtered_p_nac_mean"] for r in m1_rows],
     )
 
-    # Top-candidate comparison table (concise, high-signal, dual-model scores)
+    # Top-candidate comparison table (complete across Routes 1, 2, 3 — both Step 1 and Step 2)
     top_specs = [
         ("Wave 1 · Step 1", "Step1_TA", "<code>OaTA_WT</code> (5GHF)", "0 mut", "A2+2×LLP287", "PLP + Pyr",
-         fmt_dual(lk, m1_lk, "OaTA_WT", "PA55_CG"), fmt_dual(lk, m1_lk, "OaTA_WT", "PA66_MA"), fmt_dual(lk, m1_lk, "OaTA_WT", "PA6_HHHH"),
+         fmt_dual(lk, m1_lk, "OaTA_WT", "PA55_CG"), fmt_dual(lk, m1_lk, "OaTA_WT", "PA66_MA"),
+         "<span class='muted'>—</span>",
          "Covalent <b>ExtAld is 5/5 cf</b>; Mol-1 flags empty-pocket <code>Trp58/Arg417</code> −COO⁻ trap → test side-by-side vs. <code>PjTA W58A</code>."),
         ("Wave 1 · Step 1", "Step1_TA", "<code>PjTA W58A</code> (6TB1)", "1 mut", "A2+2×LLP287", "PLP + Pyr",
-         fmt_dual(lk, m1_lk, "PjTA_W58A", "PA55_CG"), fmt_dual(lk, m1_lk, "PjTA_W58A", "PA66_MA"), fmt_dual(lk, m1_lk, "PjTA_W58A", "PA6_HHHH"),
+         fmt_dual(lk, m1_lk, "PjTA_W58A", "PA55_CG"), fmt_dual(lk, m1_lk, "PjTA_W58A", "PA66_MA"),
+         "<span class='muted'>—</span>",
          "Deletes <code>Trp58</code> trap; covalent <b>ExtAld 4–5/5 cf</b>. Include <code>PjTA_WT</code> parent control."),
+        ("Tier 1 · Step 1<br/><span class='muted'>(ExtAld)</span>", "Step1_TA", "<code>AAC_4UHO</code> WT (4UHO)", "0 mut", "A2+2×ExtAld", "PLP + Pyr",
+         "<span class='muted'>—</span>", "<span class='muted'>—</span>",
+         "<b>CGCG:</b> B2 <b>0.60</b> · M1 <b>1.00</b> (8/10 cf)<br/><b>HHHH:</b> B2 <b>1.00</b> · M1 <b>1.00</b> (10/10 cf)",
+         "<b>Wild-type nylon-12 ω-TA!</b> Covalent external aldimine proves clash-free tetramer accommodation (2.85–3.01 Å). Use excess pyruvate to outcompete empty-pocket −COO⁻."),
+        ("Tier 1 · Step 1<br/><span class='muted'>(ExtAld)</span>", "Step1_TA", "<code>PjTA W58A/L164Q/F86Y</code>", "3 mut", "A2+2×ExtAld", "PLP + Pyr",
+         "<span class='muted'>—</span>", "<span class='muted'>—</span>",
+         "<b>CGCG:</b> B2 <b>0.60</b> · M1 <b>1.00</b> (8/10 cf)<br/><b>HHHH:</b> B2 <b>0.40</b> · M1 <b>0.40</b> (4/10 cf)",
+         "3D-reasoned Zone 1–2 trap ablation (<code>W58A</code>) + Zone 3 amide polar track (<code>L164Q/F86Y</code>). Top pre-reaction Boltz-2 tetramer hit (CF 0.20 on HHHH, raw 0.64 on CGCG)."),
+        ("FAD Backup · Step 1", "Step1_FAD", "<code>RePuO_B0F9F6</code> (PuO)", "0 mut<br/><span class='muted'>(→L206Q/N)</span>", "A2+2×FAD", "FAD + O₂ (+Cat)",
+         "<span class='muted'>—</span>", "<span class='muted'>—</span>",
+         "<b>HHHH:</b> HEAD-IN · 3.42 Å (B2) / 4.64 Å (M1)<br/><span class='muted'>Zero −COO⁻ inversion</span>",
+         "Irreversible O₂-driven backup eliminating the pyruvate-pocket trap. Both Boltz-2 &amp; Mol-1 pharmacophores pinpoint <b><code>L206Q/N</code></b> for Round-1 engineering."),
         ("Wave 1 · Step 2", "Step2_ADH", "<code>LbADH_WT</code> (1ZK4)", "0 mut", "<b>A4+4×NDP+2×MG</b>", "NADPH + <b>Mg²⁺/Mn²⁺</b>",
-         fmt_dual(lk, m1_lk, "LbADH_WT", "PA55_CG"), fmt_dual(lk, m1_lk, "LbADH_WT", "PA66_MA"), fmt_dual(lk, m1_lk, "LbADH_WT", "PA6_HHHH"),
+         fmt_dual(lk, m1_lk, "LbADH_WT", "PA55_CG"), fmt_dual(lk, m1_lk, "LbADH_WT", "PA66_MA"),
+         fmt_dual(lk, m1_lk, "LbADH_WT", "PA6_HHHH"),
          "<b>Exact 1ZK4 tetramer+2×Mg²⁺</b> (1.90–1.95 Å). Mol-1 hits 3.45–3.49 Å (5/5 cf, shifted angle). <b>N-term tag ONLY; supply 1–2 mM Mg²⁺/Mn²⁺!</b>"),
         ("Wave 1 · Step 2", "Step2_ADH", "<code>HtADH W49R/V51Q</code> (1RJW)", "2 mut", "A2+2×NAI+4×ZN", "<b>NADH</b> + Zn²⁺",
-         fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA55_CG"), fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA66_MA"), fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA55_CGCG"),
+         fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA55_CG"), fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA66_MA"),
+         fmt_dual(lk, m1_lk, "HtADH_W49R_V51Q", "PA55_CGCG"),
          "<b>Pan-oligomer NADH winner</b> on Josh's in-house plasmid (<code>ipTM 0.963</code>, 5/5 cf; Mol-1 hits 3.31–3.38 Å). Optional C6 clamp: <code>W49R/I285R</code> (Tier 1 on MA)."),
         ("Tier 1 · Step 2", "Step2_ADH", "<code>ChnD_WT</code> (C0STX5) &amp; <code>ArChnD_WT</code>", "0 mut", "A2+2×NAI+4×ZN", "<b>NADH</b> + Zn²⁺",
-         fmt_dual(lk, m1_lk, "ChnD_WT", "PA66_MA"), fmt_dual(lk, m1_lk, "ChnD_WT", "PA55_CGCG"), fmt_dual(lk, m1_lk, "ChnD_WT", "PA6_HHHH"),
+         fmt_dual(lk, m1_lk, "ChnD_WT", "PA66_MA"), fmt_dual(lk, m1_lk, "ChnD_WT", "PA55_CGCG"),
+         fmt_dual(lk, m1_lk, "ChnD_WT", "PA6_HHHH"),
          "<b>Double Tier 1 Consensus Hit!</b> Native 6-hydroxyhexanoate DHs: <code>ChnD</code> wins BOTH CGCG (0.48/0.69) &amp; HHHH (0.52/0.37); <code>ArChnD</code> wins HHHH (0.55/0.32)."),
         ("Tier 1 · Step 2", "Step2_ADH", "<code>Ahr_WT</code> (P27250)", "0 mut", "A2+2×NDP+4×ZN", "NADPH + Zn²⁺",
-         "<span class='muted'>—</span>", fmt_dual(lk, m1_lk, "Ahr_WT", "PA66_MA"), fmt_dual(lk, m1_lk, "Ahr_WT", "PA6_HHHH"),
+         "<span class='muted'>—</span>", fmt_dual(lk, m1_lk, "Ahr_WT", "PA66_MA"),
+         fmt_dual(lk, m1_lk, "Ahr_WT", "PA6_HHHH"),
          "<b>#1 Joint Tier 1 Hit on PA66_MA</b> (0.70/0.60, 5/5 cf); Mol-1 also scores strongly on HHHH (0.57) &amp; MAMA (0.54)."),
         ("Stage 2 · Step 1", "Step1_AmDH", "<code>LE-AmDH-v11 + M329A/V156A</code>", "4 mut", "A2+2×NAD", "<b>NAD⁺</b> (closed-loop)",
-         fmt_dual(lk, m1_lk, "LE_AmDH_v11_M329A_V156A", "PA55_CG"), fmt_dual(lk, m1_lk, "LE_AmDH_v11_M329A_V156A", "PA66_MA"), "<span class='muted'>—</span>",
-         "<b>Only Step 1 enzyme hitting &lt;3.8 Å (5/5 cf) in BOTH models</b> (beats <code>Y238A</code> 4.3× on CG &amp; in Mol-1 on MA). Defer to Stage 2."),
+         fmt_dual(lk, m1_lk, "LE_AmDH_v11_M329A_V156A", "PA55_CG"), fmt_dual(lk, m1_lk, "LE_AmDH_v11_M329A_V156A", "PA66_MA"),
+         "<span class='muted'>—</span>",
+         "<b>Only pre-reaction Step 1 enzyme hitting &lt;3.8 Å (5/5 cf) in BOTH models</b> (beats <code>Y238A</code> 4.3× on CG &amp; in Mol-1 on MA). Defer to Stage 2."),
         ("Comparator", "Step1_AmDH", "<code>Ch1-AmDH+</code> (Green Chem. 2025)", "Ctrl", "A2+2×NAD", "NAD⁺",
-         fmt_dual(lk, m1_lk, "Ch1_AmDH_plus_ctrl", "PA55_CG"), fmt_dual(lk, m1_lk, "Ch1_AmDH_plus_ctrl", "PA66_MA"), fmt_dual(lk, m1_lk, "Ch1_AmDH_plus_ctrl", "PA6_HH"),
-         "Consensus Negative (0.000/0.000 on MA &amp; HH). Low-scoring comparator — does NOT replace a true no-enzyme blank."),
+         fmt_dual(lk, m1_lk, "Ch1_AmDH_plus_ctrl", "PA55_CG"), fmt_dual(lk, m1_lk, "Ch1_AmDH_plus_ctrl", "PA66_MA"),
+         fmt_dual(lk, m1_lk, "Ch1_AmDH_plus_ctrl", "PA6_HH"),
+         "Consensus Negative (0.00/0.00 on MA &amp; HH). Low-scoring comparator — does NOT replace a true no-enzyme blank."),
     ]
     top_trs = "\n".join(
         f"<tr><td><b>{wave}</b><br/>{step_badge(grp)}</td><td>{name}</td><td><code>{mut}</code></td>"
@@ -141,7 +168,7 @@ def build_html() -> str:
         for wave, grp, name, mut, asm, cof, s_cg, s_ma, s_tet, note in top_specs
     )
 
-    # Joint Boltz-2 x Mol-1 Table rows (all 67 pairs, filterable by Tier & Group)
+    # Appendix A: Joint Boltz-2 x Mol-1 Table rows (all 67 pairs, filterable by Tier & Group)
     m1_trs = "\n".join(
         f"<tr data-tier=\"{'T1' if 'Tier 1' in m['tier'] else ('T2' if 'Tier 2' in m['tier'] else 'T3')}\" data-group=\"{m['group']}\">"
         f"<td>{tier_badge(m['tier'])}</td>"
@@ -154,7 +181,15 @@ def build_html() -> str:
         for m in sorted(m1_rows, key=lambda z: (-z["joint_mean_cf"], z["substrate"], z["enzyme"]))
     )
 
-    # Step 1 Route 2/3 Expansion Table rows (16/16 complete in both Boltz-2 and Mol-1)
+    # Appendix B1: Step 1 Dec-8 + Covalent External Aldimine Probes (20/20 Boltz-2 + Mol-1)
+    dec8_trs = "\n".join(
+        f"<tr><td><code>{r['enzyme']}</code> ({r['mech']})</td><td><code>{r['substrate']}</code></td>"
+        f"<td><b>{r['b2_cf']:.3f}</b> <span class='muted'>(cf {r['b2_ncf']}/5, d={r['b2_d']:.2f} Å, {r['b2_mode']})</span></td>"
+        f"<td><b>{r['m1_cf']:.3f}</b> <span class='muted'>(cf {r['m1_ncf']}/5, d={r['m1_d']:.2f} Å, {r['m1_mode']})</span></td></tr>"
+        for r in sorted(dec8["rows"], key=lambda z: (-(z["b2_cf"] + z["m1_cf"]), z["b2_d"]))
+    )
+
+    # Appendix B2: Step 1 Route 2/3 Expansion Panel (16/16 complete in both Boltz-2 and Mol-1)
     exp_trs = "\n".join(
         f"<tr><td><code>{r['enzyme']}</code> ({r['mech']})</td><td><code>{r['substrate']}</code></td>"
         f"<td><b>{r['b2_cf']:.3f}</b> <span class='muted'>(raw {r['b2_raw']:.3f}, cf {r['b2_ncf']}/5, HF {r['b2_hf']}/5)</span></td>"
@@ -163,7 +198,15 @@ def build_html() -> str:
         for r in sorted(exp["rows"], key=lambda z: (-z["b2_cf"], -z["b2_raw"], z["substrate"]))
     )
 
-    # Appendix A: Full unified_summary.json (67 pairs)
+    # Appendix B3: Bottleneck-Guided v2 Putrescine Oxidases (10 Boltz-2 runs)
+    puo_trs = "\n".join(
+        f"<tr><td><code>{r['enzyme']}</code></td><td><code>{r['acc']}</code></td><td><code>{r['substrate']}</code></td>"
+        f"<td><b>{r['b2_cf']:.3f}</b> <span class='muted'>(cf {r['b2_ncf']}/5)</span></td>"
+        f"<td>{r['b2_d']:.2f} Å</td><td>{r['b2_mode']}</td></tr>"
+        for r in sorted(puo["rows"], key=lambda z: (z["b2_d"], -z["b2_cf"]))
+    )
+
+    # Appendix C: Full unified_summary.json (67 pairs)
     sum_trs = "\n".join(
         f"<tr data-group='{r['group']}' data-sub='{r['substrate']}'>"
         f"<td>{step_badge(r['group'])}</td><td><code>{r['enzyme']}</code></td><td><code>{r['substrate']}</code></td>"
@@ -177,7 +220,7 @@ def build_html() -> str:
         for r in summary["rows"]
     )
 
-    # Appendix B: Core per-pose clash audit
+    # Appendix D: Core per-pose clash audit
     fw_keys = {
         ("OaTA_WT", "PA55_CG"), ("PjTA_W58A", "PA55_CG"), ("LbADH_WT", "PA55_CG"),
         ("HtADH_W49R_V51Q", "PA55_CG"), ("HtADH_W49R_V51Q", "PA55_CGCG"),
@@ -195,7 +238,7 @@ def build_html() -> str:
         for p in fw_poses
     )
 
-    # Appendix C: Construct specs
+    # Appendix E: Construct specs
     spec_trs = "\n".join(
         f"<tr><td><b>{html.escape(r['construct'])}</b></td><td><code>{html.escape(r['uniprot'])}</code> / <code>{html.escape(r['pdb_ref'])}</code></td>"
         f"<td>{html.escape(r['wave_role'])}</td><td><code>{html.escape(r['mutations'])}</code></td>"
@@ -221,7 +264,7 @@ def build_html() -> str:
     ]
     gallery_html = "\n".join(
         f"""<figure class="fig-card">
-          <div class="fig-title">{title}</div>
+          <div class="fig-title"><span>{title}</span><span class="zoom-hint">click to zoom</span></div>
           <img class="zoomable" src="{img_uri(fname)}" alt="{html.escape(title)}" loading="lazy"/>
           <figcaption>{cap}</figcaption>
         </figure>"""
@@ -237,14 +280,14 @@ def build_html() -> str:
 <style>
   :root {{
     --bg:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --soft:#f8fafc;
-    --ta:#1d4ed8; --amdh:#059669; --sdr:#7c3aed; --mdr:#d97706; --warn:#b45309;
-    --sidebar-w:248px;
+    --ta:#1d4ed8; --amdh:#059669; --sdr:#7c3aed; --mdr:#d97706; --warn:#b45309; --fad:#0891b2;
+    --sidebar-w:252px;
   }}
   * {{ box-sizing:border-box; }}
   html {{ scroll-behavior:smooth; }}
   body {{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:var(--ink); background:var(--bg); margin:0; line-height:1.55;
+    color:var(--ink); background:var(--bg); margin:0; line-height:1.56;
   }}
 
   /* Sticky Sidebar Navigation */
@@ -256,20 +299,20 @@ def build_html() -> str:
     border-right:1px solid #1e293b;
   }}
   nav.sidebar .brand {{ font-weight:800; font-size:1.0rem; color:#ffffff; letter-spacing:-0.01em; margin-bottom:4px; }}
-  nav.sidebar .meta {{ font-size:0.74rem; color:#94a3b8; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid #1e293b; line-height:1.45; }}
+  nav.sidebar .meta {{ font-size:0.74rem; color:#94a3b8; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #1e293b; line-height:1.5; }}
   nav.sidebar a {{
     display:flex; align-items:baseline; gap:8px;
-    padding:8px 10px; margin:3px 0; border-radius:7px;
-    color:#cbd5e1; text-decoration:none; font-size:0.84rem; font-weight:500;
+    padding:7px 10px; margin:2px 0; border-radius:7px;
+    color:#cbd5e1; text-decoration:none; font-size:0.83rem; font-weight:500;
     transition:background 0.15s, color 0.15s;
   }}
   nav.sidebar a:hover {{ background:#1e293b; color:#ffffff; }}
   nav.sidebar a.active {{ background:#1d4ed8; color:#ffffff; font-weight:700; }}
   nav.sidebar a .num {{ font-size:0.72rem; opacity:0.75; font-weight:700; min-width:16px; }}
-  nav.sidebar .legend {{ margin-top:20px; padding-top:14px; border-top:1px solid #1e293b; font-size:0.74rem; color:#94a3b8; }}
+  nav.sidebar .legend {{ margin-top:18px; padding-top:14px; border-top:1px solid #1e293b; font-size:0.74rem; color:#94a3b8; }}
   nav.sidebar .legend-item {{ display:flex; align-items:center; gap:7px; margin:5px 0; }}
   nav.sidebar .dot {{ width:9px; height:9px; border-radius:50%; display:inline-block; }}
-  nav.sidebar .tip {{ margin-top:16px; padding:9px 10px; border-radius:7px; background:#1e293b; font-size:0.73rem; color:#cbd5e1; }}
+  nav.sidebar .tip {{ margin-top:14px; padding:9px 10px; border-radius:7px; background:#1e293b; font-size:0.73rem; color:#cbd5e1; }}
 
   main {{ flex:1; min-width:0; max-width:1180px; padding:26px 34px 72px; margin:0 auto; }}
   @media (max-width:1020px) {{
@@ -282,24 +325,24 @@ def build_html() -> str:
 
   /* Header & Status Pills */
   header {{
-    border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:20px;
+    border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:22px;
     display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;
   }}
   header h1 {{ margin:0; font-size:1.68rem; letter-spacing:-0.02em; }}
   header .sub {{ color:var(--muted); font-size:0.87rem; margin-top:4px; }}
-  .pill-verdict {{ display:inline-block; padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; background:#fef3c7; color:var(--warn); border:1px solid #fcd34d; }}
+  .pill-verdict {{ display:inline-block; padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; background:#dcfce7; color:#166534; border:1px solid #86efac; }}
   .pill-done {{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; background:#dcfce7; color:#166534; white-space:nowrap; }}
   .pill-pending {{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; white-space:nowrap; }}
   .pill-planned {{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; background:#e0e7ff; color:#3730a3; white-space:nowrap; }}
   .pill-warn {{ display:inline-block; padding:1px 6px; border-radius:4px; font-size:0.74rem; font-weight:700; background:#fee2e2; color:#991b1b; }}
 
   /* Sections & Takeaways */
-  section {{ scroll-margin-top:22px; margin-bottom:40px; }}
-  h2 {{ font-size:1.30rem; margin:0 0 10px; padding-bottom:7px; border-bottom:2px solid var(--line); display:flex; align-items:center; gap:9px; }}
+  section {{ scroll-margin-top:22px; margin-bottom:44px; }}
+  h2 {{ font-size:1.30rem; margin:0 0 11px; padding-bottom:7px; border-bottom:2px solid var(--line); display:flex; align-items:center; gap:9px; }}
   h2 .sec-num {{ background:var(--ink); color:#fff; font-size:0.78rem; font-weight:800; padding:2px 8px; border-radius:6px; }}
-  h3 {{ font-size:1.02rem; margin:20px 0 8px; color:var(--ink); }}
+  h3 {{ font-size:1.02rem; margin:22px 0 8px; color:var(--ink); }}
   .takeaway {{ background:#eff6ff; border-left:4px solid var(--ta); padding:11px 15px; border-radius:0 8px 8px 0; font-size:0.92rem; margin:0 0 16px; color:#1e293b; }}
-  .callout {{ background:#fffbeb; border-left:4px solid #d97706; padding:12px 16px; border-radius:0 8px 8px 0; font-size:0.87rem; margin:14px 0; }}
+  .callout {{ background:#fffbeb; border-left:4px solid #d97706; padding:12px 16px; border-radius:0 8px 8px 0; font-size:0.86rem; margin:14px 0; }}
   .callout.g {{ background:#ecfdf5; border-left-color:#059669; }}
   .muted {{ color:var(--muted); font-size:0.84em; }}
 
@@ -307,19 +350,23 @@ def build_html() -> str:
   .badge {{ display:inline-block; padding:2px 7px; border-radius:5px; font-size:0.72rem; font-weight:700; white-space:nowrap; }}
   .b-ta {{ background:#dbeafe; color:#1e40af; }}
   .b-amdh {{ background:#d1fae5; color:#065f46; }}
+  .b-fad {{ background:#cffafe; color:#155e75; }}
   .b-adh {{ background:#ede9fe; color:#5b21b6; }}
   .b-neg {{ background:#f1f5f9; color:#475569; }}
 
   /* Cards & Grids */
   .kpi-grid {{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0 16px; }}
+  .kpi-grid-3 {{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0 16px; }}
+  .card-grid-3 {{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:12px 0 18px; }}
   .card-grid-2 {{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:12px 0 18px; }}
-  @media (max-width:860px) {{ .kpi-grid, .card-grid-2 {{ grid-template-columns:1fr; }} }}
+  @media (max-width:920px) {{ .kpi-grid, .kpi-grid-3, .card-grid-3, .card-grid-2 {{ grid-template-columns:1fr; }} }}
   .kpi, .card {{ background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:13px 15px; border-top:3px solid var(--ta); }}
   .kpi.g, .card.g {{ border-top-color:var(--amdh); }}
   .kpi.p, .card.p {{ border-top-color:var(--sdr); }}
   .kpi.o, .card.o {{ border-top-color:var(--mdr); }}
+  .kpi.c, .card.c {{ border-top-color:var(--fad); }}
   .kpi .k {{ font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); font-weight:700; }}
-  .kpi .v {{ font-size:1.14rem; font-weight:800; margin:4px 0; }}
+  .kpi .v {{ font-size:1.12rem; font-weight:800; margin:4px 0; }}
   .kpi .d {{ font-size:0.79rem; color:var(--muted); }}
   .card h4 {{ margin:0 0 6px; font-size:0.95rem; }}
   .card p, .card ul {{ margin:4px 0; font-size:0.85rem; color:#334155; }}
@@ -372,19 +419,21 @@ def build_html() -> str:
 <div class="layout">
 <nav class="sidebar" aria-label="Section Navigation">
   <div class="brand">Nylon Oligomer Co-Design</div>
-  <div class="meta">Unified <code>{ver}</code> · {now}<br/>Boltz-2 + Mol-1: <b>83/83 (100%)</b><br/>300-DPI Self-Contained</div>
+  <div class="meta">Unified <code>{ver}</code> · {now}<br/><b>216 Ensembles · 1,068 Poses</b><br/>Boltz-2 + Mol-1 · 300-DPI Standalone</div>
   <a href="#s1-objective" class="active"><span class="num">01</span> Target Reactions &amp; Goal</a>
   <a href="#s2-routes"><span class="num">02</span> Route Selection</a>
   <a href="#s3-discovery"><span class="num">03</span> Enzyme Classes &amp; Discovery</a>
-  <a href="#s4-workflow"><span class="num">04</span> Pipeline &amp; Candidate Funnel</a>
+  <a href="#s4-workflow"><span class="num">04</span> Pipeline &amp; Native Assemblies</a>
   <a href="#s5-scoring"><span class="num">05</span> Scoring &amp; Consensus Logic</a>
-  <a href="#s6-results"><span class="num">06</span> Results &amp; Visualizations</a>
-  <a href="#s7-status"><span class="num">07</span> Status &amp; Wet-Lab Gates</a>
+  <a href="#s6-results"><span class="num">06</span> Co-Folding Results &amp; 3D</a>
+  <a href="#s7-pharmacophore"><span class="num">07</span> Pharmacophore Co-Design</a>
+  <a href="#s8-status"><span class="num">08</span> Status, Gates &amp; Appendices</a>
 
   <div class="legend">
     <div style="font-weight:700;color:#e2e8f0;margin-bottom:6px;">Color Key</div>
     <div class="legend-item"><span class="dot" style="background:#1d4ed8"></span> Step 1 · ω-TA (PLP)</div>
     <div class="legend-item"><span class="dot" style="background:#059669"></span> Step 1 · AmDH (NAD⁺)</div>
+    <div class="legend-item"><span class="dot" style="background:#0891b2"></span> Step 1 · FAD Oxidase (O₂)</div>
     <div class="legend-item"><span class="dot" style="background:#7c3aed"></span> Step 2 · SDR (NADPH/Mg²⁺)</div>
     <div class="legend-item"><span class="dot" style="background:#d97706"></span> Step 2 · MDR (NADH/Zn²⁺)</div>
   </div>
@@ -395,47 +444,79 @@ def build_html() -> str:
 <header>
   <div>
     <h1>Inverse Nylon Oligomer Cascade (<code>−NH₃⁺ ⇌ −OH</code>)</h1>
-    <div class="sub">Unified Dual-Model Co-Design Report (Boltz-2 + Mol-1 · <code>{ver}</code>, clash &lt;{cut} Å) · {now}</div>
+    <div class="sub">Unified Dual-Model Co-Design &amp; Pharmacophore Report (Boltz-2 + Mol-1 · <code>{ver}</code>, clash &lt;{cut} Å) · {now}</div>
   </div>
-  <div><span class="pill-verdict">VERDICT: CONDITIONAL GO (Purified PA55_CG Screen + ChnD/ArChnD Tetramer Arm)</span></div>
+  <div><span class="pill-verdict">ALL 3 ROUTES COVERED · READY FOR WAVE-1 PURIFIED SCREEN</span></div>
 </header>
 
+<!-- ====================================================================== -->
 <!-- 1. TARGET REACTIONS & OBJECTIVE -->
+<!-- ====================================================================== -->
 <section id="s1-objective">
-  <h2><span class="sec-num">1</span> Target Reactions &amp; Objective</h2>
+  <h2><span class="sec-num">1</span> Target Reactions &amp; Executive Overview</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> Converting the terminal primary amine of a nylon oligomer into a terminal alcohol (<code>R–CH₂–NH₃⁺ ⇌ R–CHO ⇌ R–CH₂–OH</code>) creates ω-hydroxy acid monomers for <b>sequence-controlled poly(ester amide)s (PEAs)</b> — the exact inverse of Valentino et al. (<i>Green Chem.</i> 2025).
+    <b>Takeaway:</b> Converting the terminal primary amine of a nylon oligomer into a terminal alcohol (<code>R–CH₂–NH₃⁺ ⇌ R–CHO ⇌ R–CH₂–OH</code>) creates ω-hydroxy acid monomers for <b>sequence-controlled poly(ester amide)s (PEAs)</b> — the exact inverse of Valentino et al. (<i>Green Chem.</i> 2025). Every route now has <b>Tier 1 dual-model consensus hits</b> for both Step 1 and Step 2.
   </div>
 
   <div class="kpi-grid">
     <div class="kpi g">
-      <div class="k">Dual-Model Coverage (100%)</div>
-      <div class="v">83 / 83 Complexes</div>
-      <div class="d">67 main + 16 Step 1 expansion · 0 failures · 100% input parity</div>
+      <div class="k">Total Co-Folded Corpus</div>
+      <div class="v">216 Ensembles · 1,068 Poses</div>
+      <div class="d">67/67 main + 16/16 expansion + 20/20 ExtAld/Dec-8 probes + 10 v2 PuOs (0 failures)</div>
     </div>
     <div class="kpi">
-      <div class="k">Tier 1 Consensus Hits (Both ≥0.30)</div>
-      <div class="v">{n_t1} Consensus Winners</div>
-      <div class="d">Ahr (MA) · ChnD (CGCG &amp; HHHH) · ArChnD (HHHH) · HtADH (MA)</div>
+      <div class="k">Step 1 Tetramer Breakthrough</div>
+      <div class="v">AAC_4UHO WT (10/10 cf)</div>
+      <div class="d">Covalent ExtAld dual-model consensus on PA6_HHHH &amp; PA55_CGCG (+ PjTA Triple 8/10 cf)</div>
     </div>
     <div class="kpi p">
-      <div class="k">Wave 1 · PA55_CG Core</div>
-      <div class="v">OaTA / PjTA × LbADH / HtADH</div>
-      <div class="d">Pan-oligomer HtADH V51Q (0.53–0.71) + LbADH (A4+2×Mg²⁺)</div>
+      <div class="k">Step 2 Tier 1 Consensus</div>
+      <div class="v">{n_t1} Consensus Winners</div>
+      <div class="d">ChnD_WT (CGCG &amp; HHHH) · ArChnD_WT (HHHH) · Ahr_WT (MA) · HtADH (MA) + pan-oligomer V51Q</div>
     </div>
-    <div class="kpi o">
-      <div class="k">Step 1 Tetramer Breakthrough</div>
-      <div class="v">PjTA Z3 (0.20) · AAC_4UHO (0.16)</div>
-      <div class="d">Zone 3 polar track (L164Q/F86Y) &amp; nylon-12 ω-TA break 0.00</div>
+    <div class="kpi c">
+      <div class="k">Active-Site Pharmacophore</div>
+      <div class="v">99.53% Valid · 12.4× Sep.</div>
+      <div class="d">Protein + cofactors + metals at 107.6 poses/s; pinpoints RePuO L206Q/N</div>
     </div>
   </div>
 </section>
 
+<!-- ====================================================================== -->
 <!-- 2. ROUTE SELECTION -->
+<!-- ====================================================================== -->
 <section id="s2-routes">
-  <h2><span class="sec-num">2</span> Route Selection</h2>
+  <h2><span class="sec-num">2</span> Route Selection &amp; Cascade Architectures</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> <b>Route 1 (<code>PA55_CG</code> diad → <code>HO-CG</code> → ligate)</b> is Wave-1 ready across both steps; <b>Routes 2 (<code>PA55_CGCG</code>) &amp; 3 (<code>PA6_HHHH</code>)</b> have multiple Tier 1 Consensus Step 2 enzymes while Step 1 is the central engineering focus.
+    <b>Takeaway:</b> <b>Route 1 (<code>PA55_CG</code> diad → <code>HO-CG</code> → ligate)</b> remains the lowest-risk, highest-solubility Wave-1 screen, while <b>Routes 2 (<code>PA55_CGCG</code>) &amp; 3 (<code>PA6_HHHH</code>)</b> now also have dual-model Tier 1 consensus coverage for both steps (Step 1 via covalent ExtAld <code>AAC_4UHO</code> WT / <code>PjTA</code> Triple; Step 2 via <code>ChnD_WT</code> / <code>ArChnD_WT</code> / <code>HtADH W49R/V51Q</code>).
+  </div>
+
+  <div class="card-grid-3">
+    <div class="card">
+      <h4>Route 1 (Wave 1 Primary): <code>PA55_CG</code> Diad</h4>
+      <p><b>Substrate:</b> C5 cadaverine + C5 glutarate (210 Da, 1 internal amide).</p>
+      <ul>
+        <li>Convert half of <code>CG</code> to <code>HO-CG</code>, then ligate with unmodified <code>CG</code> → <code>HO-CGCG</code>.</li>
+        <li><b>Step 1:</b> <code>OaTA_WT</code>, <code>PjTA W58A</code> (ExtAld 5/5 cf), <code>LE-AmDH +M329A/V156A</code> (&lt;3.8 Å in both models).</li>
+        <li><b>Step 2:</b> <code>HtADH W49R/V51Q</code> (5/5 cf), <code>LbADH_WT</code> (Mg²⁺ tetramer).</li>
+      </ul>
+    </div>
+    <div class="card o">
+      <h4>Route 2 (Direct): <code>PA55_CGCG</code> Tetrad</h4>
+      <p><b>Substrate:</b> C5+C5 tetrad (402 Da, 3 internal amides; eliminates ligation).</p>
+      <ul>
+        <li><b>Step 1 (Solved via ExtAld):</b> <code>AAC_4UHO</code> WT (<code>0.60 / 1.00</code>, <b>8/10 cf</b>) &amp; <code>PjTA W58A/L164Q/F86Y</code> (<code>0.60 / 1.00</code>, <b>8/10 cf</b>).</li>
+        <li><b>Step 2 (Tier 1):</b> <code>ChnD_WT</code> (<code>0.48 / 0.69</code>) &amp; <code>HtADH W49R/V51Q</code> (<code>0.71 / 0.29</code>).</li>
+      </ul>
+    </div>
+    <div class="card p">
+      <h4>Route 3 (Upcycling): <code>PA6_HHHH</code> Tetramer</h4>
+      <p><b>Substrate:</b> 4× 6-aminohexanoate from PA6 hydrolysis (471 Da, 3 amides).</p>
+      <ul>
+        <li><b>Step 1 (Solved via ExtAld):</b> <code>AAC_4UHO</code> WT (<code>1.00 / 1.00</code>, <b>10/10 cf</b>, 2.96–3.01 Å); non-trapping FAD backup <code>RePuO_B0F9F6</code> (HEAD-IN, 3.42 Å).</li>
+        <li><b>Step 2 (Tier 1):</b> <code>ChnD_WT</code> (<code>0.52 / 0.37</code>), <code>ArChnD_WT</code> (<code>0.55 / 0.32</code>), <code>Ahr_WT</code> (M1 <code>0.63</code>).</li>
+      </ul>
+    </div>
   </div>
 
   <figure class="fig-card">
@@ -451,39 +532,44 @@ def build_html() -> str:
   </figure>
 </section>
 
+<!-- ====================================================================== -->
 <!-- 3. RELEVANT ENZYME CLASSES & CANDIDATE DISCOVERY -->
+<!-- ====================================================================== -->
 <section id="s3-discovery">
   <h2><span class="sec-num">3</span> Relevant Enzyme Classes &amp; Candidate Discovery</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> Combining 3M-token autonomous literature mining (<b>Track B</b>, ~50% Step 2 hit yield; surfaced <code>LbADH</code>, <code>ChnD</code>, <code>ArChnD</code>, <code>OaTA</code>, and <code>LysEDH</code> EC 1.4.1.15) with a &lt;40%-ID PDB fold screen (<b>Track A</b>, 40% yield; surfaced <code>Ahr_WT</code> &amp; <code>AAC_4UHO</code>) eliminates memory bias.
+    <b>Takeaway:</b> Combining 3M-token autonomous literature mining (<b>Track B</b>, ~50% Step 2 hit yield; surfaced <code>LbADH</code>, <code>ChnD</code>, <code>ArChnD</code>, <code>OaTA</code>, <code>LysEDH</code> EC 1.4.1.15, and 9 bottleneck-guided Step 1 Putrescine Oxidases) with a &lt;40%-ID PDB fold screen (<b>Track A</b>; surfaced <code>Ahr_WT</code> &amp; <code>AAC_4UHO</code>) eliminates memory bias.
   </div>
 
   <div class="card-grid-2">
     <div class="card">
       <h4>Step 1 Classes (<code>R–CH₂–NH₃⁺ ⇌ R–CHO</code>)</h4>
       <ul>
-        <li><span class="badge b-ta">Class-III ω-TA (Fold I)</span> Open obligate homodimers (<code>OaTA_WT</code>, <code>PjTA W58A</code>, nylon-12 <code>AAC_4UHO</code>, Zone 3 redesigns).</li>
-        <li><span class="badge b-amdh">LysEDH-AmDH (EC 1.4.1.15)</span> NAD⁺-dependent, redox-closed with NADH-ADH (<code>LE-AmDH-v11 + M329A/V156A</code>).</li>
-        <li><span class="badge b-neg">Ruled Out Folds</span> Canonical AmDHs (<code>Ch1+</code>, <code>Cfus</code>, <code>AmDH4</code>: ≤0.002), Fold-Type IV TAs (<code>ATA-117</code>: 0.00), putrescine oxidase (15.7 Å).</li>
+        <li><span class="badge b-ta">Class-III ω-TA (Fold I)</span> Open obligate homodimers — <code>OaTA_WT</code>, <code>PjTA W58A</code>, wild-type nylon-12 <b><code>AAC_4UHO</code></b>, and Zone 3 redesign <b><code>PjTA W58A/L164Q/F86Y</code></b>.</li>
+        <li><span class="badge b-amdh">LysEDH-AmDH (EC 1.4.1.15)</span> NAD⁺-dependent, redox-closed with NADH-ADH (<code>LE-AmDH-v11 + M329A/V156A</code> — only pre-reaction Step 1 hit &lt;3.8 Å in both models).</li>
+        <li><span class="badge b-fad">FAD Putrescine Oxidases (EC 1.4.3.10)</span> Irreversible O₂-driven backup eliminating the pyruvate-pocket −COO⁻ trap: <b><code>RePuO_B0F9F6</code></b> (HEAD-IN, 3.42 Å) + 8 v2 orthologs from bottleneck-guided <code>Enzyme_agent</code>.</li>
+        <li><span class="badge b-neg">Ruled Out Folds</span> Canonical AmDHs (<code>Ch1+</code>, <code>Cfus</code>, <code>AmDH4</code>: ≤0.002), Fold-Type IV TAs (<code>ATA-117</code>: 0.00).</li>
       </ul>
     </div>
     <div class="card p">
       <h4>Step 2 Classes (<code>R–CHO ⇌ R–CH₂–OH</code>)</h4>
       <ul>
         <li><span class="badge b-adh">Mg²⁺ / Metal-Free SDR</span> Canonical Ser/Tyr/Lys triad (<code>LbADH_WT</code> NADPH+Mg²⁺, <code>GkSDR287_WT</code> NADH).</li>
-        <li><span class="badge" style="background:#fef3c7;color:#92400e">Zn²⁺-Dependent MDR ADH</span> Catalytic+structural Zn²⁺ NADH reductases (<b>Tier 1 hits <code>ChnD_WT</code>, <code>ArChnD_WT</code>, <code>HtADH</code></b>).</li>
-        <li><span class="badge" style="background:#cffafe;color:#155e75">Group III Fe/Zn-ADH</span> <b>Tier 1 hit <code>Ahr_WT</code></b> (NADPH; strong on MA &amp; strong on tetramers in Mol-1).</li>
+        <li><span class="badge" style="background:#fef3c7;color:#92400e">Zn²⁺-Dependent MDR ADH</span> Catalytic+structural Zn²⁺ NADH reductases — <b>Tier 1 hits <code>ChnD_WT</code>, <code>ArChnD_WT</code>, <code>HtADH</code></b>.</li>
+        <li><span class="badge b-fad">Group III Fe/Zn-ADH</span> <b>Tier 1 hit <code>Ahr_WT</code></b> (NADPH; #1 on PA66_MA and strong on tetramers in Mol-1).</li>
         <li><span class="badge b-neg">Ruled Out Fold</span> TIM-barrel AKRs (<code>0/2</code> sentinels; 18 triaged).</li>
       </ul>
     </div>
   </div>
 </section>
 
-<!-- 4. MODELING WORKFLOW & CANDIDATE FUNNEL -->
+<!-- ====================================================================== -->
+<!-- 4. MODELING WORKFLOW & NATIVE ASSEMBLIES -->
+<!-- ====================================================================== -->
 <section id="s4-workflow">
   <h2><span class="sec-num">4</span> Pipeline, Native Assemblies &amp; Candidate Funnel</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> All <b>83 complexes</b> (67 main + 16 Step 1 expansion) were co-folded in <b>both Boltz-2 and Mol-1-constraint</b> with 100% verified input parity (exact native assemblies, oxidation states, charges, and ColabFold MSAs).
+    <b>Takeaway:</b> All core complexes were co-folded in <b>both Boltz-2 and Mol-1-constraint</b> with 100% verified input parity (exact native oligomeric assemblies, covalent PLP aldimines, cofactor oxidation states, catalytic/structural metals, and batched ColabFold MSAs).
   </div>
 
   <figure class="fig-card">
@@ -495,62 +581,77 @@ def build_html() -> str:
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 4 · Quantitative Candidate Funnel &amp; Enzyme-Family Performance (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('fig_funnel_and_families.png')}" alt="Funnel and Enzyme Families"/>
-    <figcaption>814 harvested leads across 16 families narrowed through 326 Boltz-2 holo-complexes and 67 unified pairs into Wave-1 &amp; Tier-1 experimental candidates.</figcaption>
+    <figcaption>814 harvested leads across 16 families narrowed through 326 Boltz-2 holo-complexes and 216 dual-model/expansion ensembles into Wave-1 &amp; Tier-1 experimental candidates.</figcaption>
   </figure>
 
+  <h3>Native Assembly Provenance &amp; Critical Assay Implications</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Scaffold</th><th>PDB Reference</th><th>Solution Functional Unit</th><th>Modeled Holo-Assembly</th><th>Critical Assay / Tag Implication</th></tr></thead>
+      <tbody>
+        <tr><td><code>OaTA</code> / <code>PjTA</code> / <code>AAC_4UHO</code></td><td><code>5GHF</code>, <code>6TB1</code>, <code>4UHO</code></td><td>Obligate homodimer (<code>A2</code>)</td><td><code>A2 + 2×LLP</code> &amp; <code>A2 + 2×ExtAld</code></td><td>Active site spans A–B interface (1,741–2,480 contacts, <code>ipTM 0.92–0.97</code>); standard N-term His-tag.</td></tr>
+        <tr><td><code>LbADH_WT</code></td><td><code>1ZK4</code> (D2 tetramer)</td><td><b>Mg²⁺/Mn²⁺ homotetramer (<code>A4</code>)</b></td><td><b><code>A4 + 4×NDP + 2×MG</code></b></td><td><b>CRITICAL:</b> C-term <code>Gln252</code> coordinates structural Mg²⁺ (1.90–1.95 Å). <b>N-term tag ONLY</b> + 1–2 mM Mg²⁺/Mn²⁺!</td></tr>
+        <tr><td><code>HtADH</code> / <code>ChnD</code> / <code>ArChnD</code></td><td><code>1RJW</code>, <code>C0STX5</code></td><td>Homotetramer / dimer (<code>A4</code>/<code>A2</code>)</td><td>Catalytic dimer <code>A2 + 2×NAI + 4×ZN</code></td><td>Tetrahedral catalytic + structural Zn²⁺ (2.00–2.34 Å, <code>ipTM 0.91–0.97</code>); <code>HtADH</code> matches Josh's in-house plasmid.</td></tr>
+        <tr><td><code>LE-AmDH-v11</code> / <code>Ch1+</code></td><td><code>6G1H</code> / <code>1BW9</code></td><td>Homodimer (<code>A2</code>)</td><td>Matched homodimer <code>A2 + 2×NAD</code></td><td>Strictly assembly-matched dimers; NAD⁺ redox-closed with Step 2 NADH-ADHs.</td></tr>
+        <tr><td><code>RePuO_B0F9F6</code> / v2 PuOs</td><td><code>2YG3</code>-like</td><td>Homodimer (<code>A2</code>)</td><td><code>A2 + 2×FAD</code></td><td>Irreversible O₂-driven amine oxidation (add catalase to scavenge H₂O₂); zero pyruvate-pocket trap.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <div class="callout g">
-    <b>Programmatic Structural &amp; Input Parity QC (83/83 Verified):</b>
-    (1) <b>Zero input mismatches</b> between Boltz-2 YAMLs and Mol-1 JSONs across all 83 complexes (sequences, oligomeric counts, <code>PTM:LLP</code>, <code>NAD/NAI/NDP/FAD</code> oxidation states, <code>ZN/MG</code>, and achiral substrate charges).
-    (2) Co-folded interface audit confirms obligate cross-subunit active sites in all ω-TAs (1,741–2,480 A–B contacts, <code>ipTM 0.92–0.97</code>), tight catalytic dimers in core Zn-MDRs (468–708 contacts, <code>ipTM 0.91–0.97</code>, tetrahedral Zn²⁺ 2.00–2.34 Å), and native <code>LbADH_WT</code> <code>A4+4×NDP+2×Mg²⁺</code> coordination (1.90–1.95 Å).
-    (3) Flagged distorted interfaces (<code>ipTM 0.31–0.35</code>) in 4 non-selected Batch-12 mutants and compressed Zn²⁺ (1.62 Å) in <code>ADHA Y54S/A273R</code> (consistent with its 0.00 Mol-1 drop).
+    <b>Programmatic Structural &amp; Input Parity QC:</b> Verified <b>zero input mismatches</b> between Boltz-2 YAMLs and Mol-1 JSONs across all dual-model complexes (sequences, oligomer counts, <code>PTM:LLP</code>, <code>NAD/NAI/NDP/FAD</code> oxidation states, <code>ZN/MG</code>, and substrate protonation states), while flagging compressed Zn²⁺ (1.62 Å) in <code>ADHA Y54S/A273R</code> (consistent with its 0.00 Mol-1 drop).
   </div>
 </section>
 
-<!-- 5. SCORING & CONSENSUS LOGIC -->
+<!-- ====================================================================== -->
+<!-- 5. SCORING, CONSENSUS & SAMPLING LOGIC -->
+<!-- ====================================================================== -->
 <section id="s5-scoring">
-  <h2><span class="sec-num">5</span> Scoring &amp; Dual-Model Consensus Logic</h2>
+  <h2><span class="sec-num">5</span> Scoring, Dual-Model Consensus &amp; Sampling Policy</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> Every Boltz-2 and Mol-1 pose is scored by one versioned, clash-aware equation (<code>{ver}</code>, heavy-atom overlap &lt;{cut} Å zeroed, full <code>n</code> denominator), and candidates are tiered jointly across both models (<b>Tier 1 = Both CF ≥ 0.30</b>).
+    <b>Takeaway:</b> Every pose is scored by one versioned, clash-aware continuous equation (<code>{ver}</code>, heavy-atom overlap &lt;{cut} Å zeroed, full <code>n</code> denominator) without artificial binding constraints, validated retrospectively on Valentino et al. (<i>Green Chem.</i> 2025; <b>ρ = +0.84, p = 0.0043</b> vs. flat <code>ligand_ipTM</code> ρ = −0.11).
   </div>
 
   <div class="card-grid-2">
     <div class="card">
-      <h4>Unified v2.0 Equations (No Uncalibrated Multiplication)</h4>
+      <h4>Unified v2.0 Continuous Geometry Equations</h4>
       <div class="eq-box">
         <b>Hydride (AmDH / ADH):</b><br/>
-        p_NAC = exp(-0.5·(max(0, d−3.5)/0.5)²) · exp(-0.5·((θ−107°)/18°)²)<br/><br/>
+        S_NAC = exp(-0.5·(max(0, d−3.5)/0.5)²) · exp(-0.5·((θ−107°)/18°)²)<br/><br/>
         <b>Transaminase (ω-TA):</b><br/>
-        p_NAC = exp(-0.5·(max(0, d−3.2)/0.6)²)  [0 if not head-first]
+        S_NAC = exp(-0.5·(max(0, d−3.2)/0.6)²)  [0 if not head-first]
       </div>
-      <p><b>QC &amp; Validation:</b> <b>{n_qc_ok}/{n_poses}</b> poses QC-OK, <b>{n_cf_poses}/{n_poses}</b> clash-free. Retrospective benchmark (Valentino et al., <i>Green Chem.</i> 2025): <b>ρ = +0.84, p = 0.0043</b> on 9 Ch1-AmDH variants vs. flat <code>ligand_ipTM</code> (ρ = −0.11).</p>
+      <p><b>QC Stats (Main Panel):</b> <b>{n_qc_ok}/{n_poses}</b> poses QC-OK, <b>{n_cf_poses}/{n_poses}</b> clash-free. <b>Methodological Rule:</b> Never use artificial contact/pocket constraints to force a substrate into an active site — co-folding must test unbiased substrate access.</p>
     </div>
     <div class="card g">
-      <h4>3-Tier Joint Boltz-2 × Mol-1 Consensus Rule</h4>
+      <h4>3-Tier Joint Consensus &amp; Multi-Seed Sampling Policy</h4>
       <ul>
-        <li><span class="pill-done">Tier 1 · Consensus Hit</span> <b>CF ≥ 0.30 in BOTH models</b> ({n_t1}/67) — highest-confidence experimental bets.</li>
-        <li><span class="pill-pending">Tier 2 · Divergent</span> <b>CF ≥ 0.30 in one model only</b> ({n_t2}/67) — flags single-model drift (<code>ADHA</code>, <code>LE+Y238A</code>) or competing traps (<code>OaTA</code> empty pyruvate pocket).</li>
-        <li><span class="badge b-neg">Tier 3 · Consensus Neg</span> <b>CF &lt; 0.30 in both models</b> ({n_t3}/67) — high-confidence rejects.</li>
+        <li><span class="pill-done">Tier 1 · Consensus Hit</span> <b>CF ≥ 0.30 in BOTH models</b> ({n_t1}/67 main + ExtAld tetramer hits) — highest-confidence bets.</li>
+        <li><span class="pill-pending">Tier 2 · Divergent</span> <b>CF ≥ 0.30 in one model only</b> ({n_t2}/67) — flags single-model drift (<code>ADHA</code>) or empty-pocket traps.</li>
+        <li><span class="badge b-neg">Tier 3 · Consensus Neg</span> <b>CF &lt; 0.30 in both models</b> ({n_t3}/67) — high-confidence rejects (overall ρ = +{rho_all:.3f}, p = {p_all:.4f}).</li>
       </ul>
-      <p class="muted" style="margin-top:6px;">Overall 67/67 Spearman <b>ρ = +{rho_all:.3f} (p = {p_all:.4f})</b> — proving Boltz-2 (higher recall) and Mol-1 (cleaner sterics, stricter precision) are complementary filters.</p>
+      <p style="margin-top:8px;"><b>3-Tier Sampling Budget:</b> <b>N = 5</b> (1×5) WT triage → <b>N = 15</b> (3 disjoint seeds × 5) co-design &amp; pharmacophore engineering → <b>N = 25–50</b> (5×5–10) final pre-ordering.</p>
     </div>
   </div>
 </section>
 
-<!-- 6. MODELING RESULTS & INTUITIVE VISUALIZATIONS -->
+<!-- ====================================================================== -->
+<!-- 6. MODELING RESULTS & DUAL-MODEL CONSENSUS -->
+<!-- ====================================================================== -->
 <section id="s6-results">
-  <h2><span class="sec-num">6</span> Modeling Results &amp; Intuitive Visualizations</h2>
+  <h2><span class="sec-num">6</span> Co-Folding Results &amp; Dual-Model Consensus</h2>
   <div class="takeaway">
-    <b>Takeaway:</b> Every route now has <b>Tier 1 dual-model consensus hits for BOTH Step 1 and Step 2</b>: wild-type nylon-12 ω-TA <b><code>AAC_4UHO</code></b> (<b>10/10 cf</b> on <code>PA6_HHHH</code>, <b>8/10 cf</b> on <code>PA55_CGCG</code> as covalent external aldimine) and <b><code>PjTA W58A/L164Q/F86Y</code></b> (<b>8/10 cf</b> on <code>PA55_CGCG</code>) anchor Step 1 on tetramers, while <b>5 Tier 1 Step 2 Consensus Hits</b> (led by <code>ChnD_WT</code> across BOTH tetramers, <code>ArChnD_WT</code>, <code>Ahr_WT</code>, and <code>HtADH</code>) anchor Step 2.
+    <b>Takeaway:</b> Every route now has <b>Tier 1 dual-model consensus hits for BOTH Step 1 and Step 2</b>: wild-type nylon-12 ω-TA <b><code>AAC_4UHO</code></b> (<b>10/10 cf</b> on <code>PA6_HHHH</code>, <b>8/10 cf</b> on <code>PA55_CGCG</code> as covalent ExtAld) and <b><code>PjTA W58A/L164Q/F86Y</code></b> (<b>8/10 cf</b> on <code>PA55_CGCG</code>) anchor Step 1 on tetramers, while <b><code>ChnD_WT</code></b> (both tetramers), <b><code>ArChnD_WT</code></b>, <b><code>Ahr_WT</code></b>, and <b><code>HtADH W49R/V51Q</code></b> anchor Step 2.
   </div>
 
   <figure class="fig-card">
-    <div class="fig-title"><span>Fig. 5 · Executive Summary: Top Candidates Across Josh's Three Routes (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
+    <div class="fig-title"><span>Fig. 5 · Executive Summary: Top Candidates Across All Three Routes (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('fig0_three_routes_top_candidates.png')}" alt="Three Routes Overview"/>
-    <figcaption>One-glance comparison of Route 1 (<code>PA55_CG</code>), Route 2 (<code>PA55_CGCG</code>), and Route 3 (<code>PA6_HHHH</code>) under <code>{ver}</code>.</figcaption>
+    <figcaption>One-glance comparison of Route 1 (<code>PA55_CG</code>), Route 2 (<code>PA55_CGCG</code>), and Route 3 (<code>PA6_HHHH</code>) under <code>{ver}</code>, showing dual-model coverage for both steps across all three routes.</figcaption>
   </figure>
 
   <figure class="fig-card">
-    <div class="fig-title"><span>Fig. 6 · Chain-Length Co-Design: C5+C5 (PA55) vs. C6+C6 (PA66) Matrix (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
+    <div class="fig-title"><span>Fig. 6 · Chain-Length Co-Design: C5+C5 (PA55) vs. C6+C6 (PA66) Molecular-Ruler Matrix (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('fig1_fair_route_matrix.png')}" alt="C5 vs C6 Matrix"/>
     <figcaption>Exposes the ~2.5 Å molecular-ruler shift: <code>HtADH W49R/V51Q</code> stays 100% clash-free across all 4 PA55/PA66 substrates (0.53–0.71), and <code>LE+M329A/V156A</code> beats <code>Y238A</code> by 4.3× on C5 <code>PA55_CG</code>.</figcaption>
   </figure>
@@ -558,10 +659,10 @@ def build_html() -> str:
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 7 · Complete 67/67 Joint Boltz-2 × Mol-1-constraint Concordance (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('fig_boltz2_vs_mol1.png')}" alt="Complete 67/67 Joint Concordance"/>
-    <figcaption>All 67 tracked complexes scored identically in both models (<code>0</code> failures, <code>83/83</code> input parity). Top-right green quadrant highlights all <b>5 Tier 1 Consensus Hits</b>; Mol-1 catches <code>ADHA</code> &amp; <code>LE+Y238A</code> drift and shows 0/20 LLP steric clashes.</figcaption>
+    <figcaption>All 67 main complexes scored identically in both models (<code>0</code> failures). Top-right green quadrant highlights all <b>5 Step-2 Tier 1 Consensus Hits</b>; Mol-1 catches <code>ADHA</code> &amp; <code>LE+Y238A</code> drift and confirms 0/20 LLP steric clashes.</figcaption>
   </figure>
 
-  <h3>Top-Candidate Dual-Model Comparison Table</h3>
+  <h3>Top-Candidate Dual-Model Comparison Table (All Three Routes)</h3>
   <div class="tbl-wrap">
     <table>
       <thead>
@@ -572,31 +673,118 @@ def build_html() -> str:
   </div>
 
   <figure class="fig-card">
-    <div class="fig-title"><span>Fig. 8 · Breaking the Step 1 Tetramer Bottleneck: Routes 2 &amp; 3 Expansion &amp; Covalent ExtAld Validation (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
+    <div class="fig-title"><span>Fig. 8 · Cracking the Step 1 Tetramer Bottleneck: Pre-Reaction Trap vs. Covalent ExtAld Consensus (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('step1_tetramer_expansion_breakthrough.png')}" alt="Step 1 Tetramer Breakthrough"/>
-    <figcaption>Dual-model breakthrough (Boltz-2 + Mol-1): Empty-pyruvate-pocket pre-reaction ω-TAs suffer a universal zwitterion <code>−COO⁻</code> inversion trap in Mol-1 (58/60 poses), whereas modeling the true <b>covalent external aldimine (<code>PLP=N–tetramer</code>)</b> proves <b><code>AAC_4UHO</code> WT</b> achieves <b>10/10 clash-free poses</b> on <code>PA6_HHHH</code> (B2 <code>1.000</code> / M1 <code>0.998</code>, <code>2.96–3.01 Å</code>) and <b>8/10 cf</b> on <code>PA55_CGCG</code> (B2 <code>0.600</code> / M1 <code>1.000</code>), and <b><code>PjTA W58A/L164Q/F86Y</code></b> achieves <b>8/10 cf</b> on <code>PA55_CGCG</code> (B2 <code>0.599</code> / M1 <code>0.999</code>). Among non-trapping FAD oxidases, <b><code>RePuO_B0F9F6</code></b> binds <code>HEAD-IN</code> (zero inversion, <code>3.42 Å</code> in B2 / <code>4.64 Å</code> in M1) alongside 5 newly discovered v2 bacterial Putrescine Oxidases.</figcaption>
-  </figure>
-
-  <figure class="fig-card">
-    <div class="fig-title"><span>Fig. 9 · Systematic NAC-Engineering Playbook: Six General Mutation Categories (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('nac_mutation_framework_6categories.png')}" alt="6-Category Mutation Framework"/>
-    <figcaption>Generalizable framework distilled from our empirical hits and failures across PjTA, OaTA, LE-AmDH, HtADH, LbADH, and ADHA — mapping structural diagnostics to chemistry-reasoned mutations across Zones 1–4.</figcaption>
-  </figure>
-
-  <figure class="fig-card">
-    <div class="fig-title"><span>Fig. 10 · Active-Site–Substrate Pharmacophore Modality Matching (216 Ensembles · 1,068 Poses · 300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('pharmacophore_codesign_map.png')}" alt="Pharmacophore Co-Design Map"/>
-    <figcaption>Generalizable 3D pharmacophore profiling (<code>codesign/pharmacophore.py</code> + <code>codesign/pocket_pharmacophore.py</code>, <b>99.53%</b> strict 6-invariant validity across 1,068 poses, <b>100.0%</b> on Mol-1, <code>107.6 poses/s</code>): captures protein sidechains, backbone, cofactors (<b>1,061</b> direct matches across <code>NAD/NAI/NDP/FAD/LLP</code>), and metals (<b>253</b> catalytic <code>Zn²⁺/Mg²⁺</code> locks). High-<i>S</i><sub>NAC</sub> hits separate from failed poses by <b>12.4×</b> on Zone 1–2 trap score (<code>0.029</code> vs. <code>0.360</code>), while both Boltz-2 and Mol-1 independently pinpoint <b><code>RePuO L206Q/L206N</code></b> to satisfy buried amide-1 polarity.</figcaption>
+    <figcaption>Empty-pyruvate-pocket pre-reaction ω-TAs suffer a universal zwitterion <code>−COO⁻</code> inversion artifact in Mol-1 (58/60 poses), whereas modeling the committed <b>covalent external aldimine (<code>PLP=N–tetramer</code>)</b> proves <b><code>AAC_4UHO</code> WT</b> achieves <b>10/10 clash-free poses</b> on <code>PA6_HHHH</code> (B2 <code>1.000</code> / M1 <code>0.998</code>, <code>2.96–3.01 Å</code>) and <b>8/10 cf</b> on <code>PA55_CGCG</code>, and <b><code>PjTA W58A/L164Q/F86Y</code></b> achieves <b>8/10 cf</b> on <code>PA55_CGCG</code>. Non-trapping FAD oxidase <b><code>RePuO_B0F9F6</code></b> binds <code>HEAD-IN</code> (3.42 Å B2 / 4.64 Å M1).</figcaption>
   </figure>
 
   <h3>3D Active-Site Local-Contact Gallery (Single-Model Pose Hypotheses · Click to Zoom)</h3>
   <div class="gallery-grid">{gallery_html}</div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 7. ACTIVE-SITE–SUBSTRATE PHARMACOPHORE CO-DESIGN -->
+<!-- ====================================================================== -->
+<section id="s7-pharmacophore">
+  <h2><span class="sec-num">7</span> Active-Site–Substrate Pharmacophore Co-Design</h2>
+  <div class="takeaway">
+    <b>Takeaway:</b> Our generalizable 3D pharmacophore engine (<code>codesign/pharmacophore.py</code> + <code>codesign/pocket_pharmacophore.py</code>) maps protein sidechains, backbone, cofactors, and catalytic metals across all <b>1,068 poses</b> (<b>99.53%</b> valid, <code>107.6 poses/s</code>), separating high-<i>S</i><sub>NAC</sub> hits from trapped poses by <b>12.4×</b> and guiding falsifiable Round-1 mutations without hardcoded rules.
+  </div>
+
+  <div class="kpi-grid-3">
+    <div class="kpi g">
+      <div class="k">Strict 6-Invariant Validity</div>
+      <div class="v">99.53% (1,068 Poses)</div>
+      <div class="d">100.0% valid on Mol-1 · 17/17 unit tests passing · 9.9 s full-corpus runtime</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Cofactor &amp; Metal Recognition</div>
+      <div class="v">1,061 Cofactor · 253 Metal</div>
+      <div class="d">Cofactors (NAD/NAI/NDP/FAD/LLP) + Zn²⁺/Mg²⁺ contribute more direct matches than backbone (1,019)</div>
+    </div>
+    <div class="kpi o">
+      <div class="k">Zone 1–2 Trap Separation</div>
+      <div class="v">12.4× (0.029 vs. 0.360)</div>
+      <div class="d">Every Tier 1 hit has Zone 1–2 Trap = 0.00 + 5/5 catalytic lock; both models pinpoint RePuO L206Q/N</div>
+    </div>
+  </div>
+
+  <div class="card-grid-2">
+    <div class="card">
+      <h4>Stage 1 — Discovery (WT Homolog Screening)</h4>
+      <ul>
+        <li>Rank WT homologs on <b>Immutable-Core Compatibility</b> (<code>IMMUTABLE_CATALYTIC</code> + <code>IMMUTABLE_BACKBONE</code> tunnel openness) and <b>Designable-Gap Ratio</b> (mismatches isolated to <code>DESIGNABLE_SIDECHAIN</code> nodes).</li>
+        <li>Open tunnels (<code>RePuO_B0F9F6</code>, <code>AAC_4UHO</code>, <code>ChnD_WT</code>) are engineering-ready; closed backbone cavities cannot be fixed by point mutations.</li>
+      </ul>
+    </div>
+    <div class="card c">
+      <h4>Stage 2 — Reasoning-Driven Co-Design Loop</h4>
+      <ul>
+        <li>Jointly maximize <b>continuous <i>S</i><sub>NAC</sub>(<i>d</i>, θ)</b> AND <b>Differential Modality Match</b> (Zone 1–3 productive buried match minus Zone 1–2 trap mismatch).</li>
+        <li>Map modality diffs by zone: negative design for traps (<code>W58A</code>), isosteric polar swaps for unsatisfied buried amides (<code>L206Q/N</code>, <code>L164Q</code>, <code>V51Q</code>), or substrate co-design levers when mismatches hit immutable backbone/cofactor nodes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="fig-card">
+    <div class="fig-title"><span>Fig. 9 · Active-Site–Substrate Pharmacophore Complementarity &amp; WT Baselines (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
+    <img class="zoomable" src="{img_uri('pharmacophore_codesign_map.png')}" alt="Pharmacophore Co-Design Map"/>
+    <figcaption>Auto-generated by <code>codesign/pharmacophore_viz.py</code> (generalizable to any enzyme–substrate pair). Panel A: RDKit 2D PA6_HHHH pharmacophore with positive-design (<code>RePuO L206Q/N</code>) and negative-design (<code>SpuC R417Q/W63F</code>) callouts. Panel B: Explicit WT baselines alongside engineered <code>HtADH W49R/V51Q</code>, showing amide C=O HBA rising <code>0% → 33%</code> and N–H HBD rising <code>0% → 20%</code> to match native Tier 1 <code>ChnD_WT</code>.</figcaption>
+  </figure>
+
+  <figure class="fig-card">
+    <div class="fig-title"><span>Fig. 10 · Systematic NAC-Engineering Playbook: Six General Mutation Categories (300 DPI)</span><span class="zoom-hint">click to zoom</span></div>
+    <img class="zoomable" src="{img_uri('nac_mutation_framework_6categories.png')}" alt="6-Category Mutation Framework"/>
+    <figcaption>Generalizable framework distilled from empirical hits and failures across PjTA, OaTA, LE-AmDH, HtADH, LbADH, and ADHA — mapping structural diagnostics to chemistry-reasoned mutations across Zones 1–4.</figcaption>
+  </figure>
+</section>
+
+<!-- ====================================================================== -->
+<!-- 8. COMPLETION STATUS, WET-LAB GATES & APPENDICES -->
+<!-- ====================================================================== -->
+<section id="s8-status">
+  <h2><span class="sec-num">8</span> Completion Status, Wet-Lab Gates &amp; Data Appendices</h2>
+  <div class="takeaway">
+    <b>Takeaway:</b> All launched computational workstreams are <b>100% complete (0 pending, 0 failed)</b> across <b>216 ensembles (1,068 poses)</b>, the bottleneck-guided <code>Enzyme_agent</code> Step 1 run, and the 3D pharmacophore engine. Ready for Gate 0 analytical qualification and Wave-1 construct alignment.
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Status</th><th>Workstream</th><th>Scope</th><th>Key Outcome</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill-done">COMPLETE</span></td><td><b>Main Unified v2.0 Dual-Model Panel</b></td><td>67/67 Boltz-2 + 67/67 Mol-1 (323+ poses)</td><td><b>5 Step-2 Tier 1 Consensus Hits</b> (<code>ChnD</code> ×2, <code>ArChnD</code>, <code>Ahr</code>, <code>HtADH</code>), C5 vs. C6 molecular-ruler map, exact native assemblies.</td></tr>
+        <tr><td><span class="pill-done">COMPLETE</span></td><td><b>Step 1 Tetramer Expansion &amp; ExtAld Probes</b></td><td>16/16 expansion + 20/20 Dec-8/ExtAld probes (Boltz-2 + Mol-1)</td><td>Diagnosed empty-pocket −COO⁻ inversion trap (58/60 Mol-1); proved <b><code>AAC_4UHO</code> WT (10/10 cf)</b> &amp; <b><code>PjTA</code> Triple (8/10 cf)</b> via covalent ExtAld.</td></tr>
+        <tr><td><span class="pill-done">COMPLETE</span></td><td><b>Bottleneck-Guided <code>Enzyme_agent</code> v2</b></td><td>Exit code 0 · 203 false positives rejected · 9 ranked hits</td><td>Surfaced non-trapping bacterial FAD Putrescine Oxidases (5/8 co-folded in Boltz-2, 7/10 HEAD-IN; 3 remaining queued for optional GPU wave).</td></tr>
+        <tr><td><span class="pill-done">COMPLETE</span></td><td><b>Active-Site Pharmacophore Engine</b></td><td>216 ensembles · 1,068 poses · 17/17 tests</td><td><b>99.53%</b> strict validity, <b>12.4×</b> trap separation, generalizable 300-DPI visualizer, dual-model convergence on <code>RePuO L206Q/N</code>.</td></tr>
+        <tr><td><span class="pill-planned">OPTIONAL NEXT</span></td><td><b>Next GPU Wave (N=5 Triage + N=15 Co-Design)</b></td><td>3 remaining v2 PuOs (N=5) + <code>RePuO L206Q/N/K112Q</code> (N=15)</td><td>Finishes 100% v2 PuO coverage and provides first live validation of the pharmacophore co-design loop.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-grid-2">
+    <div class="card o">
+      <h4>Mandatory Experimental Gates (Before Full Order)</h4>
+      <ul>
+        <li><b>Gate 0 (Analytical Qualification):</b> Confirm authentic <code>PA55_CG</code> (216 Da) / <code>PA66_MA</code> (244 Da) amine, aldehyde, and alcohol standards by <b>RT + MS/MS</b> (<code>MA</code> &amp; <code>HH</code> share mass 244 Da); verify aldehyde stability in amine buffer.</li>
+        <li><b>Gate 1 (Isolated Half-Reactions):</b> Test Step 1 (<code>OaTA_WT</code> vs. <code>PjTA W58A</code> + <code>PjTA_WT</code>) and Step 2 (<code>LbADH_WT</code> with <b>1–2 mM Mg²⁺/Mn²⁺ &amp; N-term tag ONLY</b> vs. <code>HtADH W49R/V51Q</code> + <code>ChnD_WT</code>) separately with parent controls, <code>Ch1-AmDH+</code> comparator, and true no-enzyme blank.</li>
+        <li><b>Gate 2 (Coupling &amp; Regeneration):</b> Couple only after isolated steps clear blanks; verify &gt;1 turnover beyond limiting cofactor pool.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Key Decisions for Collaborators</h4>
+      <ul>
+        <li><b>Wave-1 Step 2 NADH arm:</b> Run <code>HtADH W49R/V51Q</code> (in-house plasmid) alongside wild-type <b>Tier 1 Consensus Hit <code>ChnD_WT</code></b> (double tetramer hit) in Wave 1?</li>
+        <li><b>First-wave substrate:</b> Confirm <code>PA55_CG</code> (216 Da) primary + optional <code>PA66_MA</code> (244 Da) comparator to test the molecular-ruler effect.</li>
+        <li><b>Routes 2 &amp; 3 Step 1 arm:</b> Prioritize wild-type nylon-12 ω-TA <b><code>AAC_4UHO</code></b> + <code>PjTA W58A/L164Q/F86Y</code> (PLP + excess pyruvate) vs. irreversible O₂-driven FAD oxidase <b><code>RePuO_B0F9F6</code> (+ <code>L206Q/N</code>)</b>?</li>
+      </ul>
+    </div>
+  </div>
 
   <!-- Interactive Collapsible Data Appendices -->
   <h3 style="margin-top:26px;">Interactive Data Appendices (Progressive Disclosure)</h3>
 
   <details>
-    <summary>Appendix A · Complete 67/67 Joint Boltz-2 × Mol-1 Consensus Table (Filter by Tier / Search / Sort)</summary>
+    <summary>Appendix A · Complete 67/67 Main Joint Boltz-2 × Mol-1 Consensus Table (Filter by Tier / Search / Sort)</summary>
     <div class="filter-bar">
       <input type="text" id="m1-search" placeholder="Filter enzyme or substrate..." oninput="filterM1()"/>
       <button class="filter-btn active" onclick="setTierFilter('ALL', this)">All ({n_m1_done})</button>
@@ -622,11 +810,26 @@ def build_html() -> str:
   </details>
 
   <details>
-    <summary>Appendix B · Step 1 Route 2 &amp; Route 3 Expansion Panel (16/16 Boltz-2 + 16/16 Mol-1 Complete)</summary>
-    <div class="tbl-wrap">
+    <summary>Appendix B · Step 1 Tetramer Expansion, Covalent ExtAld Probes &amp; v2 Putrescine Oxidases (46 Complexes)</summary>
+    <h4>B1 · Dec-8 Step 1 Candidates &amp; Covalent External Aldimine Probes (20/20 Boltz-2 + Mol-1)</h4>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>Candidate (Mech)</th><th>Target</th><th>Boltz-2 (CF / cf / d_min / mode)</th><th>Mol-1 (CF / cf / d_min / mode)</th></tr></thead>
+        <tbody>{dec8_trs}</tbody>
+      </table>
+    </div>
+    <h4 style="margin-top:16px;">B2 · Pre-Reaction Step 1 Route 2 &amp; Route 3 Expansion Panel (16/16 Boltz-2 + Mol-1)</h4>
+    <div class="tbl-scroll">
       <table>
         <thead><tr><th>Candidate (Class)</th><th>Target</th><th>Boltz-2 (CF / raw / cf / HF)</th><th>Boltz-2 d_min</th><th>Mol-1 (CF / cf / d_min)</th></tr></thead>
         <tbody>{exp_trs}</tbody>
+      </table>
+    </div>
+    <h4 style="margin-top:16px;">B3 · Bottleneck-Guided <code>Enzyme_agent</code> v2 Putrescine Oxidases (10 Boltz-2 Ensembles)</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Putrescine Oxidase</th><th>UniProt</th><th>Target</th><th>Boltz-2 CF</th><th>d_min</th><th>Binding Mode</th></tr></thead>
+        <tbody>{puo_trs}</tbody>
       </table>
     </div>
   </details>
@@ -677,45 +880,6 @@ def build_html() -> str:
       </table>
     </div>
   </details>
-</section>
-
-<!-- 7. RUN STATUS & WET-LAB GATES -->
-<section id="s7-status">
-  <h2><span class="sec-num">7</span> Completion Status &amp; Wet-Lab Discussion Points</h2>
-  <div class="takeaway">
-    <b>Takeaway:</b> All planned computational runs are <b>100% complete (`0` pending, `0` failed)</b> across Boltz-2 and Mol-1 (`83/83` dual-model coverage); the project is ready for Gate 0 analytical qualification and Wave-1 construct alignment.
-  </div>
-
-  <div class="tbl-wrap">
-    <table>
-      <thead><tr><th>Status</th><th>Workstream</th><th>Scope</th><th>Key Outcome</th></tr></thead>
-      <tbody>
-        <tr><td><span class="pill-done">COMPLETE</span></td><td><b>Boltz-2 Unified v2.0 Panel</b></td><td>326 holo-complexes · 67 tracked pairs · 323 poses</td><td>Exact native assemblies (<code>LbADH A4+2Mg²⁺</code>, <code>A2</code> AmDHs), C5 vs. C6 molecular-ruler map, covalent <code>ExtAld</code> 5/5 cf verification.</td></tr>
-        <tr><td><span class="pill-done">COMPLETE</span></td><td><b>Mol-1-constraint Full Cross-Check</b></td><td>67/67 main + 16/16 Step 1 expansion (415 `.cif` models)</td><td><b>0 failures</b> on <code>lambda13</code> 8×H100; <b>5 Tier 1 Consensus Hits</b> (<code>ChnD</code> ×2, <code>ArChnD</code>, <code>Ahr</code>, <code>HtADH</code>); <code>0/20</code> LLP steric clashes.</td></tr>
-        <tr><td><span class="pill-done">COMPLETE</span></td><td><b>Structural &amp; Input Parity Audit</b></td><td>All 83 YAML/JSON pairs + co-folded interfaces</td><td><b>83/83 exact input parity</b>; confirmed core <code>ipTM 0.91–0.97</code> interfaces; flagged Batch-12 &amp; <code>ADHA</code> Zn²⁺ distortions.</td></tr>
-        <tr><td><span class="pill-planned">NEXT (OPTIONAL)</span></td><td><b>Systematic Step 1 Discovery &amp; Valentino Mol-1</b></td><td><code>&lt;40%</code>-ID Step 1 PDB/UniProt tunnel screen + 9 Valentino variants in Mol-1</td><td>Fast (~3 min H100) direct Mol-1 benchmark vs. Boltz-2 (ρ=+0.84) + broader non-trapping Step 1 scaffolds for Routes 2 &amp; 3.</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="card-grid-2">
-    <div class="card o">
-      <h4>Mandatory Experimental Gates (Before Full Order)</h4>
-      <ul>
-        <li><b>Gate 0 (Analytical Qualification):</b> Confirm authentic <code>PA55_CG</code> (216 Da) / <code>PA66_MA</code> (244 Da) amine, aldehyde, and alcohol standards by <b>RT + MS/MS</b>; measure aldehyde stability in amine buffer.</li>
-        <li><b>Gate 1 (Isolated Half-Reactions):</b> Test Step 1 (<code>OaTA_WT</code> vs. <code>PjTA W58A</code> + <code>PjTA_WT</code>) and Step 2 (<code>LbADH_WT</code> with <b>1–2 mM Mg²⁺/Mn²⁺ &amp; N-term tag ONLY</b> vs. <code>HtADH W49R/V51Q</code> + <code>ChnD_WT</code>) separately with parent controls, <code>Ch1-AmDH+</code> comparator, and true no-enzyme blank.</li>
-        <li><b>Gate 2 (Coupling &amp; Regeneration):</b> Couple only after isolated steps clear blanks; verify &gt;1 turnover beyond limiting cofactor pool.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h4>Key Decisions for Collaborators</h4>
-      <ul>
-        <li><b>Wave-1 Step 2 NADH arm:</b> Run <code>HtADH W49R/V51Q</code> (in-house plasmid) alongside wild-type <b>Tier 1 Consensus Hit <code>ChnD_WT</code></b> (double tetramer hit) in Wave 1?</li>
-        <li><b>First-wave substrate:</b> Confirm <code>PA55_CG</code> (216 Da) primary + optional <code>PA66_MA</code> (244 Da) comparator to test the molecular-ruler effect.</li>
-        <li><b>Routes 2 &amp; 3 Step 1 priority:</b> Advance Zone 3 polar-track <code>PjTA W58A/L164Q/F86Y</code> + wild-type nylon-12 <code>AAC_4UHO</code> + engineered FAD oxidases (<code>MAO-N</code>) now or after Gate 1 <code>PA55_CG</code> data?</li>
-      </ul>
-    </div>
-  </div>
 </section>
 </main>
 </div>
@@ -800,7 +964,9 @@ function sortTable(tableId, colIdx, isNum = false) {{
     const ca = a.cells[colIdx], cb = b.cells[colIdx];
     const va = isNum ? parseFloat(ca.dataset.num ?? ca.innerText) : ca.innerText.trim().toLowerCase();
     const vb = isNum ? parseFloat(cb.dataset.num ?? cb.innerText) : cb.innerText.trim().toLowerCase();
-    return isNum ? (asc ? va - vb : vb - va) : (asc ? va.localeCompare(vb) : vb.localeCompare(va));
+    if (va < vb) return asc ? -1 : 1;
+    if (va > vb) return asc ? 1 : -1;
+    return 0;
   }});
   rows.forEach(r => tbody.appendChild(r));
 }}
@@ -811,8 +977,10 @@ function sortTable(tableId, colIdx, isNum = false) {{
 
 
 def main():
-    OUT_HTML.write_text(build_html())
-    print(f"Wrote refined 100% self-contained HTML: {OUT_HTML} ({OUT_HTML.stat().st_size / 1e6:.2f} MB)")
+    html_str = build_html()
+    OUT_HTML.write_text(html_str, encoding="utf-8")
+    size_mb = OUT_HTML.stat().st_size / (1024 * 1024)
+    print(f"Wrote {OUT_HTML} ({size_mb:.2f} MB)")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,114 @@
+{
+  "rows": [
+    {
+      "name": "PuO_Kflava_A0A0U2XJX6__PA55_CGCG",
+      "enzyme": "PuO_Kflava_A0A0U2XJX6",
+      "acc": "A0A0U2XJX6",
+      "substrate": "PA55_CGCG",
+      "b2_cf": 0.014,
+      "b2_raw": 0.014,
+      "b2_d": 4.46,
+      "b2_ncf": 1,
+      "b2_mode": "HEAD-IN"
+    },
+    {
+      "name": "PuO_Kflava_A0A0U2XJX6__PA6_HHHH",
+      "enzyme": "PuO_Kflava_A0A0U2XJX6",
+      "acc": "A0A0U2XJX6",
+      "substrate": "PA6_HHHH",
+      "b2_cf": 0.0,
+      "b2_raw": 0.0,
+      "b2_d": 5.52,
+      "b2_ncf": 1,
+      "b2_mode": "HEAD-IN"
+    },
+    {
+      "name": "PuO_Rmaans_A0A1H7RJ22__PA55_CGCG",
+      "enzyme": "PuO_Rmaans_A0A1H7RJ22",
+      "acc": "A0A1H7RJ22",
+      "substrate": "PA55_CGCG",
+      "b2_cf": 0.0,
+      "b2_raw": 0.033,
+      "b2_d": 4.25,
+      "b2_ncf": 2,
+      "b2_mode": "HEAD-IN"
+    },
+    {
+      "name": "PuO_Rmaans_A0A1H7RJ22__PA6_HHHH",
+      "enzyme": "PuO_Rmaans_A0A1H7RJ22",
+      "acc": "A0A1H7RJ22",
+      "substrate": "PA6_HHHH",
+      "b2_cf": 0.0,
+      "b2_raw": 0.0,
+      "b2_d": 5.57,
+      "b2_ncf": 1,
+      "b2_mode": "HEAD-IN"
+    },
+    {
+      "name": "PuO_Mterr_A0A1I7MS23__PA55_CGCG",
+      "enzyme": "PuO_Mterr_A0A1I7MS23",
+      "acc": "A0A1I7MS23",
+      "substrate": "PA55_CGCG",
+      "b2_cf": 0.0,
+      "b2_raw": 0.0,
+      "b2_d": 18.94,
+      "b2_ncf": 2,
+      "b2_mode": "INVERTED"
+    },
+    {
+      "name": "PuO_Mterr_A0A1I7MS23__PA6_HHHH",
+      "enzyme": "PuO_Mterr_A0A1I7MS23",
+      "acc": "A0A1I7MS23",
+      "substrate": "PA6_HHHH",
+      "b2_cf": 0.0,
+      "b2_raw": 0.0,
+      "b2_d": 7.23,
+      "b2_ncf": 3,
+      "b2_mode": "INVERTED"
+    },
+    {
+      "name": "PuO_Kvar_A0A4Y4D3I7__PA55_CGCG",
+      "enzyme": "PuO_Kvar_A0A4Y4D3I7",
+      "acc": "A0A4Y4D3I7",
+      "substrate": "PA55_CGCG",
+      "b2_cf": 0.0,
+      "b2_raw": 0.0,
+      "b2_d": 5.88,
+      "b2_ncf": 1,
+      "b2_mode": "HEAD-IN"
+    },
+    {
+      "name": "PuO_Kvar_A0A4Y4D3I7__PA6_HHHH",
+      "enzyme": "PuO_Kvar_A0A4Y4D3I7",
+      "acc": "A0A4Y4D3I7",
+      "substrate": "PA6_HHHH",
+      "b2_cf": 0.0,
+      "b2_raw": 0.0,
+      "b2_d": 5.42,
+      "b2_ncf": 0,
+      "b2_mode": "HEAD-IN"
+    },
+    {
+      "name": "PuO_Kdech_A0A917GIG0__PA55_CGCG",
+      "enzyme": "PuO_Kdech_A0A917GIG0",
+      "acc": "A0A917GIG0",
+      "substrate": "PA55_CGCG",
+      "b2_cf": 0.0,
+      "b2_raw": 0.0,
+      "b2_d": 10.03,
+      "b2_ncf": 0,
+      "b2_mode": "INVERTED"
+    },
+    {
+      "name": "PuO_Kdech_A0A917GIG0__PA6_HHHH",
+      "enzyme": "PuO_Kdech_A0A917GIG0",
+      "acc": "A0A917GIG0",
+      "substrate": "PA6_HHHH",
+      "b2_cf": 0.0,
+      "b2_raw": 0.0,
+      "b2_d": 5.54,
+      "b2_ncf": 1,
+      "b2_mode": "HEAD-IN"
+    }
+  ]
+}

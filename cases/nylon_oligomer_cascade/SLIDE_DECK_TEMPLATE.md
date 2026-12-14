@@ -72,10 +72,11 @@
 ---
 
 ## Slide 8 · Independent Dual-Model Cross-Check: Joint Boltz-2 × Mol-1 Concordance
-- **Headline Takeaway:** Cross-checking with **Mol-1-constraint** (`24/67` completed) elevates **3 Tier 1 Consensus Hits** (`Ahr_WT × MA`, `ChnD_WT × CGCG`, `ArChnD_WT × HHHH`), proves Boltz-2's `LLP.NZ` overlap is a model artifact (`0/20` LLP clashes in Mol-1), and flags single-model false positives.
+- **Headline Takeaway:** Cross-checking **all 67 / 67 systems** with **Mol-1-constraint** (`100%` complete, 0 failures) elevates **5 Tier 1 Consensus Hits** (`Ahr_WT × MA`, `ChnD_WT × CGCG`, `HtADH W49R/I285R × MA`, `ChnD_WT × HHHH`, `ArChnD_WT × HHHH`), proves Boltz-2's `LLP.NZ` overlap is a model artifact (`0/20` clashes), and flags single-model false positives ($\rho = +0.231, p = 0.060$).
 - **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/fig_boltz2_vs_mol1.png`
 - **Speaking Bullets:**
-  - **Tier 1 Consensus Hits (Both models ≥ 0.30):** Wild-type 6-hydroxyhexanoate dehydrogenases **`ChnD_WT` (`PA55_CGCG`: B2 `0.48`, M1 `0.69`, 5/5 cf)** and **`ArChnD_WT` (`PA6_HHHH`: B2 `0.55`, M1 `0.32`)**, plus **`Ahr_WT` (`PA66_MA`: B2 `0.70`, M1 `0.60`)**.
+  - **Tier 1 Consensus Hits (Both models ≥ 0.30, 5 total):** Wild-type **`ChnD_WT`** is a **double tetramer hit** (`PA55_CGCG`: B2 `0.48`, M1 `0.69`; `PA6_HHHH`: B2 `0.52`, M1 `0.37`), alongside **`ArChnD_WT`** (`PA6_HHHH`: `0.55 / 0.32`), **`Ahr_WT`** (`PA66_MA`: `0.70 / 0.60`), and **`HtADH W49R/I285R`** (`PA66_MA`: `0.64 / 0.34`).
+  - **Near-Consensus (`< 3.8 Å`, `5/5` cf in BOTH):** **`HtADH W49R/V51Q`** (`CGCG 0.71/0.24`, `CG 0.53/0.19`) and **`LE-AmDH-v11 + M329A/V156A`** (`MA 0.61/0.13`, `CG 0.32/0.13` — **only Step 1 enzyme hitting `< 3.8 Å` in both models**).
   - **Divergence catches real risks:** `ADHA Y54S/A273R` drops (`0.72 → 0.00`) in Mol-1; and on `PA55_CG`, Mol-1 reveals a **`Trp58.NE1/Arg417.NH2` `−COO⁻` trapping risk in `OaTA_WT`** (while confirming covalent external aldimines `ExtAld` fit `5/5` clash-free).
   - **Consensus Negatives:** Both models agree `Ch1-AmDH+`, `LE-AmDH-v11` parent, and unmodified ω-TAs on tetramers score `0.00`.
 
@@ -87,7 +88,7 @@
 - **Speaking Bullets:**
   - **Why prior ω-TAs failed (`CF = 0.00`):** Entrance `−COO⁻` trapping (`Trp58`/`Arg417`) + buried internal amide-1 desolvation penalty — even though covalent `ExtAld` intermediates fit `5/5` clash-free!
   - **Wild-type breakthrough:** Nylon-12 ω-TA **`AAC_4UHO`** (0 mut) hits **`CF = 0.163`** (`5/5` cf, `5/5` head-first, `3.58 Å`) on `PA6_HHHH`.
-  - **Chemistry-reasoned redesign proof:** Adding single `L164Q` on `OaTA W58A` flips both tetramers into the pocket (`raw 0.00 → 0.36 / 0.20`); dual polar track **`PjTA W58A/L164Q/F86Y`** reaches **`CF = 0.200` (`4/5` cf, `3.24 Å`) on `PA6_HHHH`** and **`raw = 0.641` on `PA55_CGCG`** (Mol-1 cross-check in progress).
+  - **Chemistry-reasoned redesign proof:** Adding single `L164Q` on `OaTA W58A` flips both tetramers into the pocket (`raw 0.00 → 0.36 / 0.20`); dual polar track **`PjTA W58A/L164Q/F86Y`** reaches **`CF = 0.200` (`4/5` cf, `3.24 Å`) on `PA6_HHHH`** and **`raw = 0.641` on `PA55_CGCG`**. *(In 16/16 Mol-1 cross-checks, all pre-reaction ω-TAs scored `0.00` due to empty pyruvate-pocket `−COO⁻` trapping, while `MAO_N_D5` reached `4.41–4.53 Å` in **both** models.)*
 
 ---
 

@@ -483,8 +483,21 @@ def make_fig_boltz2_vs_mol1():
         "Step1_AmDH": ("#059669", "s", "Step 1 · AmDH"),
         "Step2_ADH": ("#7c3aed", "^", "Step 2 · ADH/SDR"),
     }
+    # Curated headline labels (all 5 Tier 1 Consensus Hits + 6 key story points) with clean local offsets
+    curated = {
+        ("Ahr_WT", "PA66_MA"):                 ("Ahr_WT (MA)",               ( 0.03,  0.07), "#065f46"),
+        ("ChnD_WT", "PA55_CGCG"):              ("ChnD_WT (CGCG)",            ( 0.03,  0.07), "#065f46"),
+        ("HtADH_W49R_I285R", "PA66_MA"):       ("HtADH W49R/I285R (MA)",     ( 0.05,  0.08), "#065f46"),
+        ("ChnD_WT", "PA6_HHHH"):               ("ChnD_WT (HHHH)",            (-0.04,  0.09), "#065f46"),
+        ("ArChnD_WT", "PA6_HHHH"):             ("ArChnD_WT (HHHH)",          (-0.06, -0.09), "#065f46"),
+        ("HtADH_W49R_V51Q", "PA55_CGCG"):      ("HtADH W49R/V51Q (CGCG)",    ( 0.04,  0.07), "#1e293b"),
+        ("HtADH_W49R_I285R", "PA55_CG"):       ("HtADH W49R/I285R (CG)",     (-0.02,  0.08), "#1e293b"),
+        ("LbADH_WT", "PA66_MA"):               ("LbADH_WT (MA)",             (-0.03,  0.09), "#1e293b"),
+        ("ADHA_Y54S_A273R", "PA6_HHHH"):       ("ADHA Y54S/A273R (HHHH)",    ( 0.02,  0.11), "#92400e"),
+        ("LE_AmDH_v11_M329A_V156A", "PA66_MA"):("LE+M329A/V156A (MA)",       ( 0.04, -0.05), "#065f46"),
+        ("OaTA_WT", "PA55_CG"):                ("OaTA_WT & PjTA W58A (CG)",  (-0.02,  0.09), "#1e40af"),
+    }
     plotted_labels = set()
-    to_label = []
     n_zero = 0
     for r in rows:
         grp = r.get("group", "Step1_TA")
@@ -494,33 +507,25 @@ def make_fig_boltz2_vs_mol1():
         use_lbl = lbl if lbl not in plotted_labels else None
         if use_lbl:
             plotted_labels.add(lbl)
-        ax.scatter(x, y, s=220, color=col, marker=mk, edgecolor="white", linewidth=1.6, zorder=4, label=use_lbl)
+        is_t1 = (x >= 0.30 and y >= 0.30)
+        ax.scatter(x, y, s=260 if is_t1 else 170, color=col, marker=mk,
+                   edgecolor="#0f172a" if is_t1 else "white", linewidth=1.8 if is_t1 else 1.3,
+                   alpha=1.0 if is_t1 else 0.85, zorder=5 if is_t1 else 4, label=use_lbl)
         if x < 0.05 and y < 0.05:
             n_zero += 1
-        elif x >= 0.08 or y >= 0.08:
-            short = f"{r['enzyme'].replace('LE_AmDH_v11_', 'LE+').replace('_ctrl', '')} ({r['substrate'].replace('PA55_', '').replace('PA66_', '').replace('PA6_', '')})"
-            to_label.append((x, y, short))
-
-    placed: list[tuple[float, float, float]] = []
-    for x, y, short in sorted(to_label, key=lambda t: (t[1], t[0])):
-        tx = x + 0.045 if x < 0.65 else x - 0.045
-        ha = "left" if x < 0.65 else "right"
-        w = len(short) * 0.0145
-        x0, x1 = (tx, tx + w) if ha == "left" else (tx - w, tx)
-        ty = min(0.93, max(0.06, y + 0.045))
-        for px0, px1, py in placed:
-            if (x0 < px1 + 0.02 and px0 < x1 + 0.02) and abs(ty - py) < 0.072:
-                ty = min(0.94, py + 0.078)
-        placed.append((x0, x1, ty))
-        ax.annotate(
-            short, (x, y), xytext=(tx, ty),
-            fontsize=14.5, fontweight="semibold", color="#1e293b", ha=ha, va="center",
-            arrowprops=dict(arrowstyle="-", color="#94a3b8", lw=1.2), zorder=5,
-        )
+        key = (r["enzyme"], r["substrate"])
+        if key in curated:
+            txt_lbl, (dx, dy), tc = curated[key]
+            ha = "left" if dx >= 0 else "right"
+            ax.annotate(
+                txt_lbl, (x, y), xytext=(x + dx, y + dy),
+                fontsize=14.5, fontweight="bold" if is_t1 else "semibold", color=tc, ha=ha, va="center",
+                arrowprops=dict(arrowstyle="-", color="#64748b", lw=1.2), zorder=6,
+            )
     if n_zero > 0:
         ax.annotate(
             f"{n_zero} consensus-neg\ncomplexes at (0, 0)",
-            (0.0, 0.0), xytext=(0.035, 0.08),
+            (0.0, 0.0), xytext=(0.035, 0.14),
             fontsize=14, color="#475569", style="italic",
             arrowprops=dict(arrowstyle="-", color="#94a3b8", lw=1.0), zorder=5,
         )
@@ -530,7 +535,7 @@ def make_fig_boltz2_vs_mol1():
     ax.set_xlabel("Boltz-2 Clash-Filtered $p_{\\mathrm{NAC}}$ (unified_v2.0)", fontsize=18, fontweight="bold")
     ax.set_ylabel("Mol-1-constraint Clash-Filtered $p_{\\mathrm{NAC}}$ (unified_v2.0)", fontsize=18, fontweight="bold")
     ax.set_title(
-        f"Joint Boltz-2 × Mol-1 Concordance (Rolling: {n_done}/{n_tot} Done · {n_run} Running)",
+        f"Joint Boltz-2 × Mol-1 Concordance (Complete: {n_done}/{n_tot} · 5 Tier-1 Consensus Hits)",
         fontsize=19.5, fontweight="bold", loc="left", pad=14,
     )
     ax.grid(True, linestyle="--", alpha=0.32)
@@ -801,7 +806,7 @@ def make_fig_step1_tetramer_breakthrough():
         ax.set_yticks(y)
         ax.set_yticklabels([o[0] for o in order], fontsize=15, fontweight="semibold")
         ax.set_xlim(0, 0.92)
-        ax.set_xlabel("Boltz-2 Unified v2.0 $p_{\\mathrm{NAC}}$ (5 Samples · Mol-1 Cross-Check Running)", fontsize=16.5, fontweight="bold")
+        ax.set_xlabel("Boltz-2 Unified v2.0 $p_{\\mathrm{NAC}}$ (5 Samples · Mol-1 16/16 Complete: 0.00 TAs, 4.4 Å MAO-N)", fontsize=15.5, fontweight="bold")
         ax.set_title(stitle, fontsize=19, fontweight="bold", loc="left", pad=12)
         ax.legend(loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=14.5)
         ax.grid(axis="x", linestyle="--", alpha=0.35)

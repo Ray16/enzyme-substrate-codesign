@@ -10,10 +10,10 @@
       "b2_ncf": 3,
       "b2_hf": 5,
       "b2_dmin": 7.3,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 22.28
     },
     {
       "name": "AAC_4UHO__PA6_HHHH",
@@ -25,10 +25,10 @@
       "b2_ncf": 5,
       "b2_hf": 5,
       "b2_dmin": 3.58,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 4,
+      "m1_dmin": 14.59
     },
     {
       "name": "Lat_2CJG__PA55_CGCG",
@@ -40,10 +40,10 @@
       "b2_ncf": 4,
       "b2_hf": 5,
       "b2_dmin": 6.77,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 17.73
     },
     {
       "name": "Lat_2CJG__PA6_HHHH",
@@ -55,10 +55,10 @@
       "b2_ncf": 4,
       "b2_hf": 5,
       "b2_dmin": 6.92,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 10.58
     },
     {
       "name": "SpuC_Q9I6J2__PA55_CGCG",
@@ -70,10 +70,10 @@
       "b2_ncf": 2,
       "b2_hf": 5,
       "b2_dmin": 2.76,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 17.18
     },
     {
       "name": "SpuC_Q9I6J2__PA6_HHHH",
@@ -85,10 +85,10 @@
       "b2_ncf": 5,
       "b2_hf": 5,
       "b2_dmin": 5.42,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 18.07
     },
     {
       "name": "Fms1_1RSG__PA55_CGCG",
@@ -100,10 +100,10 @@
       "b2_ncf": 5,
       "b2_hf": 5,
       "b2_dmin": 10.51,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 4,
+      "m1_dmin": 10.66
     },
     {
       "name": "Fms1_1RSG__PA6_HHHH",
@@ -115,10 +115,10 @@
       "b2_ncf": 5,
       "b2_hf": 5,
       "b2_dmin": 10.41,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 4,
+      "m1_dmin": 10.57
     },
     {
       "name": "MAO_N_D5__PA55_CGCG",
@@ -130,10 +130,10 @@
       "b2_ncf": 2,
       "b2_hf": 5,
       "b2_dmin": 4.81,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.006,
+      "m1_raw": 0.045,
+      "m1_ncf": 1,
+      "m1_dmin": 4.53
     },
     {
       "name": "MAO_N_D5__PA6_HHHH",
@@ -145,10 +145,10 @@
       "b2_ncf": 4,
       "b2_hf": 5,
       "b2_dmin": 4.34,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.074,
+      "m1_ncf": 0,
+      "m1_dmin": 4.41
     },
     {
       "name": "OaTA_W58A__PA55_CGCG",
@@ -160,10 +160,10 @@
       "b2_ncf": 1,
       "b2_hf": 5,
       "b2_dmin": 0.88,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 17.8
     },
     {
       "name": "OaTA_W58A__PA6_HHHH",
@@ -175,10 +175,10 @@
       "b2_ncf": 3,
       "b2_hf": 5,
       "b2_dmin": 5.57,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 18.21
     },
     {
       "name": "OaTA_W58A_L164Q__PA55_CGCG",
@@ -190,10 +190,10 @@
       "b2_ncf": 0,
       "b2_hf": 5,
       "b2_dmin": 1.71,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 4,
+      "m1_dmin": 15.0
     },
     {
       "name": "OaTA_W58A_L164Q__PA6_HHHH",
@@ -205,10 +205,10 @@
       "b2_ncf": 3,
       "b2_hf": 5,
       "b2_dmin": 2.7,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 3,
+      "m1_dmin": 16.89
     },
     {
       "name": "PjTA_W58A_L164Q_F86Y__PA55_CGCG",
@@ -220,10 +220,10 @@
       "b2_ncf": 1,
       "b2_hf": 5,
       "b2_dmin": 1.29,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 19.7
     },
     {
       "name": "PjTA_W58A_L164Q_F86Y__PA6_HHHH",
@@ -235,10 +235,10 @@
       "b2_ncf": 4,
       "b2_hf": 5,
       "b2_dmin": 3.24,
-      "m1_cf": null,
-      "m1_raw": null,
-      "m1_ncf": null,
-      "m1_dmin": null
+      "m1_cf": 0.0,
+      "m1_raw": 0.0,
+      "m1_ncf": 5,
+      "m1_dmin": 9.28
     }
   ]
 }

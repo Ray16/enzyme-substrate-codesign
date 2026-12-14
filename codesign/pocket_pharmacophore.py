@@ -109,7 +109,7 @@ POLAR_PARENT_ATOM: dict[tuple[str, str], str] = {
 # ---------------------------------------------------------------------------
 
 @dataclass
-class EnzymePharmacophoreNode:
+class PocketPharmacophoreNode:
     """Single typed 3D pharmacophore feature in an enzyme active site."""
 
     node_id: str
@@ -129,14 +129,14 @@ class EnzymePharmacophoreNode:
 
 
 @dataclass
-class EnzymePocketPharmacophore:
+class ActiveSitePharmacophore:
     """Complete active-site pharmacophore extracted from a co-folded holo complex."""
 
     structure_path: str
     catalytic_center: tuple[float, float, float]
     cofactor_names: list[str]
     metal_names: list[str]
-    nodes: list[EnzymePharmacophoreNode]
+    nodes: list[PocketPharmacophoreNode]
     n_sidechain_nodes: int
     n_backbone_nodes: int
     n_cofactor_nodes: int
@@ -234,7 +234,7 @@ def _extract_cofactor_nodes(
     atoms: list[tuple[str, str, np.ndarray]],
     cat_center: np.ndarray,
     all_env_coords: np.ndarray,
-) -> tuple[list[EnzymePharmacophoreNode], str, bool]:
+) -> tuple[list[PocketPharmacophoreNode], str, bool]:
     """Extract typed 3D pharmacophore nodes from a cofactor using RDKit BaseFeatures."""
     cof_key = _identify_cofactor_name(resname, atoms)
     tmpl_smi = COFACTOR_SMILES.get(cof_key) if cof_key else None
@@ -242,7 +242,7 @@ def _extract_cofactor_nodes(
     feats = extract_ligand_pharmacophore(mol)
     conf = mol.GetConformer()
 
-    nodes: list[EnzymePharmacophoreNode] = []
+    nodes: list[PocketPharmacophoreNode] = []
     for idx, f in enumerate(feats):
         xyz = np.array(f.coords, dtype=float)
         r_cat = float(np.linalg.norm(xyz - cat_center))
@@ -253,7 +253,7 @@ def _extract_cofactor_nodes(
             direction = _ring_normal(rpts)
         anames = tuple(atoms[ai][0] for ai in f.atom_indices if ai < len(atoms))
         nodes.append(
-            EnzymePharmacophoreNode(
+            PocketPharmacophoreNode(
                 node_id=f"cof:{chain}:{cof_key or resname}{resnum}:{f.family}:{idx}",
                 family=f.family,
                 source="cofactor",
@@ -277,13 +277,13 @@ def _extract_cofactor_nodes(
 # Core Enzyme Active-Site Pharmacophore Extractor
 # ---------------------------------------------------------------------------
 
-def extract_enzyme_pharmacophore(
+def extract_pocket_pharmacophore(
     structure_path: str | Path,
     *,
     ligand_chain: str | None = None,
     pocket_radius_A: float = 6.5,
     locked_positions: Sequence[int] = (),
-) -> EnzymePocketPharmacophore:
+) -> ActiveSitePharmacophore:
     """Extract a complete, typed 3D Enzyme Active-Site Pharmacophore (protein + cofactors + metals)."""
     st = gemmi.read_structure(str(structure_path))
     model = st[0]
@@ -355,7 +355,7 @@ def extract_enzyme_pharmacophore(
 
     # Identify metal-coordinating residues (within 2.65 A of any pocket metal) -> IMMUTABLE_CATALYTIC
     metal_coord_res: set[tuple[str, int]] = set()
-    nodes: list[EnzymePharmacophoreNode] = []
+    nodes: list[PocketPharmacophoreNode] = []
     metal_names: list[str] = []
 
     for cn, rnum, rn, an, mpt in metal_entities:
@@ -376,7 +376,7 @@ def extract_enzyme_pharmacophore(
         open_dir = _unit_vec(-np.mean(coord_vecs, axis=0)) if coord_vecs else None
         r_cat = float(np.linalg.norm(mpt - cat_center))
         nodes.append(
-            EnzymePharmacophoreNode(
+            PocketPharmacophoreNode(
                 node_id=f"metal:{cn}:{rn}{rnum}",
                 family="Metal",
                 source="metal",
@@ -437,7 +437,7 @@ def extract_enzyme_pharmacophore(
             if float(np.linalg.norm(lig_coords - npt[None, :], axis=-1).min()) <= pocket_radius_A:
                 rc = float(np.linalg.norm(npt - cat_center))
                 nodes.append(
-                    EnzymePharmacophoreNode(
+                    PocketPharmacophoreNode(
                         node_id=f"bb:{cn}:{rn}{rnum}:Donor:N",
                         family="Donor", source="backbone", mutability="IMMUTABLE_BACKBONE",
                         chain=cn, resnum=rnum, resname=rn, atom_names=("N",),
@@ -453,7 +453,7 @@ def extract_enzyme_pharmacophore(
             if float(np.linalg.norm(lig_coords - opt[None, :], axis=-1).min()) <= pocket_radius_A:
                 rc = float(np.linalg.norm(opt - cat_center))
                 nodes.append(
-                    EnzymePharmacophoreNode(
+                    PocketPharmacophoreNode(
                         node_id=f"bb:{cn}:{rn}{rnum}:Acceptor:O",
                         family="Acceptor", source="backbone", mutability="IMMUTABLE_BACKBONE",
                         chain=cn, resnum=rnum, resname=rn, atom_names=("O",),
@@ -476,28 +476,28 @@ def extract_enzyme_pharmacophore(
             c_tup = (round(float(apt[0]), 3), round(float(apt[1]), 3), round(float(apt[2]), 3))
 
             if an in PROTEIN_DONOR_ATOMS.get(rn, ()):
-                nodes.append(EnzymePharmacophoreNode(
+                nodes.append(PocketPharmacophoreNode(
                     node_id=f"sc:{cn}:{rn}{rnum}:Donor:{an}", family="Donor", source="sidechain",
                     mutability=sc_mut, chain=cn, resnum=rnum, resname=rn, atom_names=(an,),
                     coords=c_tup, direction=pdir, r_cat_A=round(rc, 3), zone=_radial_zone(rc),
                     burial_index=b_idx, is_interface=is_iface,
                 ))
             if an in PROTEIN_ACCEPTOR_ATOMS.get(rn, ()):
-                nodes.append(EnzymePharmacophoreNode(
+                nodes.append(PocketPharmacophoreNode(
                     node_id=f"sc:{cn}:{rn}{rnum}:Acceptor:{an}", family="Acceptor", source="sidechain",
                     mutability=sc_mut, chain=cn, resnum=rnum, resname=rn, atom_names=(an,),
                     coords=c_tup, direction=pdir, r_cat_A=round(rc, 3), zone=_radial_zone(rc),
                     burial_index=b_idx, is_interface=is_iface,
                 ))
             if an in PROTEIN_POS_ATOMS.get(rn, ()) and an in ("CZ", "NZ", "NE2"):
-                nodes.append(EnzymePharmacophoreNode(
+                nodes.append(PocketPharmacophoreNode(
                     node_id=f"sc:{cn}:{rn}{rnum}:PosIonizable:{an}", family="PosIonizable", source="sidechain",
                     mutability=sc_mut, chain=cn, resnum=rnum, resname=rn, atom_names=(an,),
                     coords=c_tup, direction=pdir, r_cat_A=round(rc, 3), zone=_radial_zone(rc),
                     burial_index=b_idx, is_interface=is_iface,
                 ))
             if an in PROTEIN_NEG_ATOMS.get(rn, ()) and an in ("CG", "CD"):
-                nodes.append(EnzymePharmacophoreNode(
+                nodes.append(PocketPharmacophoreNode(
                     node_id=f"sc:{cn}:{rn}{rnum}:NegIonizable:{an}", family="NegIonizable", source="sidechain",
                     mutability=sc_mut, chain=cn, resnum=rnum, resname=rn, atom_names=(an,),
                     coords=c_tup, direction=pdir, r_cat_A=round(rc, 3), zone=_radial_zone(rc),
@@ -510,7 +510,7 @@ def extract_enzyme_pharmacophore(
             if h_atoms:
                 h_cent = np.mean([x[1] for x in h_atoms], axis=0)
                 rc = float(np.linalg.norm(h_cent - cat_center))
-                nodes.append(EnzymePharmacophoreNode(
+                nodes.append(PocketPharmacophoreNode(
                     node_id=f"sc:{cn}:{rn}{rnum}:Hydrophobe", family="Hydrophobe", source="sidechain",
                     mutability=sc_mut, chain=cn, resnum=rnum, resname=rn,
                     atom_names=tuple(x[0] for x in h_atoms),
@@ -528,7 +528,7 @@ def extract_enzyme_pharmacophore(
                 ring_pts = np.array([x[1] for x in r_atoms], dtype=float)
                 ring_cent = ring_pts.mean(axis=0)
                 rc = float(np.linalg.norm(ring_cent - cat_center))
-                nodes.append(EnzymePharmacophoreNode(
+                nodes.append(PocketPharmacophoreNode(
                     node_id=f"sc:{cn}:{rn}{rnum}:Aromatic", family="Aromatic", source="sidechain",
                     mutability=sc_mut, chain=cn, resnum=rnum, resname=rn,
                     atom_names=tuple(x[0] for x in r_atoms),
@@ -539,7 +539,7 @@ def extract_enzyme_pharmacophore(
                     is_interface=is_iface,
                 ))
 
-    return EnzymePocketPharmacophore(
+    return ActiveSitePharmacophore(
         structure_path=str(structure_path),
         catalytic_center=(round(float(cat_center[0]), 3), round(float(cat_center[1]), 3), round(float(cat_center[2]), 3)),
         cofactor_names=sorted(set(cof_names)),
@@ -574,7 +574,7 @@ def compute_modality_match(
         structure_path, template_smiles=template_smiles,
         ligand_chain=ligand_chain, reaction_mode=reaction_mode,
     )
-    enz_pharm = extract_enzyme_pharmacophore(
+    enz_pharm = extract_pocket_pharmacophore(
         structure_path, ligand_chain=ligand_chain,
         pocket_radius_A=pocket_radius_A, locked_positions=locked_positions,
     )
@@ -617,7 +617,7 @@ def compute_modality_match(
         cutoff = INTERACTION_CUTOFFS.get(f.family, 4.0)
 
         # Find best complementary enzyme node (including cofactor & metal!)
-        best_node: EnzymePharmacophoreNode | None = None
+        best_node: PocketPharmacophoreNode | None = None
         best_dist = 999.0
         if len(enz_coords):
             dists = np.linalg.norm(enz_coords - fxyz[None, :], axis=-1)
@@ -734,3 +734,9 @@ def match_many_ensembles_parallel(
         return [_modality_worker(s) for s in ensemble_specs]
     with ProcessPoolExecutor(max_workers=n_workers) as pool:
         return list(pool.map(_modality_worker, ensemble_specs))
+
+
+# Backward-compatible aliases
+EnzymePharmacophoreNode = PocketPharmacophoreNode
+EnzymePocketPharmacophore = ActiveSitePharmacophore
+extract_enzyme_pharmacophore = extract_pocket_pharmacophore

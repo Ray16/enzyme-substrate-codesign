@@ -1,13 +1,13 @@
-"""Unit tests for codesign.enzyme_pharmacophore (protein + cofactors + metals + modality match)."""
+"""Unit tests for codesign.pocket_pharmacophore (protein + cofactors + metals + modality match)."""
 from __future__ import annotations
 
 from pathlib import Path
 import numpy as np
 import pytest
 
-from codesign.enzyme_pharmacophore import (
+from codesign.pocket_pharmacophore import (
     compute_modality_match,
-    extract_enzyme_pharmacophore,
+    extract_pocket_pharmacophore,
     match_many_ensembles_parallel,
 )
 
@@ -21,7 +21,7 @@ def test_enzyme_pharmacophore_fad_cofactor_and_interface():
     if not cif.exists():
         pytest.skip("Local RePuO fixture not present")
 
-    ep = extract_enzyme_pharmacophore(cif)
+    ep = extract_pocket_pharmacophore(cif)
     assert "FAD" in ep.cofactor_names
     assert ep.n_cofactor_nodes >= 4
     assert ep.n_sidechain_nodes >= 10
@@ -39,7 +39,7 @@ def test_enzyme_pharmacophore_zn_mdr_metal_open_vector_and_nad():
     if not pdbs:
         pytest.skip("Local HtADH fixture not present")
 
-    ep = extract_enzyme_pharmacophore(pdbs[0])
+    ep = extract_pocket_pharmacophore(pdbs[0])
     assert "ZN" in ep.metal_names
     assert ep.n_metal_nodes >= 1
     assert ep.n_cofactor_nodes >= 3

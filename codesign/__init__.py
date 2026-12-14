@@ -29,12 +29,12 @@ from .models import (
     SCHEMA_VERSION,
     SubstrateSpec,
 )
-from .enzyme_pharmacophore import (
-    EnzymePharmacophoreNode,
-    EnzymePocketPharmacophore,
+from .pocket_pharmacophore import (
+    ActiveSitePharmacophore,
     ModalityMatchResult,
+    PocketPharmacophoreNode,
     compute_modality_match,
-    extract_enzyme_pharmacophore,
+    extract_pocket_pharmacophore,
     match_many_ensembles_parallel,
 )
 from .pharmacophore import (

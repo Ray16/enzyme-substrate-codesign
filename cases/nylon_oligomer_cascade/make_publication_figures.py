@@ -545,6 +545,343 @@ def make_fig_boltz2_vs_mol1():
     print("Saved 300-DPI Joint Boltz-2 vs Mol-1 figure:", out)
 
 
+def make_fig_reaction_and_routes():
+    """Single-purpose 300-DPI / 18 pt figure: Target Reversible Inverse Cascade & Josh's 3 Target Routes."""
+    fig = plt.figure(figsize=(26, 13.0), dpi=DPI, facecolor="white")
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.12], hspace=0.14, left=0.02, right=0.98, top=0.91, bottom=0.03)
+    fig.suptitle(
+        "Inverse Nylon Oligomer Cascade (−NH₃⁺ ⇌ −OH): Target Chemistry & Three Biocatalytic Routes",
+        fontsize=24, fontweight="bold", color="#0f172a", y=0.965,
+    )
+
+    # Top panel: Reaction schematic
+    ax1 = fig.add_subplot(gs[0])
+    ax1.set_xlim(0, 1); ax1.set_ylim(0, 1); ax1.axis("off")
+    ax1.add_patch(FancyBboxPatch((0.005, 0.04), 0.99, 0.92, boxstyle="round,pad=0.01,rounding_size=0.025",
+                                 facecolor="#f8fafc", edgecolor="#cbd5e1", linewidth=1.8))
+    ax1.text(0.025, 0.86, "A. Two-Step Reversible Cascade (pH 7.5–8.0) — Inverse of Valentino et al., Green Chem. 2025 (−OH → −NH₂)",
+             fontsize=18, fontweight="bold", color="#0f172a", va="center")
+
+    def rbox(x, y, w, h, title, formula, sub, fc, ec, tc):
+        ax1.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.012,rounding_size=0.028",
+                                     facecolor=fc, edgecolor=ec, linewidth=2.4))
+        ax1.text(x + w/2, y + h*0.77, title, ha="center", va="center", fontsize=15.5, fontweight="bold", color=tc)
+        ax1.text(x + w/2, y + h*0.46, formula, ha="center", va="center", fontsize=20, fontweight="bold", color="#0f172a", family="DejaVu Sans Mono")
+        ax1.text(x + w/2, y + h*0.16, sub, ha="center", va="center", fontsize=14, color="#475569")
+
+    rbox(0.025, 0.22, 0.225, 0.50, "NYLON OLIGOMER AMINE", "R–CH₂–NH₃⁺", "PA55_CG · CGCG · HHHH", "#ffffff", "#1d4ed8", "#1d4ed8")
+    rbox(0.395, 0.22, 0.210, 0.50, "ω-ALDEHYDE INTERM.", "R–CHO", "No intramolecular lactol trap", "#fffbeb", "#d97706", "#b45309")
+    rbox(0.750, 0.22, 0.225, 0.50, "ω-HYDROXY ACID MONOMER", "R–CH₂–OH", "Poly(ester amide) building block", "#ffffff", "#059669", "#059669")
+
+    # Double arrows + enzyme badges
+    ax1.annotate("", xy=(0.388, 0.50), xytext=(0.258, 0.50), arrowprops=dict(arrowstyle="<->", color="#1e293b", lw=2.8))
+    ax1.annotate("", xy=(0.742, 0.50), xytext=(0.613, 0.50), arrowprops=dict(arrowstyle="<->", color="#1e293b", lw=2.8))
+
+    ax1.add_patch(FancyBboxPatch((0.264, 0.56), 0.118, 0.19, boxstyle="round,pad=0.008,rounding_size=0.02", facecolor="#eff6ff", edgecolor="#3b82f6", lw=1.6))
+    ax1.text(0.323, 0.685, "Step 1: ω-TA (PLP)", ha="center", va="center", fontsize=14.5, fontweight="bold", color="#1d4ed8")
+    ax1.text(0.323, 0.605, "Pyruvate → L-Ala", ha="center", va="center", fontsize=13.5, color="#1e40af")
+
+    ax1.add_patch(FancyBboxPatch((0.264, 0.22), 0.118, 0.19, boxstyle="round,pad=0.008,rounding_size=0.02", facecolor="#ecfdf5", edgecolor="#10b981", lw=1.6))
+    ax1.text(0.323, 0.345, "or AmDH (NAD⁺)", ha="center", va="center", fontsize=14.5, fontweight="bold", color="#059669")
+    ax1.text(0.323, 0.265, "H₂O → NADH + NH₄⁺", ha="center", va="center", fontsize=13.5, color="#065f46")
+
+    ax1.add_patch(FancyBboxPatch((0.619, 0.56), 0.118, 0.19, boxstyle="round,pad=0.008,rounding_size=0.02", facecolor="#f5f3ff", edgecolor="#7c3aed", lw=1.6))
+    ax1.text(0.678, 0.685, "Step 2: SDR (LbADH)", ha="center", va="center", fontsize=14.5, fontweight="bold", color="#7c3aed")
+    ax1.text(0.678, 0.605, "NADPH + Mg²⁺/Mn²⁺", ha="center", va="center", fontsize=13.5, color="#5b21b6")
+
+    ax1.add_patch(FancyBboxPatch((0.619, 0.22), 0.118, 0.19, boxstyle="round,pad=0.008,rounding_size=0.02", facecolor="#fffbeb", edgecolor="#d97706", lw=1.6))
+    ax1.text(0.678, 0.345, "or MDR (HtADH/ChnD)", ha="center", va="center", fontsize=14.5, fontweight="bold", color="#b45309")
+    ax1.text(0.678, 0.265, "NADH + Zn²⁺", ha="center", va="center", fontsize=13.5, color="#92400e")
+
+    ax1.text(0.50, 0.105, "Both steps are reversible; net forward conversion requires thermodynamic pull (Pyr/iPrOH, AlaDH recycling, or AmDH+ADH redox coupling).",
+             ha="center", va="center", fontsize=14.5, style="italic", color="#334155")
+
+    # Bottom panel: 3 Target Routes Cards
+    ax2 = fig.add_subplot(gs[1])
+    ax2.set_xlim(0, 1); ax2.set_ylim(0, 1); ax2.axis("off")
+    ax2.text(0.015, 0.94, "B. Three Target Biocatalytic Routes (Circular-by-Design PA55 Synthesis vs. PA6 Upcycling)",
+             fontsize=18, fontweight="bold", color="#0f172a", va="center")
+
+    cards = [
+        (0.008, "Route 1 · PA55_CG (Primary)", "WAVE-1 READY", "#1d4ed8", "#eff6ff", "#166534", "#dcfce7", [
+            "Substrate: C5 cadaverine + C5 glutarate diad",
+            "MW: 216 Da  |  1 internal amide  |  cLogP −1.56",
+            "Strategy: Convert half of CG → HO-CG, then ligate",
+            "Pros: Highest solubility; Wave-1 hits for BOTH steps",
+            "Trade-off: Downstream CG vs. HO-CG ligation selectivity",
+        ]),
+        (0.342, "Route 2 · PA55_CGCG (Direct)", "STEP 1 BOTTLENECK", "#d97706", "#fffbeb", "#92400e", "#fef3c7", [
+            "Substrate: C5+C5 linear tetrad (circular PA55)",
+            "MW: 414 Da  |  3 internal amides  |  no ligation step",
+            "Strategy: Synthesize CGCG, then direct −NH₃⁺ → −OH",
+            "Step 2 Solved: HtADH W49R/V51Q (0.71) & ChnD (0.48/0.69)",
+            "Step 1 Focus: Zone 3 polar-track redesigns (raw 0.64)",
+        ]),
+        (0.676, "Route 3 · PA6_HHHH (Upcycling)", "STEP 1 BOTTLENECK", "#7c3aed", "#f5f3ff", "#92400e", "#fef3c7", [
+            "Substrate: 4× 6-aminohexanoate (PA6 hydrolysis)",
+            "MW: 471 Da  |  3 internal amides  |  existing PA6 waste",
+            "Why tetramer: Enzymatic PA6 hydrolysis yields oligomers",
+            "Step 2 Solved: LbADH (0.67), ArChnD (0.55/0.32), ChnD",
+            "Step 1 Focus: PjTA W58A/L164Q/F86Y (0.20) & AAC_4UHO (0.16)",
+        ]),
+    ]
+    for x0, title, badge, accent, bg, bfg, bbg, bullets in cards:
+        w = 0.316
+        ax2.add_patch(FancyBboxPatch((x0, 0.04), w, 0.83, boxstyle="round,pad=0.01,rounding_size=0.025",
+                                     facecolor=bg, edgecolor=accent, linewidth=2.0))
+        ax2.add_patch(FancyBboxPatch((x0, 0.72), w, 0.15, boxstyle="round,pad=0.01,rounding_size=0.025",
+                                     facecolor=accent, edgecolor=accent, linewidth=1.0))
+        ax2.text(x0 + 0.014, 0.795, title, ha="left", va="center", fontsize=16.5, fontweight="bold", color="white")
+        ax2.text(x0 + w - 0.012, 0.795, badge, ha="right", va="center", fontsize=12.5, fontweight="bold", color=bfg,
+                 bbox=dict(boxstyle="round,pad=0.25", fc=bbg, ec="none"))
+        yy = 0.64
+        for b in bullets:
+            ax2.text(x0 + 0.014, yy, "• " + b, ha="left", va="top", fontsize=14.2, color="#1e293b")
+            yy -= 0.118
+
+    out = FIGS / "inverse_cascade_reaction_and_routes.png"
+    fig.savefig(out, dpi=DPI)
+    plt.close(fig)
+    print("Saved 300-DPI Reaction & Three Routes figure:", out)
+
+
+def make_fig_codesign_pipeline():
+    """Single-purpose 300-DPI / 18 pt figure: End-to-End 5-Stage Computational Enzyme-Substrate Co-Design Pipeline."""
+    fig, ax = plt.subplots(figsize=(27, 9.8), dpi=DPI, facecolor="white")
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+
+    fig.suptitle(
+        "Systematic Enzyme–Substrate Co-Design Pipeline (Zero Memory Bias · Dual-Model Consensus)",
+        fontsize=24, fontweight="bold", color="#0f172a", y=0.955,
+    )
+
+    stages = [
+        ("STAGE 1", "Dual-Track\nCandidate Harvest", "#1d4ed8", "#eff6ff", [
+            "Track A: RCSB PDB + UniProt",
+            "  EC + cofactor (≤ 2.5 Å)",
+            "Track B: 3M-token Lit. Agent",
+            "  catches EC crossovers",
+            "  (e.g. LysEDH EC 1.4.1.15)",
+            "Result: 814 leads (16 fam.)",
+        ]),
+        ("STAGE 2", "Diversity & Tunnel\nPre-Filter (CPU)", "#0891b2", "#ecfeff", [
+            "Cluster at < 40% seq ID",
+            "  (broad fold coverage)",
+            "Crystal-structure audit:",
+            "  • 5–14 Å exit-cone space",
+            "  • Native oligomer & metals",
+            "  (catches LbADH A4+2Mg²⁺)",
+        ]),
+        ("STAGE 3", "Native Holo-Oligomer\nCo-Folding (GPU)", "#7c3aed", "#f5f3ff", [
+            "Exact functional assemblies:",
+            "  A2+2×LLP · A4+4NDP+2Mg",
+            "  A2+2×NAD · A2+2NAI+4ZN",
+            "Dual independent models:",
+            "  Boltz-2 (326 complexes)",
+            "  + Mol-1-constraint fleet",
+        ]),
+        ("STAGE 4", "Unified v2.0 Scoring\n& Joint Consensus", "#059669", "#ecfdf5", [
+            "Continuous p_NAC geometry",
+            "  (validated ρ=+0.84, p=.004)",
+            "Heavy-atom clash < 2.0 Å",
+            "  zeroed; full n denominator",
+            "3-Tier Joint Consensus:",
+            "  Tier 1 = Both CF ≥ 0.30",
+        ]),
+        ("STAGE 5", "Zone 1–4 Redesign\n& Gated Wet-Lab", "#d97706", "#fffbeb", [
+            "Chemistry-reasoned mutants:",
+            "  Trap ablation + Polar track",
+            "  + Flexible rim clamping",
+            "Gated Validation:",
+            "  Gate 0: Standards/MS-MS",
+            "  Gate 1: Isolated steps first",
+        ]),
+    ]
+
+    w = 0.176
+    gap = 0.025
+    x0 = 0.012
+    for i, (num, title, accent, bg, bullets) in enumerate(stages):
+        x = x0 + i * (w + gap)
+        ax.add_patch(FancyBboxPatch((x, 0.12), w, 0.76, boxstyle="round,pad=0.008,rounding_size=0.022",
+                                    facecolor=bg, edgecolor=accent, linewidth=2.2))
+        ax.add_patch(FancyBboxPatch((x, 0.69), w, 0.19, boxstyle="round,pad=0.008,rounding_size=0.022",
+                                    facecolor=accent, edgecolor=accent, linewidth=1.0))
+        ax.text(x + w/2, 0.835, num, ha="center", va="center", fontsize=13.5, fontweight="bold", color="#e2e8f0")
+        ax.text(x + w/2, 0.745, title, ha="center", va="center", fontsize=16.5, fontweight="bold", color="white", linespacing=1.15)
+
+        yy = 0.635
+        for b in bullets:
+            is_sub = b.startswith("  ")
+            ax.text(x + 0.010, yy, (b if is_sub else "• " + b), ha="left", va="top",
+                    fontsize=13.5 if is_sub else 14.2, fontweight="normal" if is_sub else "semibold",
+                    color="#475569" if is_sub else "#0f172a")
+            yy -= 0.082
+
+        if i < len(stages) - 1:
+            ax.annotate("", xy=(x + w + gap - 0.003, 0.50), xytext=(x + w + 0.003, 0.50),
+                        arrowprops=dict(arrowstyle="-|>,head_width=0.45,head_length=0.55", color="#334155", lw=2.8))
+
+    # Closed-loop feedback arrow along bottom
+    ax.annotate("", xy=(x0 + 2 * (w + gap) + w/2, 0.115), xytext=(x0 + 4 * (w + gap) + w/2, 0.115),
+                arrowprops=dict(arrowstyle="-|>,head_width=0.4,head_length=0.5", color="#b45309", lw=2.4,
+                                connectionstyle="arc3,rad=0.10"))
+    ax.text(0.68, 0.032, "Closed-Loop Iteration: Mechanistic Contact Audit & Wet-Lab Rates Feed Next Design Round",
+            ha="center", va="center", fontsize=15.5, fontweight="bold", color="#92400e")
+
+    out = FIGS / "codesign_workflow_pipeline.png"
+    fig.savefig(out, dpi=DPI)
+    plt.close(fig)
+    print("Saved 300-DPI Co-Design Pipeline figure:", out)
+
+
+def make_fig_step1_tetramer_breakthrough():
+    """Single-purpose 300-DPI / 18 pt figure: Step 1 Route 2 (PA55_CGCG) & Route 3 (PA6_HHHH) Expansion Results."""
+    exp_p = CASE / "data/step1_expansion_summary.json"
+    if not exp_p.exists():
+        return
+    exp = json.loads(exp_p.read_text())["rows"]
+    by_key = {(r["enzyme"], r["substrate"]): r for r in exp}
+
+    # Include prior WT/mutant baselines from unified_summary.json for direct contrast
+    lk = load_lookup()
+    order = [
+        ("OaTA_WT (Prior Baseline)",          "OaTA_WT",              True),
+        ("PjTA_W58A (Prior Baseline)",        "PjTA_W58A",            True),
+        ("Lat_2CJG (WT Lys ε-AT)",            "Lat_2CJG",             False),
+        ("SpuC_Q9I6J2 (WT Cadaverine TA)",    "SpuC_Q9I6J2",          False),
+        ("MAO_N_D5 (FAD Oxidase, No Pyr)",    "MAO_N_D5",             False),
+        ("AAC_4UHO (WT Nylon-12 ω-TA)",       "AAC_4UHO",             False),
+        ("OaTA W58A (Trap Ablation Only)",    "OaTA_W58A",            False),
+        ("OaTA W58A/L164Q (+Zone 3 Polar)",   "OaTA_W58A_L164Q",      False),
+        ("PjTA W58A/L164Q/F86Y (+Dual Z3)",   "PjTA_W58A_L164Q_F86Y", False),
+    ]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(26, 10.5), dpi=DPI, facecolor="white")
+    fig.suptitle(
+        "Breaking the Step 1 Tetramer Bottleneck: Long-Chain Natural Scaffolds & Zone 3 Polar-Track Redesigns",
+        fontsize=22, fontweight="bold", color="#0f172a", y=0.965,
+    )
+
+    y = np.arange(len(order))[::-1]
+    h = 0.36
+
+    for ax, sub, stitle in [
+        (ax1, "PA6_HHHH", "A. Route 3 · PA6_HHHH (PA6 Upcycling Tetramer)"),
+        (ax2, "PA55_CGCG", "B. Route 2 · PA55_CGCG (Direct C5+C5 Tetrad)"),
+    ]:
+        cf_vals, raw_vals, dmins, ncfs = [], [], [], []
+        for _, enz, is_base in order:
+            if is_base:
+                r = lk[(enz, sub)]
+                cf_vals.append(r["clash_filtered_p_nac_mean"])
+                raw_vals.append(r["raw_p_nac_mean"])
+                ncfs.append(r["n_clash_free"])
+                dmins.append(None)
+            else:
+                r = by_key[(enz, sub)]
+                cf_vals.append(r["b2_cf"])
+                raw_vals.append(r["b2_raw"])
+                ncfs.append(r["b2_ncf"])
+                dmins.append(r["b2_dmin"])
+
+        ax.barh(y + h/2, cf_vals, height=h, color="#059669", edgecolor="#0f172a", linewidth=0.9, label="Clash-Filtered $p_{\\mathrm{NAC}}$ (≥ 2.0 Å)")
+        ax.barh(y - h/2, raw_vals, height=h, color="#93c5fd", edgecolor="#1d4ed8", linewidth=0.9, alpha=0.85, label="Raw Pre-Reaction $p_{\\mathrm{NAC}}$ (incl. LLP.NZ)")
+        ax.axhline(6.5, color="#0f172a", linewidth=1.8, linestyle="--")
+
+        for yi, cfv, rawv, ncf, dm in zip(y, cf_vals, raw_vals, ncfs, dmins):
+            if cfv > 0.01:
+                dm_txt = f", {dm:.2f} Å" if dm is not None else ""
+                ax.text(cfv + 0.015, yi + h/2, f"CF {cfv:.2f} ({ncf}/5{dm_txt})", va="center", ha="left",
+                        fontsize=14, fontweight="bold", color="#065f46")
+            if rawv > 0.04:
+                ax.text(rawv + 0.015, yi - h/2, f"raw {rawv:.2f}", va="center", ha="left",
+                        fontsize=13.5, fontweight="semibold", color="#1e40af")
+
+        ax.set_yticks(y)
+        ax.set_yticklabels([o[0] for o in order], fontsize=15, fontweight="semibold")
+        ax.set_xlim(0, 0.92)
+        ax.set_xlabel("Boltz-2 Unified v2.0 $p_{\\mathrm{NAC}}$ (5 Samples · Mol-1 Cross-Check Running)", fontsize=16.5, fontweight="bold")
+        ax.set_title(stitle, fontsize=19, fontweight="bold", loc="left", pad=12)
+        ax.legend(loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=14.5)
+        ax.grid(axis="x", linestyle="--", alpha=0.35)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    plt.tight_layout(rect=[0, 0.02, 1, 0.92], w_pad=3.2)
+    out = FIGS / "step1_tetramer_expansion_breakthrough.png"
+    fig.savefig(out, dpi=DPI)
+    plt.close(fig)
+    print("Saved 300-DPI Step 1 Tetramer Breakthrough figure:", out)
+
+
+def make_fig_mutation_framework():
+    """Single-purpose 300-DPI / 18 pt figure: 6 General Categories of NAC-Improving Mutations."""
+    fig, ax = plt.subplots(figsize=(26, 12.6), dpi=DPI, facecolor="white")
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+
+    fig.suptitle(
+        "Systematic NAC-Engineering Playbook: Six General Categories of Attack-Geometry Mutations",
+        fontsize=24, fontweight="bold", color="#0f172a", y=0.96,
+    )
+    ax.text(0.5, 0.915, "Distilled from Empirical Hits & Failures Across PjTA, OaTA, LE-AmDH, HtADH, LbADH, and ADHA",
+            ha="center", va="center", fontsize=16.5, style="italic", color="#475569")
+
+    cats = [
+        ("1. Unproductive-Trap Ablation", "Zone 4 · Negative Design", "#1d4ed8", "#eff6ff",
+         "Delete competing H-bond / salt-bridge traps that lock substrate backwards.",
+         "Evidence: PjTA W58A deletes Trp58···COO⁻ (2.32 Å) → flips PA55_CG 180° head-first (16.0 → 3.29 Å). OaTA W58A relieves Mol-1 Trp58 trap.",
+         "Trigger: High-occupancy contact in failed poses absent in productive NAC."),
+        ("2. Internal Polar-Track Installation", "Zone 3 · Desolvation Relief", "#059669", "#ecfdf5",
+         "Satisfy buried nylon internal amides (−CONH−) with shape-matched H-bond swaps (L→Q/N, F→Y/H).",
+         "Evidence: OaTA W58A/L164Q jumps tetramer raw NAC (0.00 → 0.36/0.20); PjTA W58A/L164Q/F86Y hits #1 on PA6_HHHH (CF 0.20, 3.24 Å). Mirrors LbADH Asn96.",
+         "Trigger: Buried internal amide has 0 H-bonds ≤ 3.5 Å facing apolar wall."),
+        ("3. Steric Gatekeeper Carving", "Zone 2/3 · Volume Relief", "#7c3aed", "#f5f3ff",
+         "Clear direct sidechain clashes blocking backbone entry or tunnel exit (step down conservatively).",
+         "Evidence: LE-AmDH-v11 + M329A/V156A (28× over v11 parent on MA, 5/5 cf); ADHA Y54S clears 3.67 Å clash. Caveat: pure carving can drift in Mol-1.",
+         "Trigger: Sidechain blocks ideal NAC across all low-energy rotamers."),
+        ("4. Flexible Rim Clamp vs. Ruler Strain", "Zone 4 · Chain-Length Tuning", "#d97706", "#fffbeb",
+         "Anchor distal −COO⁻ without introducing rigid chain-length 'ruler strain' across C5 vs. C6.",
+         "Evidence: Rigid HtADH W49R/I285R works on C6 MA (0.64) but jams on C5 CG (0.19). Flexible HtADH W49R/V51Q stays 100% cf across all 4 C5/C6 substrates (0.53–0.71).",
+         "Trigger: Use neutral polar clamps (Q/N/S/T) for multi-length breadth."),
+        ("5. Reactive-Head Floor & Backstop", "Zone 2 · Angle Pre-Org.", "#0891b2", "#ecfeff",
+         "Preserve a snug wall opposite the cofactor to hold Bürgi–Dunitz / hydride angle (~107°).",
+         "Evidence: LE+M329A/V156A beats Y238A by 4.3× on C5 PA55_CG (and beats it in Mol-1 on MA) because Y238A over-carved near Arg242, pulling the head off-register.",
+         "Trigger: Never mutate Zone 1; avoid over-carving Zone 2 walls."),
+        ("6. Stability & Assembly Guardrails", "Global · Pre-GPU Filter Only", "#475569", "#f8fafc",
+         "Reject geometry-improving swaps that break fold stability, oligomer interfaces, or metal binding.",
+         "Evidence: MSA PSSM (~2,900 homologs) flags conserved HtADH sites vs. variable PjTA W58A; assembly audit caught LbADH C-term Gln252···Mg²⁺ (N-term tag ONLY).",
+         "Trigger: Run PSSM/ESM-2 LLR + biological-assembly audit before GPU runs."),
+    ]
+
+    w, h = 0.472, 0.258
+    xs = [0.018, 0.510]
+    ys = [0.605, 0.315, 0.025]
+    for idx, (title, zone, accent, bg, mech, evid, trig) in enumerate(cats):
+        col = idx % 2
+        row = idx // 2
+        x, y = xs[col], ys[row]
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.008,rounding_size=0.02",
+                                    facecolor=bg, edgecolor=accent, linewidth=2.0))
+        ax.add_patch(FancyBboxPatch((x, y + h - 0.058), w, 0.058, boxstyle="round,pad=0.008,rounding_size=0.02",
+                                    facecolor=accent, edgecolor=accent, linewidth=1.0))
+        ax.text(x + 0.012, y + h - 0.029, title, ha="left", va="center", fontsize=16.5, fontweight="bold", color="white")
+        ax.text(x + w - 0.012, y + h - 0.029, zone, ha="right", va="center", fontsize=13.5, fontweight="bold", color="#f8fafc")
+
+        import textwrap
+        mech_wrapped = textwrap.fill(f"Mechanism: {mech}", width=64)
+        ev_wrapped = textwrap.fill(evid, width=72)
+        tr_wrapped = textwrap.fill(trig, width=72)
+        ax.text(x + 0.012, y + h - 0.072, mech_wrapped, ha="left", va="top", fontsize=13.5, fontweight="bold", color="#0f172a", linespacing=1.18)
+        ax.text(x + 0.012, y + h - 0.140, ev_wrapped, ha="left", va="top", fontsize=13.0, color="#1e293b", linespacing=1.20)
+        ax.text(x + 0.012, y + 0.016, tr_wrapped, ha="left", va="bottom", fontsize=12.8, style="italic", color="#475569")
+
+    out = FIGS / "nac_mutation_framework_6categories.png"
+    fig.savefig(out, dpi=DPI)
+    plt.close(fig)
+    print("Saved 300-DPI 6-Category Mutation Framework figure:", out)
+
+
 if __name__ == "__main__":
     lk = load_lookup()
     make_fig0(lk)
@@ -552,3 +889,7 @@ if __name__ == "__main__":
     make_fig2()
     make_fig_funnel_and_families(lk)
     make_fig_boltz2_vs_mol1()
+    make_fig_reaction_and_routes()
+    make_fig_codesign_pipeline()
+    make_fig_step1_tetramer_breakthrough()
+    make_fig_mutation_framework()

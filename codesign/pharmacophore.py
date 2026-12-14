@@ -15,7 +15,9 @@ structures (.pdb or .cif) using:
 """
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 import math
 import os
 from pathlib import Path
@@ -474,6 +476,27 @@ def _build_ligand_rdkit_mol(
     return out, False
 
 
+@lru_cache(maxsize=256)
+def _cached_template_info(template_smiles: str) -> tuple[int, int, int, dict[str, int]] | None:
+    """Cache reference template atom/bond/charge counts and expected feature counts."""
+    tmpl = Chem.MolFromSmiles(template_smiles)
+    if tmpl is None:
+        return None
+    tmpl_ref = Chem.Mol(tmpl)
+    AllChem.Compute2DCoords(tmpl_ref)
+    exp_feats = extract_ligand_pharmacophore(tmpl_ref)
+    expected_counts: dict[str, int] = {}
+    for f in exp_feats:
+        k = f"{f.group_label}:{f.family}"
+        expected_counts[k] = expected_counts.get(k, 0) + 1
+    return (
+        tmpl.GetNumHeavyAtoms(),
+        tmpl.GetNumBonds(),
+        Chem.GetFormalCharge(tmpl),
+        expected_counts,
+    )
+
+
 def validate_pharmacophore_extraction(
     lig_mol: Chem.Mol,
     features: Sequence[PharmacophoreFeature],
@@ -521,8 +544,8 @@ def validate_pharmacophore_extraction(
             issues=issues,
         )
 
-    tmpl = Chem.MolFromSmiles(template_smiles)
-    if tmpl is None:
+    tinfo = _cached_template_info(template_smiles)
+    if tinfo is None:
         issues.append(f"Invalid template_smiles: {template_smiles}")
         return ExtractionValidity(
             passed=False, template_matched=False, heavy_atom_count_ok=False,
@@ -530,28 +553,20 @@ def validate_pharmacophore_extraction(
             coordinate_sanity_ok=coord_ok, issues=issues,
         )
 
-    # Embed a reference 3D conformer on template (or 2D coords) to compute exact expected feature counts
-    tmpl_ref = Chem.Mol(tmpl)
-    AllChem.Compute2DCoords(tmpl_ref)
-    exp_feats = extract_ligand_pharmacophore(tmpl_ref)
-    expected_counts: dict[str, int] = {}
-    for f in exp_feats:
-        k = f"{f.group_label}:{f.family}"
-        expected_counts[k] = expected_counts.get(k, 0) + 1
-
-    heavy_ok = lig_mol.GetNumHeavyAtoms() == tmpl.GetNumHeavyAtoms()
-    bond_ok = lig_mol.GetNumBonds() == tmpl.GetNumBonds()
-    charge_ok = Chem.GetFormalCharge(lig_mol) == Chem.GetFormalCharge(tmpl)
+    exp_heavy, exp_bonds, exp_charge, expected_counts = tinfo
+    heavy_ok = lig_mol.GetNumHeavyAtoms() == exp_heavy
+    bond_ok = lig_mol.GetNumBonds() == exp_bonds
+    charge_ok = Chem.GetFormalCharge(lig_mol) == exp_charge
     parity_ok = expected_counts == extracted_counts
 
     if not template_matched:
         issues.append("AssignBondOrdersFromTemplate did not match; used fallback perception.")
     if not heavy_ok:
-        issues.append(f"Heavy atom mismatch: got {lig_mol.GetNumHeavyAtoms()}, expected {tmpl.GetNumHeavyAtoms()}.")
+        issues.append(f"Heavy atom mismatch: got {lig_mol.GetNumHeavyAtoms()}, expected {exp_heavy}.")
     if not bond_ok:
-        issues.append(f"Bond count mismatch: got {lig_mol.GetNumBonds()}, expected {tmpl.GetNumBonds()}.")
+        issues.append(f"Bond count mismatch: got {lig_mol.GetNumBonds()}, expected {exp_bonds}.")
     if not charge_ok:
-        issues.append(f"Formal charge mismatch: got {Chem.GetFormalCharge(lig_mol)}, expected {Chem.GetFormalCharge(tmpl)}.")
+        issues.append(f"Formal charge mismatch: got {Chem.GetFormalCharge(lig_mol)}, expected {exp_charge}.")
     if not parity_ok:
         issues.append(f"Feature count mismatch: got {extracted_counts}, expected {expected_counts}.")
 
@@ -1026,6 +1041,17 @@ def _fmt_mut(resname: str, resnum: int, target_aa3: str) -> str:
     return f"{AA3_TO_1.get(resname, 'X')}{resnum}{AA3_TO_1.get(target_aa3, 'X')}"
 
 
+def _profile_pose_worker(task: tuple[str, str | None, str | None, str | None]) -> PosePharmacophoreProfile:
+    spath, smi, lch, rmode = task
+    return profile_pose_pharmacophore(
+        spath, template_smiles=smi, ligand_chain=lch, reaction_mode=rmode
+    )
+
+
+def _analyze_ensemble_worker(kwargs: dict[str, Any]) -> EnsemblePharmacophoreReport:
+    return analyze_ensemble_pharmacophore(**kwargs, max_workers=1)
+
+
 def analyze_ensemble_pharmacophore(
     structure_paths: Sequence[str | Path],
     *,
@@ -1034,18 +1060,31 @@ def analyze_ensemble_pharmacophore(
     ligand_chain: str | None = None,
     reaction_mode: str | None = None,
     locked_positions: Iterable[int] = (),
+    max_workers: int = 1,
 ) -> EnsemblePharmacophoreReport:
-    """Aggregate pharmacophore profiles across an ensemble and generate design proposals."""
+    """Aggregate pharmacophore profiles across an ensemble and generate design proposals.
+
+    Set `max_workers > 1` to parallelize per-pose profiling across CPU processes.
+    For profiling many ensembles at once, prefer `analyze_many_ensembles_parallel()`.
+    """
     locked = set(locked_positions)
-    profiles = [
-        profile_pose_pharmacophore(
-            p, template_smiles=template_smiles, ligand_chain=ligand_chain, reaction_mode=reaction_mode
-        )
-        for p in structure_paths
-    ]
-    n_poses = len(profiles)
-    if n_poses == 0:
+    paths = [str(p) for p in structure_paths]
+    if not paths:
         raise ValueError("No structure paths provided.")
+
+    if max_workers > 1 and len(paths) > 1:
+        n_workers = min(max_workers, len(paths), max(1, os.cpu_count() or 1))
+        tasks = [(p, template_smiles, ligand_chain, reaction_mode) for p in paths]
+        with ProcessPoolExecutor(max_workers=n_workers) as pool:
+            profiles = list(pool.map(_profile_pose_worker, tasks))
+    else:
+        profiles = [
+            profile_pose_pharmacophore(
+                p, template_smiles=template_smiles, ligand_chain=ligand_chain, reaction_mode=reaction_mode
+            )
+            for p in paths
+        ]
+    n_poses = len(profiles)
 
     n_cf = sum(1 for pr in profiles if (pr.nac.clash_free if pr.nac else len(pr.clashing_residues) == 0))
     nac_cfs = [pr.nac.combined_clash_free for pr in profiles if pr.nac is not None]
@@ -1230,3 +1269,25 @@ def analyze_ensemble_pharmacophore(
         proposals=proposals,
         pose_profiles=profiles,
     )
+
+
+def analyze_many_ensembles_parallel(
+    ensemble_specs: Sequence[dict[str, Any]],
+    *,
+    max_workers: int | None = None,
+) -> list[EnsemblePharmacophoreReport]:
+    """Profile many enzyme-substrate ensembles concurrently across CPU cores.
+
+    Each entry in `ensemble_specs` is a dict of keyword arguments accepted by
+    `analyze_ensemble_pharmacophore` (e.g., `structure_paths`, `label`,
+    `template_smiles`, `reaction_mode`, `locked_positions`).
+    """
+    if not ensemble_specs:
+        return []
+    if max_workers is None:
+        max_workers = min(16, max(1, (os.cpu_count() or 4) // 2))
+    n_workers = min(max_workers, len(ensemble_specs))
+    if n_workers <= 1:
+        return [_analyze_ensemble_worker(spec) for spec in ensemble_specs]
+    with ProcessPoolExecutor(max_workers=n_workers) as pool:
+        return list(pool.map(_analyze_ensemble_worker, ensemble_specs))

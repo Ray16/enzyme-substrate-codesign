@@ -39,6 +39,7 @@ from .pharmacophore import (
     PosePharmacophoreProfile,
     ProteinFeatureContact,
     analyze_ensemble_pharmacophore,
+    analyze_many_ensembles_parallel,
     compute_gaussian_nac,
     extract_ligand_pharmacophore,
     profile_pose_pharmacophore,

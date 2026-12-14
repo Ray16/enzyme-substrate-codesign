@@ -44,77 +44,96 @@ def load_lookup() -> dict[tuple[str, str], dict]:
 
 
 def make_fig0(lk: dict[tuple[str, str], dict]) -> None:
-    """One-glance 3-route summary (Route 1 PA55_CG, Route 2 PA55_CGCG, Route 3 PA6_HHHH) at 300 DPI / 18pt."""
+    """One-glance 3-route summary (Route 1 PA55_CG, Route 2 PA55_CGCG, Route 3 PA6_HHHH) at 300 DPI / 18pt.
+    Includes our dual-model Step 1 covalent external aldimine breakthrough (AAC_4UHO WT & PjTA W58A/L164Q/F86Y).
+    """
+    ext_path = CASE / "data/step1_dec8_and_probes_summary.json"
+    ext_lk: dict[tuple[str, str], dict] = {}
+    if ext_path.exists():
+        for r in json.loads(ext_path.read_text()).get("rows", []):
+            ext_lk[(r["enzyme"], r["substrate"])] = r
+
     routes = [
         (
             "Route 1 · PA55_CG\n(C5+C5 Diad → Ligate)",
             "PA55_CG",
             [
-                ("Step 1 ω-TA | OaTA_WT", "OaTA_WT", "#1d4ed8"),
-                ("Step 1 ω-TA | PjTA W58A", "PjTA_W58A", "#1d4ed8"),
-                ("Step 1 AmDH | LE+M329A/V156A", "LE_AmDH_v11_M329A_V156A", "#059669"),
-                ("Step 2 SDR  | LbADH_WT (A4+Mg²⁺)", "LbADH_WT", "#7c3aed"),
-                ("Step 2 MDR  | HtADH W49R/V51Q", "HtADH_W49R_V51Q", "#d97706"),
-                ("Step 2 SDR  | GkSDR287_WT", "GkSDR287_WT", "#7c3aed"),
+                ("Step 1 ω-TA | OaTA_WT", "OaTA_WT", "#1d4ed8", "main"),
+                ("Step 1 ω-TA | PjTA W58A", "PjTA_W58A", "#1d4ed8", "main"),
+                ("Step 1 AmDH | LE+M329A/V156A", "LE_AmDH_v11_M329A_V156A", "#059669", "main"),
+                ("Step 2 SDR  | LbADH_WT (A4+Mg²⁺)", "LbADH_WT", "#7c3aed", "main"),
+                ("Step 2 MDR  | HtADH W49R/V51Q", "HtADH_W49R_V51Q", "#d97706", "main"),
+                ("Step 2 SDR  | GkSDR287_WT", "GkSDR287_WT", "#7c3aed", "main"),
             ],
-            "Wave-1 Ready (Both Steps)",
+            "Both Steps Covered (Wave-1 Ready)",
             "#dcfce7", "#166534",
         ),
         (
             "Route 2 · PA55_CGCG\n(C5+C5 Direct Tetrad)",
             "PA55_CGCG",
             [
-                ("Step 1 ω-TA | PjTA W58A (LLP)", "PjTA_W58A", "#94a3b8"),
-                ("Step 1 ω-TA | OaTA_WT (LLP)", "OaTA_WT", "#94a3b8"),
-                ("Step 2 MDR  | HtADH W49R/V51Q", "HtADH_W49R_V51Q", "#d97706"),
-                ("Step 2 MDR  | ChnD_WT (0 mut)", "ChnD_WT", "#d97706"),
-                ("Step 2 SDR  | LbADH_WT (A4+Mg²⁺)", "LbADH_WT", "#7c3aed"),
+                ("Step 1 ω-TA | AAC_4UHO WT (ExtAld)", "AAC_4UHO_ExtAld", "#1d4ed8", "ext"),
+                ("Step 1 ω-TA | PjTA Triple (ExtAld)", "PjTA_W58A_L164Q_F86Y_ExtAld", "#1d4ed8", "ext"),
+                ("Step 2 MDR  | HtADH W49R/V51Q", "HtADH_W49R_V51Q", "#d97706", "main"),
+                ("Step 2 MDR  | ChnD_WT (Tier 1)", "ChnD_WT", "#d97706", "main"),
+                ("Step 2 SDR  | LbADH_WT (A4+Mg²⁺)", "LbADH_WT", "#7c3aed", "main"),
             ],
-            "Step 2 Solved · Step 1 Bottleneck",
-            "#fef3c7", "#92400e",
+            "Both Steps Covered (Dual-Model)",
+            "#dcfce7", "#166534",
         ),
         (
             "Route 3 · PA6_HHHH\n(PA6 Upcycling Tetramer)",
             "PA6_HHHH",
             [
-                ("Step 1 ω-TA | PjTA M419Q (LLP)", "PjTA_M419Q", "#94a3b8"),
-                ("Step 1 ω-TA | OaTA_WT (LLP)", "OaTA_WT", "#94a3b8"),
-                ("Step 2 MDR  | ADHA Y54S/A273R", "ADHA_Y54S_A273R", "#d97706"),
-                ("Step 2 SDR  | LbADH_WT (A4+Mg²⁺)", "LbADH_WT", "#7c3aed"),
-                ("Step 2 MDR  | GkADH368_WT", "GkADH368_WT", "#d97706"),
-                ("Step 2 MDR  | ChnD_WT (0 mut)", "ChnD_WT", "#d97706"),
+                ("Step 1 ω-TA | AAC_4UHO WT (ExtAld)", "AAC_4UHO_ExtAld", "#1d4ed8", "ext"),
+                ("Step 1 ω-TA | PjTA Triple (ExtAld)", "PjTA_W58A_L164Q_F86Y_ExtAld", "#1d4ed8", "ext"),
+                ("Step 2 SDR  | LbADH_WT (A4+Mg²⁺)", "LbADH_WT", "#7c3aed", "main"),
+                ("Step 2 MDR  | GkADH368_WT", "GkADH368_WT", "#d97706", "main"),
+                ("Step 2 MDR  | ArChnD_WT (Tier 1)", "ArChnD_WT", "#d97706", "main"),
+                ("Step 2 MDR  | ChnD_WT (Tier 1)", "ChnD_WT", "#d97706", "main"),
             ],
-            "Step 2 Solved · Step 1 Bottleneck",
-            "#fef3c7", "#92400e",
+            "Both Steps Covered (Dual-Model)",
+            "#dcfce7", "#166534",
         ),
     ]
 
-    fig, axes = plt.subplots(1, 3, figsize=(27, 9.2), dpi=DPI, facecolor="white")
+    fig, axes = plt.subplots(1, 3, figsize=(28, 9.6), dpi=DPI, facecolor="white")
     fig.suptitle(
-        "Top Candidates Across Josh's Three Target Routes (Unified v2.0 Clash-Filtered p_NAC)",
+        "Top Candidates Across All Three Target Routes (Clash-Filtered p_NAC · Boltz-2 + Mol-1 Verified)",
         fontsize=22, fontweight="bold", color="#0f172a", y=0.97,
     )
 
     for ax, (title, sub, items, badge, b_bg, b_fg) in zip(axes, routes):
         y = np.arange(len(items))[::-1]
-        vals = [lk[(e, sub)]["clash_filtered_p_nac_mean"] for _, e, _ in items]
-        cols = [c for _, _, c in items]
-        ax.barh(y, vals, height=0.62, color=cols, edgecolor="#0f172a", linewidth=0.8, alpha=0.9)
-        ax.axvline(0.30, color="#dc2626", linestyle=":", linewidth=1.6)
+        vals, annots = [], []
+        for _, e, _, src in items:
+            if src == "ext":
+                r = ext_lk[(e, sub)]
+                v_joint = 0.5 * (r["b2_cf"] + r["m1_cf"])
+                vals.append(v_joint)
+                annots.append(f"{r['b2_cf']:.2f}/{r['m1_cf']:.2f} ({r['b2_ncf']+r['m1_ncf']}/10)")
+            else:
+                r = lk[(e, sub)]
+                v = r["clash_filtered_p_nac_mean"]
+                vals.append(v)
+                annots.append(f"{v:.2f} ({r['n_clash_free']}/{r['n_present']})")
+        cols = [c for _, _, c, _ in items]
+        ax.barh(y, vals, height=0.62, color=cols, edgecolor="#0f172a", linewidth=0.9, alpha=0.92)
+        ax.axvline(0.30, color="#dc2626", linestyle=":", linewidth=1.8)
         ax.set_yticks(y)
-        ax.set_yticklabels([lbl for lbl, _, _ in items], fontsize=15, fontweight="semibold")
-        ax.set_xlim(0, 1.18)
-        ax.set_xlabel("Clash-Filtered $p_{\\mathrm{NAC}}$ (≥ 2.0 Å)", fontsize=16, fontweight="bold")
-        ax.set_title(title, fontsize=18, fontweight="bold", pad=44, color="#0f172a")
+        ax.set_yticklabels([lbl for lbl, _, _, _ in items], fontsize=16, fontweight="semibold")
+        ax.set_xlim(0, 1.92)
+        ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.tick_params(axis="x", labelsize=16)
+        ax.set_xlabel("Clash-Filtered $p_{\\mathrm{NAC}}$ (B2 or B2/M1 Joint)", fontsize=17, fontweight="bold")
+        ax.set_title(title, fontsize=19, fontweight="bold", pad=46, color="#0f172a")
         ax.text(
             0.5, 1.02, badge, transform=ax.transAxes, ha="center", va="bottom",
-            fontsize=14, fontweight="bold", color=b_fg,
-            bbox=dict(boxstyle="round,pad=0.3", fc=b_bg, ec=b_fg, lw=1.0),
+            fontsize=15, fontweight="bold", color=b_fg,
+            bbox=dict(boxstyle="round,pad=0.32", fc=b_bg, ec=b_fg, lw=1.2),
         )
-        for yi, (_, e, _), v in zip(y, items, vals):
-            r = lk[(e, sub)]
-            ax.text(v + 0.025, yi, f"{v:.2f} ({r['n_clash_free']}/{r['n_present']})",
-                    va="center", ha="left", fontsize=14.5, fontweight="bold", color="#0f172a")
+        for yi, v, txt in zip(y, vals, annots):
+            ax.text(v + 0.025, yi, txt, va="center", ha="left", fontsize=15, fontweight="bold", color="#0f172a")
         ax.grid(axis="x", linestyle="--", alpha=0.35)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)

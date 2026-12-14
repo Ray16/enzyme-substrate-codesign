@@ -33,6 +33,8 @@ OUT_HTML = CASE / "nylon_codesign_report.html"
 def img_uri(fname: str) -> str:
     p = FIGS / fname
     if not p.exists():
+        p = FIGS / "pymol_3d" / fname
+    if not p.exists():
         raise FileNotFoundError(f"Missing required figure: {p}")
     return "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode("ascii")
 

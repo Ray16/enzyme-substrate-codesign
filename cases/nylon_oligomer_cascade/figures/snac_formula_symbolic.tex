@@ -1,0 +1,31 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{475569}
+
+\begin{document}
+\begin{minipage}{15.8cm}
+\centering
+\color{ink}
+$\displaystyle
+S_{\mathrm{NAC}}(d, \theta) = \mathbb{I}\!\left(d_{\min}^{\mathrm{nb}} \ge d_{\mathrm{clash}}\right)
+\cdot
+\exp\!\left[-\frac{1}{2}\!\left(\frac{\max(0,\, d - d_0)}{\sigma_d}\right)^{\!2}\right]
+\cdot
+\exp\!\left[-\frac{1}{2}\!\left(\frac{\theta - \theta_0}{\sigma_\theta}\right)^{\!2}\right]
+$
+
+\vspace{11pt}
+{\small\color{muted}
+\begin{tabular}{@{}r@{\;\;:\;\;}l@{}}
+$d_{\min}^{\mathrm{nb}}$ & minimum nonbonded heavy-atom distance \\[2pt]
+$d_{\mathrm{clash}}$ & steric clash cutoff \\[2pt]
+$d_0$ & ideal catalytic distance \\[2pt]
+$\sigma_d$ & distance tolerance \\[2pt]
+$\theta_0$ & ideal attack angle \\[2pt]
+$\sigma_\theta$ & angular tolerance
+\end{tabular}
+}
+\end{minipage}
+\end{document}

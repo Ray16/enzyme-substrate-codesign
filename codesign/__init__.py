@@ -29,6 +29,19 @@ from .models import (
     SCHEMA_VERSION,
     SubstrateSpec,
 )
+from .pharmacophore_designer import (
+    CodesignAction,
+    EngineeringReadiness,
+    GuardrailReport,
+    HypothesisVerification,
+    RecombinedDesign,
+    parse_a3m_frequencies,
+    propose_codesign_actions,
+    recombine_orthogonal_proposals,
+    score_engineering_readiness,
+    score_msa_pssm_guardrail,
+    verify_design_round,
+)
 from .pharmacophore_viz import plot_pharmacophore_codesign_map
 from .pocket_pharmacophore import (
     ActiveSitePharmacophore,

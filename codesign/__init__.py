@@ -31,6 +31,7 @@ from .models import (
 )
 from .pharmacophore import (
     EnsemblePharmacophoreReport,
+    ExtractionValidity,
     FeatureSatisfaction,
     NACPreorganizationScore,
     PharmacophoreFeature,
@@ -41,6 +42,7 @@ from .pharmacophore import (
     compute_gaussian_nac,
     extract_ligand_pharmacophore,
     profile_pose_pharmacophore,
+    validate_pharmacophore_extraction,
 )
 from .validation import (
     ValidationResult,

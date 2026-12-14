@@ -72,6 +72,7 @@ def test_real_cofold_pdb_and_cif_profiling():
         pdbs, label="RePuO_PA6_HHHH_B2", template_smiles=smi, reaction_mode="step1_fad"
     )
     assert rep_pdb.n_poses == 5
+    assert rep_pdb.n_valid_extractions == 5, f"Extraction issues: {rep_pdb.extraction_issues}"
     assert rep_pdb.min_distance_A is not None and rep_pdb.min_distance_A < 4.5
     assert 0.0 <= rep_pdb.mean_polar_satisfaction <= 1.0
     assert len(rep_pdb.feature_occupancy) >= 8
@@ -80,6 +81,7 @@ def test_real_cofold_pdb_and_cif_profiling():
         cifs, label="MAO_N_D5_PA6_HHHH_M1", template_smiles=smi, reaction_mode="step1_fad"
     )
     assert rep_cif.n_poses == 5
+    assert rep_cif.n_valid_extractions == 5, f"Extraction issues: {rep_cif.extraction_issues}"
     # Should automatically detect TYR365 clash in MAO_N_D5 Mol-1 ensemble!
     clash_targets = [p.target_residue for p in rep_cif.proposals if p.mode == "DIRECT_CLASH"]
     assert any("TYR365" in t for t in clash_targets)

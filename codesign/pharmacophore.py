@@ -202,6 +202,22 @@ class NACPreorganizationScore:
 
 
 @dataclass
+class ExtractionValidity:
+    """Strict chemistry & topology validity audit for ligand pharmacophore extraction."""
+
+    passed: bool
+    template_matched: bool
+    heavy_atom_count_ok: bool
+    bond_count_ok: bool
+    formal_charge_ok: bool
+    feature_parity_ok: bool
+    coordinate_sanity_ok: bool
+    expected_feature_counts: dict[str, int] = field(default_factory=dict)
+    extracted_feature_counts: dict[str, int] = field(default_factory=dict)
+    issues: list[str] = field(default_factory=list)
+
+
+@dataclass
 class PosePharmacophoreProfile:
     """Complete pharmacophore + preorganization profile for a single 3D complex."""
 
@@ -213,6 +229,7 @@ class PosePharmacophoreProfile:
     total_satisfaction_rate: float
     clashing_residues: list[str]
     trap_contacts: list[str]  # Strong contacts in low-NAC poses
+    validity: ExtractionValidity | None = None
 
 
 @dataclass
@@ -242,6 +259,8 @@ class EnsemblePharmacophoreReport:
     angle_std_deg: float | None
     mean_polar_satisfaction: float
     mean_total_satisfaction: float
+    n_valid_extractions: int
+    extraction_issues: list[str]
     feature_occupancy: list[dict[str, Any]]
     trap_contacts: list[dict[str, Any]]
     proposals: list[PharmacophoreProposal]
@@ -306,31 +325,84 @@ def compute_gaussian_nac(
 # Layer 1: gemmi parsing + template-guided RDKit ligand perception
 # ---------------------------------------------------------------------------
 
+_COVALENT_RADII: dict[str, float] = {
+    "C": 0.76, "N": 0.71, "O": 0.66, "S": 1.05, "P": 1.07,
+    "F": 0.57, "CL": 1.02, "BR": 1.20, "I": 1.39, "B": 0.84,
+}
+_MAX_HEAVY_DEGREE: dict[str, int] = {
+    "C": 4, "N": 4, "O": 2, "S": 6, "P": 5, "F": 1, "CL": 1, "BR": 1, "I": 1,
+}
+
+
 def _build_ligand_rdkit_mol(
     lig_atoms: list[tuple[str, str, np.ndarray]],
     template_smiles: str | None = None,
-) -> Chem.Mol:
+) -> tuple[Chem.Mol, bool]:
     """Build a 3D RDKit Mol from gemmi heavy atoms with exact bond orders & charges.
 
-    When `template_smiles` is provided, uses RDKit's AssignBondOrdersFromTemplate
-    (with fallback to distance-based single-bond graph perception if matching fails).
+    Uses covalent-radii + valence-capped shortest-edge graph construction so
+    intramolecular steric clashes in distorted diffusion poses never create
+    spurious hypervalent bonds, then transfers exact bond orders and formal
+    charges via RDKit's AssignBondOrdersFromTemplate.
     """
+    coords = np.array([x[2] for x in lig_atoms], dtype=float)
+    n = len(lig_atoms)
+    dmat = np.linalg.norm(coords[:, None, :] - coords[None, :, :], axis=-1)
+
+    # Sort all candidate covalent edges by distance and enforce element valence caps
+    cand_edges: list[tuple[float, int, int]] = []
+    for i in range(n):
+        ei = lig_atoms[i][1].upper()
+        ri = _COVALENT_RADII.get(ei, 0.77)
+        for j in range(i + 1, n):
+            ej = lig_atoms[j][1].upper()
+            rj = _COVALENT_RADII.get(ej, 0.77)
+            cutoff = ri + rj + 0.38
+            d = float(dmat[i, j])
+            if 0.65 < d < cutoff:
+                cand_edges.append((d, i, j))
+    cand_edges.sort(key=lambda x: x[0])
+
+    # Check template expected bond count if available to prevent spurious long edges
+    tmpl = Chem.MolFromSmiles(template_smiles) if template_smiles else None
+    target_nbonds = tmpl.GetNumBonds() if (tmpl is not None and tmpl.GetNumHeavyAtoms() == n) else None
+
+    # Build covalent graph: for acyclic templates, Kruskal's MST guarantees a
+    # cycle-free spanning tree (immune to spurious intramolecular clash edges).
+    use_mst = tmpl is not None and tmpl.GetNumHeavyAtoms() == n and tmpl.GetRingInfo().NumRings() == 0
+
     rw = Chem.RWMol()
     for _aname, elem, _xyz in lig_atoms:
         atom = Chem.Atom(elem)
         atom.SetNoImplicit(True)
         rw.AddAtom(atom)
 
-    coords = np.array([x[2] for x in lig_atoms], dtype=float)
-    n = len(lig_atoms)
-    dmat = np.linalg.norm(coords[:, None, :] - coords[None, :, :], axis=-1)
-    for i in range(n):
-        ei = lig_atoms[i][1]
-        for j in range(i + 1, n):
-            ej = lig_atoms[j][1]
-            cutoff = 1.92 if ("S" in (ei, ej) or "P" in (ei, ej)) else 1.78
-            if 0.6 < dmat[i, j] < cutoff:
-                rw.AddBond(i, j, Chem.BondType.SINGLE)
+    parent = list(range(n))
+
+    def _find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    deg = [0] * n
+    added_edges: list[tuple[float, int, int]] = []
+    for d, i, j in cand_edges:
+        ei = lig_atoms[i][1].upper()
+        ej = lig_atoms[j][1].upper()
+        if deg[i] >= _MAX_HEAVY_DEGREE.get(ei, 4) or deg[j] >= _MAX_HEAVY_DEGREE.get(ej, 4):
+            continue
+        if use_mst:
+            ri_p, rj_p = _find(i), _find(j)
+            if ri_p == rj_p:
+                continue  # Skip spurious cycle-closing intramolecular clash edge
+            parent[ri_p] = rj_p
+        if target_nbonds is not None and len(added_edges) >= target_nbonds:
+            break
+        rw.AddBond(i, j, Chem.BondType.SINGLE)
+        deg[i] += 1
+        deg[j] += 1
+        added_edges.append((d, i, j))
 
     mol = rw.GetMol()
     conf = Chem.Conformer(n)
@@ -338,17 +410,46 @@ def _build_ligand_rdkit_mol(
         conf.SetAtomPosition(i, (float(xyz[0]), float(xyz[1]), float(xyz[2])))
     mol.AddConformer(conf, assignId=True)
 
-    if template_smiles:
-        tmpl = Chem.MolFromSmiles(template_smiles)
-        if tmpl is not None and tmpl.GetNumHeavyAtoms() == n:
-            try:
-                matched = AllChem.AssignBondOrdersFromTemplate(tmpl, mol)
-                Chem.SanitizeMol(matched)
-                return matched
-            except Exception:
-                pass
+    if tmpl is not None and tmpl.GetNumHeavyAtoms() == n:
+        # Strategy A: exact graph isomorphism from MST/covalent-radii 3D graph -> template
+        tmpl_single = Chem.RWMol(tmpl)
+        for b in tmpl_single.GetBonds():
+            b.SetBondType(Chem.BondType.SINGLE)
+            b.SetIsAromatic(False)
+        for a in tmpl_single.GetAtoms():
+            a.SetIsAromatic(False)
+            a.SetFormalCharge(0)
+            a.SetNoImplicit(True)
+            a.SetNumExplicitHs(0)
+        match = mol.GetSubstructMatch(tmpl_single.GetMol())
+        if len(match) == n:
+            out = Chem.Mol(tmpl)
+            c3d = Chem.Conformer(n)
+            for ti, mi in enumerate(match):
+                xyz = lig_atoms[mi][2]
+                c3d.SetAtomPosition(ti, (float(xyz[0]), float(xyz[1]), float(xyz[2])))
+            out.AddConformer(c3d, assignId=True)
+            Chem.SanitizeMol(out)
+            return out, True
 
-    # Fallback: infer obvious C=O / carboxylate / terminal amine without template
+        # Strategy B: direct SMILES-order transfer (handles distorted diffusion clashes
+        # where an intramolecular steric contact < covalent bond length perturbs the MST)
+        if all(tmpl.GetAtomWithIdx(i).GetSymbol().upper() == lig_atoms[i][1].upper() for i in range(n)):
+            max_bl = max(
+                (float(dmat[b.GetBeginAtomIdx(), b.GetEndAtomIdx()]) for b in tmpl.GetBonds()),
+                default=0.0,
+            )
+            if max_bl < 2.2:
+                out = Chem.Mol(tmpl)
+                c3d = Chem.Conformer(n)
+                for i in range(n):
+                    xyz = lig_atoms[i][2]
+                    c3d.SetAtomPosition(i, (float(xyz[0]), float(xyz[1]), float(xyz[2])))
+                out.AddConformer(c3d, assignId=True)
+                Chem.SanitizeMol(out)
+                return out, True
+
+    # Fallback: infer C=O / carboxylate without template
     rw2 = Chem.RWMol(mol)
     for i in range(n):
         atom = rw2.GetAtomWithIdx(i)
@@ -359,11 +460,9 @@ def _build_ligand_rdkit_mol(
                 if nb.GetSymbol() == "O" and nb.GetDegree() == 1
             ]
             if len(deg1_o) == 2:
-                # Carboxylate -COO-
                 rw2.GetBondBetweenAtoms(i, deg1_o[0]).SetBondType(Chem.BondType.DOUBLE)
                 rw2.GetAtomWithIdx(deg1_o[1]).SetFormalCharge(-1)
             elif len(deg1_o) == 1 and atom.GetDegree() <= 3:
-                # Carbonyl / amide / aldehyde C=O
                 rw2.GetBondBetweenAtoms(i, deg1_o[0]).SetBondType(Chem.BondType.DOUBLE)
     for i in range(n):
         rw2.GetAtomWithIdx(i).SetNoImplicit(False)
@@ -372,7 +471,103 @@ def _build_ligand_rdkit_mol(
         Chem.SanitizeMol(out)
     except Exception:
         Chem.SanitizeMol(out, sanitizeOps=Chem.SanitizeFlags.SANITIZE_ALL ^ Chem.SanitizeFlags.SANITIZE_PROPERTIES)
-    return out
+    return out, False
+
+
+def validate_pharmacophore_extraction(
+    lig_mol: Chem.Mol,
+    features: Sequence[PharmacophoreFeature],
+    template_smiles: str | None,
+    template_matched: bool,
+) -> ExtractionValidity:
+    """Strictly audit extracted ligand topology, charges, coordinates, and feature parity."""
+    issues: list[str] = []
+    extracted_counts: dict[str, int] = {}
+    for f in features:
+        k = f"{f.group_label}:{f.family}"
+        extracted_counts[k] = extracted_counts.get(k, 0) + 1
+
+    # Coordinate and bond-length sanity
+    conf = lig_mol.GetConformer()
+    coords = np.array([list(conf.GetAtomPosition(i)) for i in range(lig_mol.GetNumAtoms())], dtype=float)
+    coord_ok = bool(np.all(np.isfinite(coords)))
+    if not coord_ok:
+        issues.append("Non-finite ligand coordinates detected.")
+    for b in lig_mol.GetBonds():
+        i, j = b.GetBeginAtomIdx(), b.GetEndAtomIdx()
+        bl = float(np.linalg.norm(coords[i] - coords[j]))
+        if bl < 0.9 or bl > 2.2:
+            coord_ok = False
+            issues.append(f"Abnormal covalent bond length {bl:.2f} A between atoms {i}-{j}.")
+
+    for f in features:
+        if f.direction is not None:
+            dn = float(np.linalg.norm(np.array(f.direction, dtype=float)))
+            if abs(dn - 1.0) > 1e-2:
+                coord_ok = False
+                issues.append(f"Non-unit direction vector ({dn:.3f}) on {f.feature_id}.")
+
+    if not template_smiles:
+        return ExtractionValidity(
+            passed=coord_ok,
+            template_matched=template_matched,
+            heavy_atom_count_ok=True,
+            bond_count_ok=True,
+            formal_charge_ok=True,
+            feature_parity_ok=True,
+            coordinate_sanity_ok=coord_ok,
+            expected_feature_counts={},
+            extracted_feature_counts=extracted_counts,
+            issues=issues,
+        )
+
+    tmpl = Chem.MolFromSmiles(template_smiles)
+    if tmpl is None:
+        issues.append(f"Invalid template_smiles: {template_smiles}")
+        return ExtractionValidity(
+            passed=False, template_matched=False, heavy_atom_count_ok=False,
+            bond_count_ok=False, formal_charge_ok=False, feature_parity_ok=False,
+            coordinate_sanity_ok=coord_ok, issues=issues,
+        )
+
+    # Embed a reference 3D conformer on template (or 2D coords) to compute exact expected feature counts
+    tmpl_ref = Chem.Mol(tmpl)
+    AllChem.Compute2DCoords(tmpl_ref)
+    exp_feats = extract_ligand_pharmacophore(tmpl_ref)
+    expected_counts: dict[str, int] = {}
+    for f in exp_feats:
+        k = f"{f.group_label}:{f.family}"
+        expected_counts[k] = expected_counts.get(k, 0) + 1
+
+    heavy_ok = lig_mol.GetNumHeavyAtoms() == tmpl.GetNumHeavyAtoms()
+    bond_ok = lig_mol.GetNumBonds() == tmpl.GetNumBonds()
+    charge_ok = Chem.GetFormalCharge(lig_mol) == Chem.GetFormalCharge(tmpl)
+    parity_ok = expected_counts == extracted_counts
+
+    if not template_matched:
+        issues.append("AssignBondOrdersFromTemplate did not match; used fallback perception.")
+    if not heavy_ok:
+        issues.append(f"Heavy atom mismatch: got {lig_mol.GetNumHeavyAtoms()}, expected {tmpl.GetNumHeavyAtoms()}.")
+    if not bond_ok:
+        issues.append(f"Bond count mismatch: got {lig_mol.GetNumBonds()}, expected {tmpl.GetNumBonds()}.")
+    if not charge_ok:
+        issues.append(f"Formal charge mismatch: got {Chem.GetFormalCharge(lig_mol)}, expected {Chem.GetFormalCharge(tmpl)}.")
+    if not parity_ok:
+        issues.append(f"Feature count mismatch: got {extracted_counts}, expected {expected_counts}.")
+
+    passed = bool(template_matched and heavy_ok and bond_ok and charge_ok and parity_ok and coord_ok)
+    return ExtractionValidity(
+        passed=passed,
+        template_matched=template_matched,
+        heavy_atom_count_ok=heavy_ok,
+        bond_count_ok=bond_ok,
+        formal_charge_ok=charge_ok,
+        feature_parity_ok=parity_ok,
+        coordinate_sanity_ok=coord_ok,
+        expected_feature_counts=expected_counts,
+        extracted_feature_counts=extracted_counts,
+        issues=issues,
+    )
 
 
 def _label_ligand_group(mol: Chem.Mol, atom_indices: tuple[int, ...], family: str) -> str:
@@ -691,8 +886,9 @@ def profile_pose_pharmacophore(
 ) -> PosePharmacophoreProfile:
     """Profile 3D ligand-pocket pharmacophore complementarity and NAC on one pose."""
     chosen_chain, lig_atoms, prot_atoms, cof_atoms = _parse_complex(structure_path, ligand_chain=ligand_chain)
-    lig_mol = _build_ligand_rdkit_mol(lig_atoms, template_smiles=template_smiles)
+    lig_mol, template_matched = _build_ligand_rdkit_mol(lig_atoms, template_smiles=template_smiles)
     features = extract_ligand_pharmacophore(lig_mol)
+    validity = validate_pharmacophore_extraction(lig_mol, features, template_smiles, template_matched)
 
     lig_coords = np.array([x[2] for x in lig_atoms], dtype=float)
     prot_coords = np.array([pa["xyz"] for pa in prot_atoms], dtype=float)
@@ -760,7 +956,14 @@ def profile_pose_pharmacophore(
                     ca_cb_align = round(float(np.dot(v_cb, v_lf) / denom), 3)
 
             matched_types = [pt for pt in pa["ptypes"] if pt in comp_types]
-            if matched_types and d <= cutoff:
+            # Directional H-bond hemisphere guard: for single-atom Donor/Acceptor with direction vector,
+            # require protein partner to lie in the forward hemisphere (dot >= -0.15, i.e. angle <= ~99 deg)
+            dir_ok = True
+            if matched_types and feat.direction is not None and feat.family in ("Donor", "Acceptor") and d > 1e-6:
+                v_to_prot = (pa["xyz"] - fxyz) / d
+                if float(np.dot(np.array(feat.direction, dtype=float), v_to_prot)) < -0.15:
+                    dir_ok = False
+            if matched_types and dir_ok and d <= cutoff:
                 if rkey not in seen_res_comp:
                     seen_res_comp.add(rkey)
                     comp_contacts.append(
@@ -811,6 +1014,7 @@ def profile_pose_pharmacophore(
         total_satisfaction_rate=round(total_rate, 4),
         clashing_residues=global_clashing_res,
         trap_contacts=sorted(set(trap_contacts)),
+        validity=validity,
     )
 
 
@@ -1001,6 +1205,13 @@ def analyze_ensemble_pharmacophore(
 
     proposals.sort(key=lambda p: -p.priority_score)
 
+    n_valid_ext = sum(1 for pr in profiles if pr.validity is not None and pr.validity.passed)
+    ext_issues = [
+        f"{Path(pr.structure_path).name}: {'; '.join(pr.validity.issues)}"
+        for pr in profiles
+        if pr.validity is not None and not pr.validity.passed
+    ]
+
     return EnsemblePharmacophoreReport(
         label=label,
         n_poses=n_poses,
@@ -1012,6 +1223,8 @@ def analyze_ensemble_pharmacophore(
         angle_std_deg=round(float(np.std(angles)), 2) if angles else None,
         mean_polar_satisfaction=round(float(np.mean([p.polar_satisfaction_rate for p in profiles])), 4),
         mean_total_satisfaction=round(float(np.mean([p.total_satisfaction_rate for p in profiles])), 4),
+        n_valid_extractions=n_valid_ext,
+        extraction_issues=ext_issues,
         feature_occupancy=feature_occupancy,
         trap_contacts=trap_summary,
         proposals=proposals,

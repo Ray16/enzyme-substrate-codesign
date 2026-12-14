@@ -301,12 +301,17 @@ def build_html() -> str:
     ])
 
     # Appendix F: Complete 216-ensemble Active-Site Pharmacophore Modality Match Table
+    def fmt_trap_pill(val: float) -> str:
+        if val == 0:
+            return '<span class="pill-done">0.00</span>'
+        return f'<span class="pill-warn">{val:.2f}</span>'
+
     pharm_all_trs = "\n".join(
         f"<tr data-model='{r['model']}'>"
         f"<td><span class='badge {'b-ta' if r['model']=='Boltz-2' else 'b-amdh'}'>{r['model']}</span></td>"
         f"<td><code>{html.escape(r['label'].split('::', 1)[-1])}</code></td>"
         f"<td>{html.escape(r.get('route', ''))}</td>"
-        f"<td data-num='{r['mean_zone12_trap']:.4f}'>{'<span class=\"pill-done\">0.00</span>' if r['mean_zone12_trap']==0 else f'<span class=\"pill-warn\">{r[\"mean_zone12_trap\"]:.2f}</span>'}</td>"
+        f"<td data-num='{r['mean_zone12_trap']:.4f}'>{fmt_trap_pill(r['mean_zone12_trap'])}</td>"
         f"<td data-num='{r['mean_buried_match']:.4f}'><b>{r['mean_buried_match']:.2f}</b></td>"
         f"<td data-num='{r['mean_directional_hbond']:.4f}'>{r['mean_directional_hbond']:.2f}</td>"
         f"<td data-num='{r['matched_by_source_total'].get('metal', 0)}'>{r['matched_by_source_total'].get('metal', 0)}</td>"

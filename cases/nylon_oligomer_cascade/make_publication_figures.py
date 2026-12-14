@@ -13,7 +13,8 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.lines import Line2D
+from matplotlib.patches import FancyBboxPatch, Patch
 import numpy as np
 
 ROOT = Path("/nfs/lambda_stor_01/homes/rzhu/Colab_ORNL_enzyme_substrate_codesign")
@@ -45,13 +46,19 @@ def load_lookup() -> dict[tuple[str, str], dict]:
 
 def make_fig0(lk: dict[tuple[str, str], dict]) -> None:
     """One-glance 3-route summary (Route 1 PA55_CG, Route 2 PA55_CGCG, Route 3 PA6_HHHH) at 300 DPI / 18pt.
-    Includes our dual-model Step 1 covalent external aldimine breakthrough (AAC_4UHO WT & PjTA W58A/L164Q/F86Y).
+    Every bar consistently shows BOTH Boltz-2 (solid) and Mol-1 (hatched) scores plus total clash-free poses (/10).
     """
     ext_path = CASE / "data/step1_dec8_and_probes_summary.json"
     ext_lk: dict[tuple[str, str], dict] = {}
     if ext_path.exists():
         for r in json.loads(ext_path.read_text()).get("rows", []):
             ext_lk[(r["enzyme"], r["substrate"])] = r
+
+    m1_path = CASE / "data/mol1_crosscheck_summary.json"
+    m1_lk: dict[tuple[str, str], dict] = {}
+    if m1_path.exists():
+        for r in json.loads(m1_path.read_text()).get("rows", []):
+            m1_lk[(r["enzyme"], r["substrate"])] = r
 
     routes = [
         (
@@ -97,48 +104,64 @@ def make_fig0(lk: dict[tuple[str, str], dict]) -> None:
         ),
     ]
 
-    fig, axes = plt.subplots(1, 3, figsize=(28, 9.6), dpi=DPI, facecolor="white")
+    fig, axes = plt.subplots(1, 3, figsize=(29, 10.2), dpi=DPI, facecolor="white")
     fig.suptitle(
-        "Top Candidates Across All Three Target Routes (Clash-Filtered p_NAC · Boltz-2 + Mol-1 Verified)",
-        fontsize=22, fontweight="bold", color="#0f172a", y=0.97,
+        "Top Candidates Across All Three Target Routes — Dual-Model Clash-Filtered $S_{\\mathrm{NAC}}$ (5 Boltz-2 + 5 Mol-1 = 10 Poses Each)",
+        fontsize=21.5, fontweight="bold", color="#0f172a", y=0.975,
     )
 
+    bar_h = 0.34
     for ax, (title, sub, items, badge, b_bg, b_fg) in zip(axes, routes):
         y = np.arange(len(items))[::-1]
-        vals, annots = [], []
+        b2_vals, m1_vals, annots = [], [], []
         for _, e, _, src in items:
             if src == "ext":
                 r = ext_lk[(e, sub)]
-                v_joint = 0.5 * (r["b2_cf"] + r["m1_cf"])
-                vals.append(v_joint)
-                annots.append(f"{r['b2_cf']:.2f}/{r['m1_cf']:.2f} ({r['b2_ncf']+r['m1_ncf']}/10)")
+                b2_v, m1_v = r["b2_cf"], r["m1_cf"]
+                cf_tot = r["b2_ncf"] + r["m1_ncf"]
             else:
                 r = lk[(e, sub)]
-                v = r["clash_filtered_p_nac_mean"]
-                vals.append(v)
-                annots.append(f"{v:.2f} ({r['n_clash_free']}/{r['n_present']})")
+                m1 = m1_lk[(e, sub)]
+                b2_v = r["clash_filtered_p_nac_mean"]
+                m1_v = m1["clash_filtered_p_nac_mean"]
+                cf_tot = r["n_clash_free"] + m1["n_clash_free"]
+            b2_vals.append(b2_v)
+            m1_vals.append(m1_v)
+            annots.append(f"{b2_v:.2f} / {m1_v:.2f}  ({cf_tot}/10 cf)")
+
         cols = [c for _, _, c, _ in items]
-        ax.barh(y, vals, height=0.62, color=cols, edgecolor="#0f172a", linewidth=0.9, alpha=0.92)
+        ax.barh(y + bar_h / 2, b2_vals, height=bar_h, color=cols, edgecolor="#0f172a", linewidth=0.9, alpha=0.94, label="Boltz-2 (5 poses)")
+        ax.barh(y - bar_h / 2, m1_vals, height=bar_h, color=cols, edgecolor="#0f172a", linewidth=0.9, alpha=0.40, hatch="///", label="Mol-1 (5 poses)")
         ax.axvline(0.30, color="#dc2626", linestyle=":", linewidth=1.8)
         ax.set_yticks(y)
-        ax.set_yticklabels([lbl for lbl, _, _, _ in items], fontsize=16, fontweight="semibold")
-        ax.set_xlim(0, 1.92)
+        ax.set_yticklabels([lbl for lbl, _, _, _ in items], fontsize=15.5, fontweight="semibold")
+        ax.set_xlim(0, 2.08)
         ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-        ax.tick_params(axis="x", labelsize=16)
-        ax.set_xlabel("Clash-Filtered $p_{\\mathrm{NAC}}$ (B2 or B2/M1 Joint)", fontsize=17, fontweight="bold")
+        ax.tick_params(axis="x", labelsize=15.5)
+        ax.set_xlabel("Clash-Filtered $S_{\\mathrm{NAC}}$", fontsize=16.5, fontweight="bold")
         ax.set_title(title, fontsize=19, fontweight="bold", pad=46, color="#0f172a")
         ax.text(
             0.5, 1.02, badge, transform=ax.transAxes, ha="center", va="bottom",
             fontsize=15, fontweight="bold", color=b_fg,
             bbox=dict(boxstyle="round,pad=0.32", fc=b_bg, ec=b_fg, lw=1.2),
         )
-        for yi, v, txt in zip(y, vals, annots):
-            ax.text(v + 0.025, yi, txt, va="center", ha="left", fontsize=15, fontweight="bold", color="#0f172a")
+        for yi, bv, mv, txt in zip(y, b2_vals, m1_vals, annots):
+            x_txt = max(bv, mv) + 0.03
+            ax.text(x_txt, yi, txt, va="center", ha="left", fontsize=14.5, fontweight="bold", color="#0f172a")
         ax.grid(axis="x", linestyle="--", alpha=0.35)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-    plt.tight_layout(rect=[0, 0.02, 1, 0.92], w_pad=3.2)
+    # Shared legend at bottom
+    handles = [
+        Patch(facecolor="#475569", edgecolor="#0f172a", alpha=0.94, label="Solid bar: Boltz-2 (5 poses)"),
+        Patch(facecolor="#475569", edgecolor="#0f172a", alpha=0.40, hatch="///", label="Hatched bar: Mol-1 (5 poses)"),
+        Line2D([0], [0], color="#dc2626", linestyle=":", lw=2.0, label="Tier 1 threshold (0.30)"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=True, facecolor="#f8fafc",
+               edgecolor="#cbd5e1", fontsize=15.5, bbox_to_anchor=(0.5, 0.008))
+
+    plt.tight_layout(rect=[0.01, 0.06, 0.985, 0.92], w_pad=2.8)
     out = FIGS / "fig0_three_routes_top_candidates.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)

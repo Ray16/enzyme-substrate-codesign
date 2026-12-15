@@ -402,11 +402,11 @@ def make_fig_funnel_and_families(lk: dict):
     C_FAIL = "#94a3b8"
 
     stages = [
-        "1. Discovery Harvest\n(candidate_coverage.csv)",
-        "2. Ranked Leads + Lineage\n(ranked_candidates.csv)",
-        "3. Unified v2.0 Modeled\n(distinct constructs)",
+        "1. Discovery Harvest\n(Track A + Track B)",
+        "2. Ranked & Audited Leads\n(< 40%-ID + Tunnel QC)",
+        "3. Unified v2.0 Modeled\n(Native Holo-Assemblies)",
         "4. Passing Clash-Free QC\n(CF S_NAC ≥ 0.30)",
-        "5. Wave-1 Core Shortlist\n(purified PA55_CG screen)",
+        "5. Wave-1 Core Shortlist\n(Purified PA55_CG Screen)",
     ]
     s1_vals = [542, 8, 11, 5, 2]
     s2_vals = [272, 46, 13, 10, 2]
@@ -433,7 +433,7 @@ def make_fig_funnel_and_families(lk: dict):
     ax1.set_xlim(1, 14000)
     ax1.set_yticks(y)
     ax1.set_yticklabels(stages, fontsize=15.5, fontweight="bold")
-    ax1.set_xlabel("Candidate Count (log scale · 326 Boltz-2 holo-complexes)", fontsize=17, fontweight="bold")
+    ax1.set_xlabel("Candidate Count (log scale · 246 dual-model ensembles)", fontsize=17, fontweight="bold")
     ax1.set_title("A. Quantitative Discovery & Modeling Funnel", fontsize=20, fontweight="bold", loc="left", pad=14)
     ax1.grid(axis="x", linestyle="--", alpha=0.35)
     ax1.spines["top"].set_visible(False)
@@ -454,14 +454,14 @@ def make_fig_funnel_and_families(lk: dict):
     best_grp3 = lk[("Ahr_WT", "PA66_MA")]["clash_filtered_p_nac_mean"]
 
     fams = [
-        ("Step 1 · Class-III ω-TA (Fold I)\nOaTA_WT, PjTA W58A", best_ta, C_TA, f"{best_ta:.2f} LLP (5/5 cf ExtAld)"),
-        ("Step 1 · LysEDH-AmDH (1.4.1.15)\nLE-AmDH-v11 + M329A/V156A|Y238A", best_le_ma, C_AMDH, f"{best_le_cg:.2f} CG · {best_le_ma:.2f} MA (5/5 cf)"),
+        ("Step 1 · Class-III ω-TA (Fold I)\nOaTA, PjTA, AAC_4UHO (Track A)", best_ta, C_TA, f"{best_ta:.2f} LLP · 1.00 ExtAld (10/10 cf)"),
+        ("Step 1 · LysEDH-AmDH (1.4.1.15)\nLE-AmDH-v11 + M329A/V156A|Y238A", best_le_ma, C_AMDH, f"{best_le_cg:.2f} CG · {best_le_ma:.2f} MA (10/10 cf)"),
         ("Step 1 · Canonical AmDHs\nCh1+, CfusAmDH, AmDH4", best_ch1, C_FAIL, f"{best_ch1:.3f} (pocket too narrow)"),
         ("Step 1 · Fold-Type IV (R)-TA\nATA-117 WT & rd11", 0.001, C_FAIL, "0.00 (sterically blocked)"),
-        ("Step 1 · FAD Putrescine Oxidase\nR. erythropolis (2YG3)", 0.000, C_FAIL, "0.00 (15.7 Å off-register)"),
+        ("Step 1 · FAD Putrescine Oxidase\nRePuO_B0F9F6 + 8 v2 PuOs", 0.04, "#0891b2", "HEAD-IN 3.42 Å HHHH (→ L206Q/N)"),
         ("Step 2 · Mg²⁺/Metal-Free SDR\nLbADH (A4+2Mg), GkSDR287", best_sdr, C_S2_SDR, f"0.74 CG · {best_sdr:.2f} MA · 0.67 HHHH"),
-        ("Step 2 · Zn²⁺-MDR ADH\nHtADH V51Q, ChnD, GkADH368", best_mdr, C_S2_MDR, f"0.53 CG · 0.71 CGCG · {best_mdr:.2f} HHHH"),
-        ("Step 2 · Group III Fe/Zn-ADH\nAhr_WT, ThADH", best_grp3, "#0891b2", f"{best_grp3:.2f} MA (0.00 tetramers)"),
+        ("Step 2 · Zn²⁺-MDR ADH\nChnD, ArChnD, HtADH V51Q", best_mdr, C_S2_MDR, f"0.53 CG · 0.71 CGCG · {best_mdr:.2f} HHHH"),
+        ("Step 2 · Group III Fe/Zn-ADH\nAhr_WT (Track A PDB)", best_grp3, "#0891b2", f"{best_grp3:.2f} MA · 0.63 HHHH (Mol-1)"),
         ("Step 2 · TIM-Barrel AKR\nDkgA, TpAKR (18 triaged)", 0.000, C_FAIL, "0.00 (0/2 sentinels failed)"),
     ]
 
@@ -724,13 +724,13 @@ def make_fig_codesign_pipeline():
             "  A2+2×LLP · A4+4NDP+2Mg",
             "  A2+2×NAD · A2+2NAI+4ZN",
             "Dual independent models:",
-            "  Boltz-2 (326 complexes)",
-            "  + Mol-1-constraint fleet",
+            "  Boltz-2 + Mol-1 (no forced",
+            "  constraints · 246 ens.)",
         ]),
         ("STAGE 4", "Unified v2.0 Scoring\n& Joint Consensus", "#059669", "#ecfdf5", [
-            "Continuous S_NAC(d, θ) geometry",
+            "Continuous S_NAC(d, θ):",
             "  (validated ρ=+0.84, p=.004)",
-            "Heavy-atom clash < 2.0 Å",
+            "Heavy-atom clash < 2.0 Å:",
             "  zeroed; full n denominator",
             "3-Tier Joint Consensus:",
             "  Tier 1 = Both CF ≥ 0.30",
@@ -783,79 +783,84 @@ def make_fig_codesign_pipeline():
 
 
 def make_fig_step1_tetramer_breakthrough():
-    """Single-purpose 300-DPI / 18 pt figure: Step 1 Route 2 (PA55_CGCG) & Route 3 (PA6_HHHH) Expansion Results."""
+    """Single-purpose 300-DPI / 18 pt figure: Step 1 Tetramer Bottleneck Solved
+    (Pre-Reaction Expansion vs. Covalent External Aldimine Dual-Model Consensus).
+    """
     exp_p = CASE / "data/step1_expansion_summary.json"
-    if not exp_p.exists():
+    ext_p = CASE / "data/step1_dec8_and_probes_summary.json"
+    if not exp_p.exists() or not ext_p.exists():
         return
     exp = json.loads(exp_p.read_text())["rows"]
+    ext = json.loads(ext_p.read_text())["rows"]
     by_key = {(r["enzyme"], r["substrate"]): r for r in exp}
+    ext_key = {(r["enzyme"], r["substrate"]): r for r in ext}
 
-    # Include prior WT/mutant baselines from unified_summary.json for direct contrast
     lk = load_lookup()
     order = [
-        ("OaTA_WT (Prior Baseline)",          "OaTA_WT",              True),
-        ("PjTA_W58A (Prior Baseline)",        "PjTA_W58A",            True),
-        ("Lat_2CJG (WT Lys ε-AT)",            "Lat_2CJG",             False),
-        ("SpuC_Q9I6J2 (WT Cadaverine TA)",    "SpuC_Q9I6J2",          False),
-        ("MAO_N_D5 (FAD Oxidase, No Pyr)",    "MAO_N_D5",             False),
-        ("AAC_4UHO (WT Nylon-12 ω-TA)",       "AAC_4UHO",             False),
-        ("OaTA W58A (Trap Ablation Only)",    "OaTA_W58A",            False),
-        ("OaTA W58A/L164Q (+Zone 3 Polar)",   "OaTA_W58A_L164Q",      False),
-        ("PjTA W58A/L164Q/F86Y (+Dual Z3)",   "PjTA_W58A_L164Q_F86Y", False),
+        ("OaTA_WT (Prior Pre-Rxn)",              "OaTA_WT",                     "base"),
+        ("PjTA W58A (Prior Pre-Rxn)",            "PjTA_W58A",                   "base"),
+        ("AAC_4UHO WT (Pre-Rxn LLP)",            "AAC_4UHO",                    "exp"),
+        ("PjTA W58A/L164Q/F86Y (Pre-Rxn)",       "PjTA_W58A_L164Q_F86Y",        "exp"),
+        ("RePuO_B0F9F6 (WT FAD · HEAD-IN)",      "RePuO_B0F9F6",                "ext"),
+        ("PjTA Triple · Covalent ExtAld",        "PjTA_W58A_L164Q_F86Y_ExtAld", "ext"),
+        ("AAC_4UHO WT · Covalent ExtAld",        "AAC_4UHO_ExtAld",             "ext"),
     ]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(26, 10.5), dpi=DPI, facecolor="white")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(27, 9.8), dpi=DPI, facecolor="white")
     fig.suptitle(
-        "Breaking the Step 1 Tetramer Bottleneck: Long-Chain Natural Scaffolds & Zone 3 Polar-Track Redesigns",
-        fontsize=22, fontweight="bold", color="#0f172a", y=0.965,
+        "Cracking the Step 1 Tetramer Bottleneck: Pre-Reaction Traps vs. Covalent External Aldimine Consensus",
+        fontsize=21.5, fontweight="bold", color="#0f172a", y=0.97,
     )
 
     y = np.arange(len(order))[::-1]
-    h = 0.36
+    h = 0.35
 
     for ax, sub, stitle in [
         (ax1, "PA6_HHHH", "A. Route 3 · PA6_HHHH (PA6 Upcycling Tetramer)"),
         (ax2, "PA55_CGCG", "B. Route 2 · PA55_CGCG (Direct C5+C5 Tetrad)"),
     ]:
-        cf_vals, raw_vals, dmins, ncfs = [], [], [], []
-        for _, enz, is_base in order:
-            if is_base:
+        b2_vals, m1_vals, annots = [], [], []
+        for _, enz, src in order:
+            if src == "base":
                 r = lk[(enz, sub)]
-                cf_vals.append(r["clash_filtered_p_nac_mean"])
-                raw_vals.append(r["raw_p_nac_mean"])
-                ncfs.append(r["n_clash_free"])
-                dmins.append(None)
-            else:
+                b2v, m1v = r["clash_filtered_p_nac_mean"], 0.0
+                annots.append(f"B2 {b2v:.2f} / M1 0.00 (raw {r['raw_p_nac_mean']:.2f})")
+            elif src == "exp":
                 r = by_key[(enz, sub)]
-                cf_vals.append(r["b2_cf"])
-                raw_vals.append(r["b2_raw"])
-                ncfs.append(r["b2_ncf"])
-                dmins.append(r["b2_dmin"])
+                b2v, m1v = r["b2_cf"], r["m1_cf"]
+                annots.append(f"B2 {b2v:.2f} / M1 {m1v:.2f} (raw {r['b2_raw']:.2f})")
+            else:
+                r = ext_key[(enz, sub)]
+                b2v, m1v = r["b2_cf"], r["m1_cf"]
+                if "RePuO" in enz:
+                    annots.append(f"HEAD-IN: {r['b2_d']:.2f} Å B2 / {r['m1_d']:.2f} Å M1 (→ L206Q/N)")
+                else:
+                    annots.append(f"B2 {b2v:.2f} / M1 {m1v:.2f}  ({r['b2_ncf']+r['m1_ncf']}/10 cf)")
+            b2_vals.append(b2v)
+            m1_vals.append(m1v)
 
-        ax.barh(y + h/2, cf_vals, height=h, color="#059669", edgecolor="#0f172a", linewidth=0.9, label="Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ (≥ 2.0 Å)")
-        ax.barh(y - h/2, raw_vals, height=h, color="#93c5fd", edgecolor="#1d4ed8", linewidth=0.9, alpha=0.85, label="Raw Pre-Reaction $S_{\\mathrm{NAC}}(d, \\theta)$ (incl. LLP.NZ)")
-        ax.axhline(6.5, color="#0f172a", linewidth=1.8, linestyle="--")
+        ax.barh(y + h / 2, b2_vals, height=h, color="#1d4ed8", edgecolor="#0f172a", linewidth=0.9, alpha=0.92, label="Boltz-2 Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$")
+        ax.barh(y - h / 2, m1_vals, height=h, color="#059669", edgecolor="#0f172a", linewidth=0.9, alpha=0.82, hatch="///", label="Mol-1 Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$")
+        ax.axvline(0.30, color="#dc2626", linestyle=":", linewidth=1.8)
+        ax.axhline(1.5, color="#0f172a", linewidth=1.8, linestyle="--")
 
-        for yi, cfv, rawv, ncf, dm in zip(y, cf_vals, raw_vals, ncfs, dmins):
-            if cfv > 0.01:
-                dm_txt = f", {dm:.2f} Å" if dm is not None else ""
-                ax.text(cfv + 0.015, yi + h/2, f"CF {cfv:.2f} ({ncf}/5{dm_txt})", va="center", ha="left",
-                        fontsize=14, fontweight="bold", color="#065f46")
-            if rawv > 0.04:
-                ax.text(rawv + 0.015, yi - h/2, f"raw {rawv:.2f}", va="center", ha="left",
-                        fontsize=13.5, fontweight="semibold", color="#1e40af")
+        for yi, bv, mv, txt in zip(y, b2_vals, m1_vals, annots):
+            col = "#065f46" if max(bv, mv) >= 0.30 else "#334155"
+            ax.text(max(bv, mv) + 0.025, yi, txt, va="center", ha="left", fontsize=14, fontweight="bold", color=col)
 
         ax.set_yticks(y)
         ax.set_yticklabels([o[0] for o in order], fontsize=15, fontweight="semibold")
-        ax.set_xlim(0, 0.92)
-        ax.set_xlabel("Boltz-2 Unified v2.0 $S_{\\mathrm{NAC}}(d, \\theta)$ (5 Samples · Mol-1 16/16 Complete: 0.00 TAs, 4.4 Å MAO-N)", fontsize=15.5, fontweight="bold")
-        ax.set_title(stitle, fontsize=19, fontweight="bold", loc="left", pad=12)
-        ax.legend(loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=14.5)
+        ax.set_xlim(0, 1.85)
+        ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.tick_params(axis="x", labelsize=15)
+        ax.set_xlabel("Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ (Solid = Boltz-2 · Hatched = Mol-1)", fontsize=16, fontweight="bold")
+        ax.set_title(stitle, fontsize=18.5, fontweight="bold", loc="left", pad=12)
+        ax.legend(loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=14)
         ax.grid(axis="x", linestyle="--", alpha=0.35)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-    plt.tight_layout(rect=[0, 0.02, 1, 0.92], w_pad=3.2)
+    plt.tight_layout(rect=[0.01, 0.02, 0.99, 0.92], w_pad=3.2)
     out = FIGS / "step1_tetramer_expansion_breakthrough.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)

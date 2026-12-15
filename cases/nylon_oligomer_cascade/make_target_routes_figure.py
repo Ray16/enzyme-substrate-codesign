@@ -46,7 +46,12 @@ SLATE_BG = "#F8FAFC"
 BORDER = "#CBD5E1"
 
 
-def render_smiles_pil(smiles: str, width: int = 1100, height: int = 230) -> Image.Image:
+def render_smiles_pil(
+    smiles: str,
+    width: int = 1100,
+    height: int = 230,
+    highlight_groups: list[tuple[list[int], tuple[float, float, float]]] | None = None,
+) -> Image.Image:
     mol = Chem.MolFromSmiles(smiles)
     AllChem.Compute2DCoords(mol)
     conf = mol.GetConformer()
@@ -66,8 +71,31 @@ def render_smiles_pil(smiles: str, width: int = 1100, height: int = 230) -> Imag
     opts.bondLineWidth = 2.8
     opts.minFontSize = 20
     opts.maxFontSize = 28
-    opts.padding = 0.08
-    drawer.DrawMolecule(mol)
+    opts.padding = 0.10
+    opts.fillHighlights = True
+    opts.highlightRadius = 0.42
+
+    if highlight_groups:
+        hl_atoms, hl_atom_cols, hl_bonds, hl_bond_cols = [], {}, [], {}
+        for atom_ids, col in highlight_groups:
+            aset = set(atom_ids)
+            for aid in atom_ids:
+                hl_atoms.append(aid)
+                hl_atom_cols[aid] = col
+            for b in mol.GetBonds():
+                if b.GetBeginAtomIdx() in aset and b.GetEndAtomIdx() in aset:
+                    bid = b.GetIdx()
+                    hl_bonds.append(bid)
+                    hl_bond_cols[bid] = col
+        drawer.DrawMolecule(
+            mol,
+            highlightAtoms=hl_atoms,
+            highlightAtomColors=hl_atom_cols,
+            highlightBonds=hl_bonds,
+            highlightBondColors=hl_bond_cols,
+        )
+    else:
+        drawer.DrawMolecule(mol)
     drawer.FinishDrawing()
     return Image.open(io.BytesIO(drawer.GetDrawingText())).convert("RGBA")
 
@@ -292,11 +320,30 @@ def main():
         facecolor="#FFFFFF", edgecolor="#E2E8F0", linewidth=1.2, zorder=1,
     ))
 
-    ax.text(0.052, 0.140, "PA55_CG  (H₂N–C–G–COOH, 210 Da)", ha="left", va="center", fontsize=11.5, fontweight="bold", color=BLUE, zorder=3)
-    ax.text(0.528, 0.140, "PA6_HHHH  (H₂N–H–H–H–H–COOH, 471 Da)", ha="left", va="center", fontsize=11.5, fontweight="bold", color=PURPLE, zorder=3)
+    ax.text(0.052, 0.140, "PA55_CG  (H₂N–C–G–COOH, 210 Da)  [Blue = C, Amber = G]", ha="left", va="center", fontsize=11.5, fontweight="bold", color=BLUE, zorder=3)
+    ax.text(0.528, 0.140, "PA6_HHHH  (H₂N–H–H–H–H–COOH, 471 Da)  [Purple = H repeat units]", ha="left", va="center", fontsize=11.5, fontweight="bold", color=PURPLE, zorder=3)
 
-    cg_img = render_smiles_pil("NCCCCCNC(=O)CCCC(=O)O", width=1020, height=200)
-    hh_img = render_smiles_pil("NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)O", width=1320, height=200)
+    # Color-coded C / G / H highlights matching monomer blocks
+    c_col = (0.81, 0.89, 0.99, 0.90)   # soft blue
+    g_col = (0.99, 0.91, 0.68, 0.90)   # soft amber
+    h_col1 = (0.89, 0.85, 0.99, 0.90)  # soft purple
+    h_col2 = (0.82, 0.76, 0.98, 0.90)  # slightly richer purple to distinguish adjacent H units
+
+    cg_img = render_smiles_pil(
+        "NCCCCCNC(=O)CCCC(=O)O",
+        width=1020, height=200,
+        highlight_groups=[(list(range(0, 7)), c_col), (list(range(7, 15)), g_col)],
+    )
+    hh_img = render_smiles_pil(
+        "NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)O",
+        width=1320, height=200,
+        highlight_groups=[
+            (list(range(0, 8)), h_col1),
+            (list(range(8, 16)), h_col2),
+            (list(range(16, 24)), h_col1),
+            (list(range(24, 33)), h_col2),
+        ],
+    )
 
     ax.add_artist(AnnotationBbox(OffsetImage(cg_img, zoom=0.35), (0.262, 0.088), frameon=False, zorder=4))
     ax.add_artist(AnnotationBbox(OffsetImage(hh_img, zoom=0.31), (0.738, 0.088), frameon=False, zorder=4))

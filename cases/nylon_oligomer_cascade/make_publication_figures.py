@@ -209,7 +209,7 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
     axA.set_yticks(y)
     axA.set_yticklabels([it[0] for it in items], fontsize=15.5, color="#1e293b", fontweight="semibold")
     axA.set_xlim(0, 1.28)
-    axA.set_xlabel("Unified v2.0 Clash-Filtered $p_{\\mathrm{NAC}}$ (≥ 2.0 Å, full $n$)", fontsize=17, fontweight="bold", color="#0f172a")
+    axA.set_xlabel("Unified v2.0 Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ (≥ 2.0 Å, full $n$)", fontsize=17, fontweight="bold", color="#0f172a")
     axA.set_title("A. Chain-Length Shift: PA55_CG vs. PA66_MA", fontsize=19, fontweight="bold", color="#0f172a", pad=12, loc="left")
     axA.legend(loc="upper right", fontsize=14.5, frameon=True, facecolor="white", edgecolor="#cbd5e1")
     axA.grid(axis="x", linestyle="--", alpha=0.35, color="#94a3b8")
@@ -260,10 +260,10 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
     axB.set_xticklabels(sub_lbls, fontsize=14.5, fontweight="bold", color="#0f172a")
     axB.set_yticks(np.arange(len(rows_B)))
     axB.set_yticklabels([r[0] for r in rows_B], fontsize=15, color="#1e293b", fontweight="semibold")
-    axB.set_title("B. Unified Clash-Filtered $p_{\\mathrm{NAC}}$ Across All 6 Oligomers", fontsize=19, fontweight="bold", color="#0f172a", pad=12, loc="left")
+    axB.set_title("B. Unified Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ Across All 6 Oligomers", fontsize=19, fontweight="bold", color="#0f172a", pad=12, loc="left")
 
     cbar = fig.colorbar(im, ax=axB, fraction=0.036, pad=0.025)
-    cbar.set_label("Clash-Filtered $p_{\\mathrm{NAC}}$ (v2.0)", fontsize=16, fontweight="bold", color="#0f172a")
+    cbar.set_label("Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ (v2.0)", fontsize=16, fontweight="bold", color="#0f172a")
     cbar.ax.tick_params(labelsize=14)
 
     fig.text(
@@ -405,7 +405,7 @@ def make_fig_funnel_and_families(lk: dict):
         "1. Discovery Harvest\n(candidate_coverage.csv)",
         "2. Ranked Leads + Lineage\n(ranked_candidates.csv)",
         "3. Unified v2.0 Modeled\n(distinct constructs)",
-        "4. Passing Clash-Free QC\n(CF p_NAC ≥ 0.30)",
+        "4. Passing Clash-Free QC\n(CF S_NAC ≥ 0.30)",
         "5. Wave-1 Core Shortlist\n(purified PA55_CG screen)",
     ]
     s1_vals = [542, 8, 11, 5, 2]
@@ -474,7 +474,7 @@ def make_fig_funnel_and_families(lk: dict):
     ax2.set_xlim(0, 1.56)
     ax2.set_yticks(yb)
     ax2.set_yticklabels([f[0] for f in fams], fontsize=14.5, fontweight="semibold")
-    ax2.set_xlabel("Best Clash-Filtered $p_{\\mathrm{NAC}}$ (unified_v2.0, < 2.0 Å zeroed)", fontsize=17, fontweight="bold")
+    ax2.set_xlabel("Best Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ (unified_v2.0, < 2.0 Å zeroed)", fontsize=17, fontweight="bold")
     ax2.set_title("B. Enzyme-Family Structural Performance", fontsize=20, fontweight="bold", loc="left", pad=14)
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
     ax2.spines["top"].set_visible(False)
@@ -574,8 +574,8 @@ def make_fig_boltz2_vs_mol1():
 
     ax.set_xlim(-0.03, 1.03)
     ax.set_ylim(-0.03, 1.03)
-    ax.set_xlabel("Boltz-2 Clash-Filtered $p_{\\mathrm{NAC}}$ (unified_v2.0)", fontsize=18, fontweight="bold")
-    ax.set_ylabel("Mol-1-constraint Clash-Filtered $p_{\\mathrm{NAC}}$ (unified_v2.0)", fontsize=18, fontweight="bold")
+    ax.set_xlabel("Boltz-2 Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ (unified_v2.0)", fontsize=18, fontweight="bold")
+    ax.set_ylabel("Mol-1-constraint Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ (unified_v2.0)", fontsize=18, fontweight="bold")
     ax.set_title(
         f"Joint Boltz-2 × Mol-1 Concordance (Complete: {n_done}/{n_tot} · 5 Tier-1 Consensus Hits)",
         fontsize=19.5, fontweight="bold", loc="left", pad=14,
@@ -728,7 +728,7 @@ def make_fig_codesign_pipeline():
             "  + Mol-1-constraint fleet",
         ]),
         ("STAGE 4", "Unified v2.0 Scoring\n& Joint Consensus", "#059669", "#ecfdf5", [
-            "Continuous p_NAC geometry",
+            "Continuous S_NAC(d, θ) geometry",
             "  (validated ρ=+0.84, p=.004)",
             "Heavy-atom clash < 2.0 Å",
             "  zeroed; full n denominator",
@@ -832,8 +832,8 @@ def make_fig_step1_tetramer_breakthrough():
                 ncfs.append(r["b2_ncf"])
                 dmins.append(r["b2_dmin"])
 
-        ax.barh(y + h/2, cf_vals, height=h, color="#059669", edgecolor="#0f172a", linewidth=0.9, label="Clash-Filtered $p_{\\mathrm{NAC}}$ (≥ 2.0 Å)")
-        ax.barh(y - h/2, raw_vals, height=h, color="#93c5fd", edgecolor="#1d4ed8", linewidth=0.9, alpha=0.85, label="Raw Pre-Reaction $p_{\\mathrm{NAC}}$ (incl. LLP.NZ)")
+        ax.barh(y + h/2, cf_vals, height=h, color="#059669", edgecolor="#0f172a", linewidth=0.9, label="Clash-Filtered $S_{\\mathrm{NAC}}(d, \\theta)$ (≥ 2.0 Å)")
+        ax.barh(y - h/2, raw_vals, height=h, color="#93c5fd", edgecolor="#1d4ed8", linewidth=0.9, alpha=0.85, label="Raw Pre-Reaction $S_{\\mathrm{NAC}}(d, \\theta)$ (incl. LLP.NZ)")
         ax.axhline(6.5, color="#0f172a", linewidth=1.8, linestyle="--")
 
         for yi, cfv, rawv, ncf, dm in zip(y, cf_vals, raw_vals, ncfs, dmins):
@@ -848,7 +848,7 @@ def make_fig_step1_tetramer_breakthrough():
         ax.set_yticks(y)
         ax.set_yticklabels([o[0] for o in order], fontsize=15, fontweight="semibold")
         ax.set_xlim(0, 0.92)
-        ax.set_xlabel("Boltz-2 Unified v2.0 $p_{\\mathrm{NAC}}$ (5 Samples · Mol-1 16/16 Complete: 0.00 TAs, 4.4 Å MAO-N)", fontsize=15.5, fontweight="bold")
+        ax.set_xlabel("Boltz-2 Unified v2.0 $S_{\\mathrm{NAC}}(d, \\theta)$ (5 Samples · Mol-1 16/16 Complete: 0.00 TAs, 4.4 Å MAO-N)", fontsize=15.5, fontweight="bold")
         ax.set_title(stitle, fontsize=19, fontweight="bold", loc="left", pad=12)
         ax.legend(loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=14.5)
         ax.grid(axis="x", linestyle="--", alpha=0.35)
@@ -936,7 +936,6 @@ if __name__ == "__main__":
     make_fig2()
     make_fig_funnel_and_families(lk)
     make_fig_boltz2_vs_mol1()
-    make_fig_reaction_and_routes()
     make_fig_codesign_pipeline()
     make_fig_step1_tetramer_breakthrough()
     make_fig_mutation_framework()

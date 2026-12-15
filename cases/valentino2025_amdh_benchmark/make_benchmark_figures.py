@@ -65,7 +65,7 @@ def make_fig1_variants() -> None:
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(23, 9.8), dpi=DPI, facecolor="white")
     fig.suptitle(
-        "Valentino et al. (Green Chem. 2025) Fig. 2B/3A: Catalytic Geometry (p_NAC) vs. Boltz-2 Confidence (ipTM)",
+        "Valentino et al. (Green Chem. 2025) Fig. 2B/3A: Catalytic Geometry $S_{\\mathrm{NAC}}(d, \\theta)$ vs. Boltz-2 Confidence (ipTM)",
         fontsize=22, fontweight="bold", color="#0f172a", y=0.97,
     )
 
@@ -115,8 +115,8 @@ def make_fig1_variants() -> None:
     ax1.set_xlim(0.2, 13.0)
     ax1.set_ylim(-0.06, 1.06)
     ax1.set_xlabel("Experimental Fold-Improvement over WT (Literature)", fontsize=18, fontweight="bold")
-    ax1.set_ylabel("Boltz-2 Continuous $p_{\\mathrm{NAC}}$ (Mean ± SD, 5 Models)", fontsize=18, fontweight="bold")
-    ax1.set_title("A. Continuous Near-Attack Conformation ($p_{\\mathrm{NAC}}$)", fontsize=20, fontweight="bold", loc="left", pad=12)
+    ax1.set_ylabel("Boltz-2 Continuous $S_{\\mathrm{NAC}}(d, \\theta)$ (Mean ± SD, 5 Models)", fontsize=18, fontweight="bold")
+    ax1.set_title("A. Continuous Near-Attack Conformation ($S_{\\mathrm{NAC}}(d, \\theta)$)", fontsize=20, fontweight="bold", loc="left", pad=12)
     ax1.grid(True, linestyle="--", alpha=0.32)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
@@ -191,8 +191,8 @@ def make_fig2_linear_scope() -> None:
     am = [float(pl[c]["amdh_continuous_nac"]) for c in chains]
     fo = [float(pl[c]["hurd_saunders_f_open"]) for c in chains]
 
-    ax1.bar(x - w, ht, width=w, color="#d97706", edgecolor="#0f172a", linewidth=0.9, label="Step 1 · HtADH $p_{\\mathrm{NAC}}$")
-    ax1.bar(x,     am, width=w, color="#1d4ed8", edgecolor="#0f172a", linewidth=0.9, label="Step 2 · Ch1-AmDH+ $p_{\\mathrm{NAC}}$")
+    ax1.bar(x - w, ht, width=w, color="#d97706", edgecolor="#0f172a", linewidth=0.9, label="Step 1 · HtADH $S_{\\mathrm{NAC}}(d, \\theta)$")
+    ax1.bar(x,     am, width=w, color="#1d4ed8", edgecolor="#0f172a", linewidth=0.9, label="Step 2 · Ch1-AmDH+ $S_{\\mathrm{NAC}}(d, \\theta)$")
     ax1.bar(x + w, fo, width=w, color="#059669", edgecolor="#0f172a", linewidth=0.9, label="Open-Chain Aldehyde $f_{\\mathrm{open}}$ (Hurd & Saunders)")
 
     for xi, v1, v2, v3 in zip(x, ht, am, fo):
@@ -284,8 +284,8 @@ def make_fig3_cyclic_amines() -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(ring_lbls, fontsize=16, fontweight="bold")
     ax1.set_ylim(0, 0.85)
-    ax1.set_ylabel("Boltz-2 Continuous $p_{\\mathrm{NAC}}$ (Mean, 5 Models)", fontsize=18, fontweight="bold")
-    ax1.set_title("A. Hydride-Transfer Geometry ($p_{\\mathrm{NAC}}$)", fontsize=20, fontweight="bold", loc="left", pad=12)
+    ax1.set_ylabel("Boltz-2 Continuous $S_{\\mathrm{NAC}}(d, \\theta)$ (Mean, 5 Models)", fontsize=18, fontweight="bold")
+    ax1.set_title("A. Hydride-Transfer Geometry ($S_{\\mathrm{NAC}}(d, \\theta)$)", fontsize=20, fontweight="bold", loc="left", pad=12)
     ax1.legend(loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=15.5)
     ax1.grid(axis="y", linestyle="--", alpha=0.32)
     ax1.spines["top"].set_visible(False)

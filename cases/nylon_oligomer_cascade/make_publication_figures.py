@@ -730,9 +730,9 @@ def make_fig_codesign_pipeline():
         ]),
     ]
 
-    w = 0.176
-    gap = 0.025
-    x0 = 0.012
+    w = 0.174
+    gap = 0.020
+    x0 = 0.025
     for i, (num, title, accent, bg, bullets) in enumerate(stages):
         x = x0 + i * (w + gap)
         ax.add_patch(FancyBboxPatch((x, 0.16), w, 0.70, boxstyle="round,pad=0.008,rounding_size=0.022",
@@ -740,12 +740,12 @@ def make_fig_codesign_pipeline():
         ax.add_patch(FancyBboxPatch((x, 0.64), w, 0.22, boxstyle="round,pad=0.008,rounding_size=0.022",
                                     facecolor=accent, edgecolor=accent, linewidth=1.0))
         ax.text(x + w/2, 0.805, num, ha="center", va="center", fontsize=13.5, fontweight="bold", color="#e2e8f0")
-        ax.text(x + w/2, 0.705, title, ha="center", va="center", fontsize=17.5, fontweight="bold", color="white", linespacing=1.15)
+        ax.text(x + w/2, 0.705, title, ha="center", va="center", fontsize=17.0, fontweight="bold", color="white", linespacing=1.15)
 
         yy = 0.545
         for b in bullets:
-            ax.text(x + 0.012, yy, "• " + b, ha="left", va="top",
-                    fontsize=15.0, fontweight="semibold", color="#0f172a")
+            ax.text(x + 0.006, yy, "• " + b, ha="left", va="top",
+                    fontsize=13.6, fontweight="semibold", color="#0f172a")
             yy -= 0.125
 
         if i < len(stages) - 1:

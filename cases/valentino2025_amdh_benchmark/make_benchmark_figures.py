@@ -9,6 +9,7 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+from matplotlib.lines import Line2D
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import spearmanr
@@ -112,6 +113,12 @@ def make_fig1_variants() -> None:
     ax1.grid(True, linestyle="--", alpha=0.32)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
+    leg_handles = [
+        Line2D([0], [0], marker="o", color="none", markerfacecolor="#64748b", markeredgecolor="white", markersize=12, label="WT (1×)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor="#1d4ed8", markeredgecolor="white", markersize=12, label="Intermediate (2–3×)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor="#059669", markeredgecolor="white", markersize=12, label="High-Activity (7–12×)"),
+    ]
+    ax1.legend(handles=leg_handles, loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=14.5)
 
     # Panel B: ligand_ipTM vs Exp Fold Improvement
     ax2.errorbar(

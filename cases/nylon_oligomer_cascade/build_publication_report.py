@@ -594,8 +594,8 @@ def build_html() -> str:
   </div>
 
   <figure class="fig-card">
-    <div class="fig-title"><span>Fig. 4 · End-to-End 5-Stage Co-Design Pipeline</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('codesign_workflow_pipeline.png')}" alt="5-Stage Co-Design Pipeline"/>
+    <div class="fig-title"><span>Fig. 4 · End-to-End 5-Stage Discovery &amp; Co-Folding Pipeline</span><span class="zoom-hint">click to zoom</span></div>
+    <img class="zoomable" src="{img_uri('discovery_and_cofolding_pipeline.png')}" alt="5-Stage Discovery and Co-Folding Pipeline"/>
     <figcaption>From dual-track discovery and &lt;40%-ID filtering to dual-model co-folding and Zone 1–4 redesign.</figcaption>
   </figure>
 

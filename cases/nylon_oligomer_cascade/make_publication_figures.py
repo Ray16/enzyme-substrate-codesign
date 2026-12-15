@@ -693,55 +693,40 @@ def make_fig_reaction_and_routes():
 
 
 def make_fig_codesign_pipeline():
-    """Single-purpose 300-DPI / 18 pt figure: End-to-End 5-Stage Computational Enzyme-Substrate Co-Design Pipeline."""
-    fig, ax = plt.subplots(figsize=(27, 9.8), dpi=DPI, facecolor="white")
+    """Single-purpose 300-DPI / 18 pt figure: Clean 5-Stage Enzyme Discovery & Dual-Model Co-Folding Pipeline."""
+    fig, ax = plt.subplots(figsize=(25, 7.6), dpi=DPI, facecolor="white")
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
 
     fig.suptitle(
-        "Systematic Enzyme–Substrate Co-Design Pipeline (Zero Memory Bias · Dual-Model Consensus)",
+        "Enzyme Discovery & Dual-Model Co-Folding Pipeline",
         fontsize=24, fontweight="bold", color="#0f172a", y=0.955,
     )
 
     stages = [
-        ("STAGE 1", "Dual-Track\nCandidate Harvest", "#1d4ed8", "#eff6ff", [
-            "Track A: RCSB PDB + UniProt",
-            "  EC + cofactor (≤ 2.5 Å)",
-            "Track B: 3M-token Lit. Agent",
-            "  catches EC crossovers",
-            "  (e.g. LysEDH EC 1.4.1.15)",
-            "Result: 814 leads (16 fam.)",
+        ("STAGE 1", "Dual-Track\nDiscovery", "#1d4ed8", "#eff6ff", [
+            "Track A: <40%-ID PDB folds",
+            "Track B: Literature Agent",
+            "814 leads (16 families)",
         ]),
-        ("STAGE 2", "Diversity & Tunnel\nPre-Filter (CPU)", "#0891b2", "#ecfeff", [
-            "Cluster at < 40% seq ID",
-            "  (broad fold coverage)",
-            "Crystal-structure audit:",
-            "  • 5–14 Å exit-cone space",
-            "  • Native oligomer & metals",
-            "  (catches LbADH A4+2Mg²⁺)",
+        ("STAGE 2", "Structural\nPre-Filter", "#0891b2", "#ecfeff", [
+            "<40% seq-ID clustering",
+            "Active-site tunnel check",
+            "Native oligomer & metals",
         ]),
-        ("STAGE 3", "Native Holo-Oligomer\nCo-Folding (GPU)", "#7c3aed", "#f5f3ff", [
-            "Exact functional assemblies:",
-            "  A2+2×LLP · A4+4NDP+2Mg",
-            "  A2+2×NAD · A2+2NAI+4ZN",
-            "Dual independent models:",
-            "  Boltz-2 + Mol-1 (no forced",
-            "  constraints · 246 ens.)",
+        ("STAGE 3", "Dual-Model\nCo-Folding", "#7c3aed", "#f5f3ff", [
+            "Boltz-2 + Mol-1 (5+5 poses)",
+            "Native holo-assemblies",
+            "No forced constraints",
         ]),
-        ("STAGE 4", "Unified v2.0 Scoring\n& Joint Consensus", "#059669", "#ecfdf5", [
-            "Continuous S_NAC(d, θ):",
-            "  (validated ρ=+0.84, p=.004)",
-            "Heavy-atom clash < 2.0 Å:",
-            "  zeroed; full n denominator",
-            "3-Tier Joint Consensus:",
-            "  Tier 1 = Both CF ≥ 0.30",
+        ("STAGE 4", "Geometry &\nConsensus", "#059669", "#ecfdf5", [
+            "Continuous S_NAC(d, θ)",
+            "Steric clash filter (< 2.0 Å)",
+            "Tier 1: Both models ≥ 0.30",
         ]),
-        ("STAGE 5", "Zone 1–4 Redesign\n& Gated Wet-Lab", "#d97706", "#fffbeb", [
-            "Chemistry-reasoned mutants:",
-            "  Trap ablation + Polar track",
-            "  + Flexible rim clamping",
-            "Gated Validation:",
-            "  Gate 0: Standards/MS-MS",
-            "  Gate 1: Isolated steps first",
+        ("STAGE 5", "Engineering &\nValidation", "#d97706", "#fffbeb", [
+            "Zone 1–4 pocket redesign",
+            "Pharmacophore guidance",
+            "Gated wet-lab assays",
         ]),
     ]
 
@@ -750,36 +735,34 @@ def make_fig_codesign_pipeline():
     x0 = 0.012
     for i, (num, title, accent, bg, bullets) in enumerate(stages):
         x = x0 + i * (w + gap)
-        ax.add_patch(FancyBboxPatch((x, 0.12), w, 0.76, boxstyle="round,pad=0.008,rounding_size=0.022",
+        ax.add_patch(FancyBboxPatch((x, 0.16), w, 0.70, boxstyle="round,pad=0.008,rounding_size=0.022",
                                     facecolor=bg, edgecolor=accent, linewidth=2.2))
-        ax.add_patch(FancyBboxPatch((x, 0.69), w, 0.19, boxstyle="round,pad=0.008,rounding_size=0.022",
+        ax.add_patch(FancyBboxPatch((x, 0.64), w, 0.22, boxstyle="round,pad=0.008,rounding_size=0.022",
                                     facecolor=accent, edgecolor=accent, linewidth=1.0))
-        ax.text(x + w/2, 0.835, num, ha="center", va="center", fontsize=13.5, fontweight="bold", color="#e2e8f0")
-        ax.text(x + w/2, 0.745, title, ha="center", va="center", fontsize=16.5, fontweight="bold", color="white", linespacing=1.15)
+        ax.text(x + w/2, 0.805, num, ha="center", va="center", fontsize=13.5, fontweight="bold", color="#e2e8f0")
+        ax.text(x + w/2, 0.705, title, ha="center", va="center", fontsize=17.5, fontweight="bold", color="white", linespacing=1.15)
 
-        yy = 0.635
+        yy = 0.545
         for b in bullets:
-            is_sub = b.startswith("  ")
-            ax.text(x + 0.010, yy, (b if is_sub else "• " + b), ha="left", va="top",
-                    fontsize=13.5 if is_sub else 14.2, fontweight="normal" if is_sub else "semibold",
-                    color="#475569" if is_sub else "#0f172a")
-            yy -= 0.082
+            ax.text(x + 0.012, yy, "• " + b, ha="left", va="top",
+                    fontsize=15.0, fontweight="semibold", color="#0f172a")
+            yy -= 0.125
 
         if i < len(stages) - 1:
-            ax.annotate("", xy=(x + w + gap - 0.003, 0.50), xytext=(x + w + 0.003, 0.50),
+            ax.annotate("", xy=(x + w + gap - 0.003, 0.51), xytext=(x + w + 0.003, 0.51),
                         arrowprops=dict(arrowstyle="-|>,head_width=0.45,head_length=0.55", color="#334155", lw=2.8))
 
     # Closed-loop feedback arrow along bottom
-    ax.annotate("", xy=(x0 + 2 * (w + gap) + w/2, 0.115), xytext=(x0 + 4 * (w + gap) + w/2, 0.115),
+    ax.annotate("", xy=(x0 + 2 * (w + gap) + w/2, 0.145), xytext=(x0 + 4 * (w + gap) + w/2, 0.145),
                 arrowprops=dict(arrowstyle="-|>,head_width=0.4,head_length=0.5", color="#b45309", lw=2.4,
-                                connectionstyle="arc3,rad=0.10"))
-    ax.text(0.68, 0.032, "Closed-Loop Iteration: Mechanistic Contact Audit & Wet-Lab Rates Feed Next Design Round",
+                                connectionstyle="arc3,rad=0.09"))
+    ax.text(0.68, 0.045, "Iterative Loop: 3D Contact Audit & Assay Data Feed Next Round",
             ha="center", va="center", fontsize=15.5, fontweight="bold", color="#92400e")
 
-    out = FIGS / "codesign_workflow_pipeline.png"
+    out = FIGS / "discovery_and_cofolding_pipeline.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)
-    print("Saved 300-DPI Co-Design Pipeline figure:", out)
+    print("Saved 300-DPI Discovery & Co-Folding Pipeline figure:", out)
 
 
 def make_fig_step1_tetramer_breakthrough():

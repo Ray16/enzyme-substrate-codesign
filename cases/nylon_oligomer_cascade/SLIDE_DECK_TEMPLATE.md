@@ -25,7 +25,7 @@
 
 ## Slide 3 · End-to-End Systematic Co-Design Pipeline
 - **Headline Takeaway:** Instead of hand-picking enzymes from memory, we combine dual-track discovery, objective `< 40%`-ID diversity filtering, dual-model holo-oligomer co-folding (Boltz-2 + Mol-1), and chemistry-reasoned Zone 1–4 redesign.
-- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/codesign_workflow_pipeline.png`
+- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/discovery_and_cofolding_pipeline.png`
 - **Speaking Bullets:**
   - **Stages 1–2 (Zero memory bias):** Automated PDB/UniProt EC+cofactor queries + 3M-token literature agent (catching EC crossovers like `LysEDH` EC 1.4.1.15), clustered at `< 40%` seq ID with crystal-structure tunnel & native-assembly audits.
   - **Stages 3–4 (Dual-model rigor):** Native assemblies (`A2+2×LLP`, `LbADH` `A4+4×NDP+2×Mg²⁺`, `A2+2×NAD`) co-folded in **both Boltz-2 and Mol-1-constraint** and scored with one versioned clash-filtered equation (`unified_v2.0`, `< 2.0 Å` zeroed, full `n` denominator).

@@ -142,7 +142,7 @@ def make_fig1_variants() -> None:
 
     ax2.text(
         0.97, 0.95,
-        f"Spearman ρ = {rho_iptm:+.2f}\np = {p_iptm:.2f} (n = 9 · No Signal)",
+        f"Spearman ρ = {rho_iptm:+.2f}\np = {p_iptm:.2f} (n = 9)",
         transform=ax2.transAxes, ha="right", va="top",
         fontsize=17, fontweight="bold", color="#991b1b",
         bbox=dict(boxstyle="round,pad=0.4", fc="#fef2f2", ec="#ef4444", lw=1.5),
@@ -151,7 +151,7 @@ def make_fig1_variants() -> None:
     ax2.set_ylim(0.935, 0.974)
     ax2.set_xlabel("Experimental Fold-Improvement over WT (Literature)", fontsize=18, fontweight="bold")
     ax2.set_ylabel("Boltz-2 Ligand ipTM (Mean ± SD, 5 Models)", fontsize=18, fontweight="bold")
-    ax2.set_title("B. Generic Binding Confidence (Ligand ipTM — Flat)", fontsize=20, fontweight="bold", loc="left", pad=12)
+    ax2.set_title("B. Generic Binding Confidence (Ligand ipTM)", fontsize=20, fontweight="bold", loc="left", pad=12)
     ax2.grid(True, linestyle="--", alpha=0.32)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)

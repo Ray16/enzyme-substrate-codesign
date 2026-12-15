@@ -70,8 +70,8 @@ def make_fig1_variants() -> None:
         fontsize=22, fontweight="bold", color="#0f172a", y=0.97,
     )
 
-    # Panel A: Continuous p_NAC vs Exp Fold Improvement
-    colors = ["#64748b" if v == 1.0 else ("#059669" if v >= 6.0 else "#1d4ed8") for v in x_exp]
+    # Panel A: Continuous S_NAC vs Exp Fold Improvement (WT grey, all variants blue)
+    colors = ["#64748b" if v == 1.0 else "#1d4ed8" for v in x_exp]
     ax1.errorbar(
         x_exp, y_nac, yerr=e_nac, fmt="none", ecolor="#94a3b8", elinewidth=1.8, capsize=5, zorder=2
     )

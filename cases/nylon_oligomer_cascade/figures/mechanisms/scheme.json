@@ -1,0 +1,243 @@
+{
+  "format": 2,
+  "name": "terminal_group",
+  "source": "User figure 1, steps 1 and 2, with standard family intermediates. Py denotes the substituted PLP ring.",
+  "expected_stereo": {},
+  "panels": [
+    {
+      "id": "T0",
+      "title": "1A   ω-Transaminase",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH2:2][NH2:3]"
+        }
+      ]
+    },
+    {
+      "id": "T1",
+      "title": "External aldimine",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH2:2][N:3]=[CH:11][*:12]",
+          "abbrev": {
+            "12": "Py"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "title": "Ketimine",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH:2]=[N:3][CH2:11][*:12]",
+          "abbrev": {
+            "12": "Py"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "Aldehyde",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH:2]=[O:10]"
+        }
+      ]
+    },
+    {
+      "id": "D0",
+      "title": "1B   Amine dehydrogenase",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH2:2][NH2:3]"
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "title": "Iminium",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH:2]=[NH2+:3]"
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "title": "Aldehyde",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH:2]=[O:10]"
+        }
+      ]
+    },
+    {
+      "id": "O0",
+      "title": "1C   Flavin oxidase",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH2:2][NH2:3]"
+        }
+      ]
+    },
+    {
+      "id": "O1",
+      "title": "Imine",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH:2]=[NH:3]"
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "title": "Aldehyde",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH:2]=[O:10]"
+        }
+      ]
+    },
+    {
+      "id": "R0",
+      "title": "2A   Zn²⁺-dependent MDR",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH:2]=[O:10]"
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "title": "Alcohol",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH2:2][OH:10]"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "title": "2B   Classical SDR",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH:2]=[O:10]"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "title": "Alcohol",
+      "species": [
+        {
+          "id": "chain",
+          "smiles": "[CH3:9][C:8](=[O:7])[NH:6][CH2:5][CH2:4][CH2:1][CH2:2][OH:10]"
+        }
+      ]
+    }
+  ],
+  "reaction_arrows": [
+    {
+      "summary": true,
+      "from": "T0",
+      "to": "T1",
+      "above": "PLP",
+      "below": "exchange"
+    },
+    {
+      "summary": true,
+      "from": "T1",
+      "to": "T2",
+      "above": "Proton",
+      "below": "transfer"
+    },
+    {
+      "summary": true,
+      "from": "T2",
+      "to": "T3",
+      "above": "Hydrolysis",
+      "below": "PMP released from adduct"
+    },
+    {
+      "summary": true,
+      "from": "D0",
+      "to": "D1",
+      "above": "Hydride transfer",
+      "below": "NAD(P)⁺ → NAD(P)H"
+    },
+    {
+      "summary": true,
+      "from": "D1",
+      "to": "D2",
+      "above": "Hydrolysis",
+      "below": "Nitrogen leaves as NH₄⁺"
+    },
+    {
+      "summary": true,
+      "from": "O0",
+      "to": "O1",
+      "above": "Oxidation",
+      "below": "FAD → FADH₂"
+    },
+    {
+      "summary": true,
+      "from": "O1",
+      "to": "O2",
+      "above": "Hydrolysis",
+      "below": "Nitrogen leaves as NH₃"
+    },
+    {
+      "summary": true,
+      "from": "R0",
+      "to": "R1",
+      "above": "Zn²⁺ binds O",
+      "below": "NAD(P)H donates H⁻"
+    },
+    {
+      "summary": true,
+      "from": "R2",
+      "to": "R3",
+      "above": "Tyr / Ser bind O",
+      "below": "NAD(P)H donates H⁻"
+    }
+  ],
+  "rows": [
+    [
+      "T0",
+      "T1",
+      "T2",
+      "T3"
+    ],
+    [
+      "D0",
+      "D1",
+      "D2"
+    ],
+    [
+      "O0",
+      "O1",
+      "O2"
+    ],
+    [
+      "R0",
+      "R1",
+      "R2",
+      "R3"
+    ]
+  ]
+}

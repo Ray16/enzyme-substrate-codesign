@@ -76,14 +76,6 @@ def make_fig1_variants() -> None:
     )
     ax1.scatter(x_exp, y_nac, s=260, c=colors, edgecolor="white", linewidth=1.8, zorder=4)
 
-    # Positive control reference band (hexanal)
-    if ctrl:
-        c_wt = float(ctrl[0]["continuous_nac_mean"])
-        c_pl = float(ctrl[1]["continuous_nac_mean"])
-        ax1.axhline(c_pl, color="#059669", linestyle=":", linewidth=1.8, alpha=0.8)
-        ax1.text(12.3, c_pl + 0.025, f"Hexanal ctrl (AmDH+: {c_pl:.2f})", ha="right", va="bottom",
-                 fontsize=15, color="#047857", fontweight="semibold")
-
     # Manual collision-free offsets for all 9 variants
     offsets_a = {
         "WT": (0.45, -0.055),

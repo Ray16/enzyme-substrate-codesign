@@ -1,13 +1,16 @@
 \documentclass[border=12pt]{standalone}
 \usepackage{amsmath, amssymb}
+\usepackage{sfmath}
+\usepackage{fontspec}
+\setmainfont{DejaVu Sans}
+\setsansfont{DejaVu Sans}
 \usepackage{xcolor}
-\definecolor{ink}{HTML}{0F172A}
-\definecolor{muted}{HTML}{475569}
+\definecolor{blackink}{HTML}{000000}
 
 \begin{document}
-\begin{minipage}{15.8cm}
+\begin{minipage}{16.2cm}
 \centering
-\color{ink}
+\color{blackink}
 $\displaystyle
 S_{\mathrm{NAC}}(d, \theta) = \mathbb{I}\!\left(d_{\min}^{\mathrm{nb}} \ge d_{\mathrm{clash}}\right)
 \cdot
@@ -17,14 +20,14 @@ S_{\mathrm{NAC}}(d, \theta) = \mathbb{I}\!\left(d_{\min}^{\mathrm{nb}} \ge d_{\m
 $
 
 \vspace{11pt}
-{\small\color{muted}
+{\small\color{blackink}
 \begin{tabular}{@{}r@{\;\;:\;\;}l@{}}
-$d,\, \theta$ & attack distance and angle \\[2pt]
-$d_{\min}^{\mathrm{nb}}$ & min substrate--pocket heavy-atom distance \\[2pt]
-$d_{\mathrm{clash}}$ & steric clash cutoff \\[2pt]
-$d_0$ & catalytic reach threshold \\[2pt]
-$\sigma_d$ & distance tolerance \\[2pt]
-$\theta_0$ & ideal attack angle \\[2pt]
+$d,\, \theta$ & attack distance and angle \\[3pt]
+$d_{\min}^{\mathrm{nb}}$ & min substrate--pocket heavy-atom distance \\[3pt]
+$d_{\mathrm{clash}}$ & steric clash cutoff \\[3pt]
+$d_0$ & catalytic reach threshold \\[3pt]
+$\sigma_d$ & distance tolerance \\[3pt]
+$\theta_0$ & ideal attack angle \\[3pt]
 $\sigma_\theta$ & angular tolerance
 \end{tabular}
 }

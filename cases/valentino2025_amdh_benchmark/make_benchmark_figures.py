@@ -99,9 +99,9 @@ def make_fig1_variants() -> None:
         )
 
     ax1.text(
-        0.03, 0.95,
+        0.97, 0.95,
         f"Spearman ρ = +{rho_nac:.2f}\np = {p_nac:.4f} (n = 9)",
-        transform=ax1.transAxes, ha="left", va="top",
+        transform=ax1.transAxes, ha="right", va="top",
         fontsize=17, fontweight="bold", color="#065f46",
         bbox=dict(boxstyle="round,pad=0.4", fc="#ecfdf5", ec="#10b981", lw=1.5),
     )
@@ -113,12 +113,6 @@ def make_fig1_variants() -> None:
     ax1.grid(True, linestyle="--", alpha=0.32)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    leg_handles = [
-        Line2D([0], [0], marker="o", color="none", markerfacecolor="#64748b", markeredgecolor="white", markersize=12, label="WT (1×)"),
-        Line2D([0], [0], marker="o", color="none", markerfacecolor="#1d4ed8", markeredgecolor="white", markersize=12, label="Intermediate (2–3×)"),
-        Line2D([0], [0], marker="o", color="none", markerfacecolor="#059669", markeredgecolor="white", markersize=12, label="High-Activity (7–12×)"),
-    ]
-    ax1.legend(handles=leg_handles, loc="upper right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=14.5)
 
     # Panel B: ligand_ipTM vs Exp Fold Improvement
     ax2.errorbar(
@@ -147,14 +141,14 @@ def make_fig1_variants() -> None:
         )
 
     ax2.text(
-        0.03, 0.95,
+        0.97, 0.95,
         f"Spearman ρ = {rho_iptm:+.2f}\np = {p_iptm:.2f} (n = 9 · No Signal)",
-        transform=ax2.transAxes, ha="left", va="top",
+        transform=ax2.transAxes, ha="right", va="top",
         fontsize=17, fontweight="bold", color="#991b1b",
         bbox=dict(boxstyle="round,pad=0.4", fc="#fef2f2", ec="#ef4444", lw=1.5),
     )
     ax2.set_xlim(0.2, 13.0)
-    ax2.set_ylim(0.935, 0.972)
+    ax2.set_ylim(0.935, 0.974)
     ax2.set_xlabel("Experimental Fold-Improvement over WT (Literature)", fontsize=18, fontweight="bold")
     ax2.set_ylabel("Boltz-2 Ligand ipTM (Mean ± SD, 5 Models)", fontsize=18, fontweight="bold")
     ax2.set_title("B. Generic Binding Confidence (Ligand ipTM — Flat)", fontsize=20, fontweight="bold", loc="left", pad=12)

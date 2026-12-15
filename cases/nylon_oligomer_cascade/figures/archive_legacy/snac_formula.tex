@@ -1,0 +1,25 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{helvet}
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{475569}
+\definecolor{accent}{HTML}{1D4ED8}
+
+\begin{document}
+\color{ink}
+$\displaystyle
+\begin{aligned}
+S_{\mathrm{NAC}}(d, \theta) &= \underbrace{\mathbb{I}\!\left(d_{\min}^{\mathrm{nb}} \ge 2.0\,\text{\AA}\right)}_{\text{clash filter}}
+\cdot
+\underbrace{\exp\!\left[-\frac{1}{2}\!\left(\frac{\max(0,\, d - d_0)}{\sigma_d}\right)^{\!2}\right]}_{\text{attack distance } (d_0 = 3.5\,\text{\AA},\; \sigma_d = 0.5\,\text{\AA})}
+\cdot
+\underbrace{\exp\!\left[-\frac{1}{2}\!\left(\frac{\theta - \theta_0}{\sigma_\theta}\right)^{\!2}\right]}_{\text{B\"urgi--Dunitz angle } (\theta_0 = 107^\circ,\; \sigma_\theta = 18^\circ)} \\[14pt]
+S_{\mathrm{NAC}}^{\omega\text{-TA}}(d) &= \mathbb{I}\!\left(d_{\min}^{\mathrm{nb}} \ge 2.0\,\text{\AA} \;\wedge\; \text{head-first}\right)
+\cdot
+\exp\!\left[-\frac{1}{2}\!\left(\frac{\max(0,\, d - 3.2\,\text{\AA})}{0.6\,\text{\AA}}\right)^{\!2}\right],
+\qquad
+\bar{S}_{\mathrm{NAC}} = \frac{1}{N}\sum_{i=1}^{N} S_{\mathrm{NAC}}^{(i)}
+\end{aligned}
+$
+\end{document}

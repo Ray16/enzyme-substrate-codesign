@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "reaction": {
+    "class": "terminal primary omega-amine to omega-aldehyde oxidative deamination or transamination",
+    "direction": "deamination (NH2 -> CHO) at pH 8.0"
+  },
+  "substrate": {
+    "physical_state": "water-soluble linear aliphatic nylon-6/6,6 oligomer bearing a terminal primary amine (-NH3+/-NH2), internal secondary amide bond(s), and distal carboxylate (-COO-), exemplified by PA66 CG diad (6-((6-aminohexyl)amino)-6-oxohexanoate, MW 244 Da) and PA6/PA66 tetramers (MW 471 Da)",
+    "access_constraint": "must accommodate an extended 12-to-28-atom aliphatic-amide chain extending from the catalytic pocket to bulk solvent without steric blockage"
+  },
+  "enzyme_requirements": {
+    "architecture": "soluble microbial or thermophilic enzymes (PLP-dependent omega-transaminases across Fold-Type I and Fold-Type IV, NAD(P)+-dependent native or engineered amine dehydrogenases, or compatible amine-oxidizing scaffolds) with resolved structure or high-confidence structural model, suitable for pH 8.0 cascade coupling with an alcohol dehydrogenase",
+    "diversity": "prioritize structurally and phylogenetically diverse, solid overall scaffolds across distinct families/folds rather than narrow homologs of a single enzyme"
+  },
+  "review_requirements": [
+    "Assess whether the enzyme natively accepts long-chain aliphatic omega-amines, omega-amino acids (e.g., 6-aminohexanoic acid), diamines (e.g., 1,6-hexanediamine), or extended amide-bearing substrates.",
+    "Assess active-site entrance/tunnel openness and whether a distal carboxylate and internal amide(s) can extend into solvent.",
+    "Assess cofactor/co-substrate requirements (PLP + pyruvate/keto-acid acceptor vs. NAD(P)+ self-sufficient AmDH vs. O2-dependent oxidase) and pH 8.0 compatibility with an ADH reduction step.",
+    "Assess oligomeric state (e.g., obligate homodimer in PLP transaminases) and expression/stability suitability in E. coli."
+  ],
+  "discovery_coverage": {
+    "minimum_screened_candidates": 8,
+    "minimum_distinct_families": 4,
+    "evidence_buckets": [
+      {
+        "name": "omega-amino acid or aliphatic diamine transaminase context",
+        "match_any": ["omega-transaminase", "amine transaminase", "aminohexanoate", "diamine", "putrescine", "cadaverine", "omega-amino"],
+        "minimum_candidates": 3
+      },
+      {
+        "name": "fold-type IV (R-selective) or wide-pocket transaminase context",
+        "match_any": ["R-selective", "fold type IV", "branched-chain", "D-amino acid aminotransferase", "ATA-117", "bulky"],
+        "minimum_candidates": 1
+      },
+      {
+        "name": "amine dehydrogenase (nat-AmDH or engineered AmDH) context",
+        "match_any": ["amine dehydrogenase", "AmDH", "oxidative deamination", "reductive amination"],
+        "minimum_candidates": 2
+      }
+    ]
+  }
+}

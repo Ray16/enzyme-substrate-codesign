@@ -45,7 +45,7 @@
 
 ## Slide 5 · Candidate Discovery Funnel & Enzyme-Family Performance
 - **Headline Takeaway:** Narrowing **814 harvested candidates across 16 families** down to **326 Boltz-2 holo-complexes** (`67` unified pairs) cleanly separates productive folds from sterically blocked ones.
-- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/fig_funnel_and_families.png`
+- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/funnel_and_families.png`
 - **Speaking Bullets:**
   - **Step 1 winners:** Class-III ω-TAs (`OaTA_WT`, `PjTA W58A`) and literature-mined **LysEDH-derived AmDHs** (`LE-AmDH-v11` + `M329A/V156A|Y238A`), whereas canonical/nat-AmDHs (`Ch1+`, `CfusAmDH`, `AmDH4`), Fold-Type IV `(R)`-TAs (`ATA-117`), and putrescine oxidase (`2YG3`) fail (`CF ≤ 0.002`).
   - **Step 2 winners:** `Mg²⁺`/metal-free **SDRs** (`LbADH_WT`, `GkSDR287_WT`) and Zn²⁺-dependent **MDRs** (`HtADH W49R/V51Q`, `ChnD_WT`, `ArChnD_WT`, `GkADH368_WT`), whereas TIM-barrel **AKRs** failed `0/2` sentinels (`18` triaged).
@@ -54,7 +54,7 @@
 
 ## Slide 6 · Executive Overview: Top Candidates Across All Three Routes
 - **Headline Takeaway:** **Route 1 (`PA55_CG`)** is ready for a 4-construct purified screen across both steps; **Routes 2 (`PA55_CGCG`) & 3 (`PA6_HHHH`)** already have multiple clash-free Step 2 enzymes while Step 1 is the central challenge.
-- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/fig0_three_routes_top_candidates.png`
+- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/three_routes_top_candidates.png`
 - **Speaking Bullets:**
   - **Route 1 (`PA55_CG`):** Step 1 `OaTA_WT` (`0.40`), `PjTA W58A` (`0.38`), `LE-AmDH +M329A/V156A` (`0.32`, 5/5 cf) × Step 2 `LbADH_WT` (`0.74`, 5/5 cf), `HtADH W49R/V51Q` (`0.53`, 5/5 cf).
   - **Route 2 (`PA55_CGCG`):** Step 2 solved (`HtADH W49R/V51Q` `0.71`, `ChnD_WT` `0.48`, both 5/5 cf); pre-reaction Step 1 LLP was `0.00` prior to our expansion screen.
@@ -64,7 +64,7 @@
 
 ## Slide 7 · Chain-Length Co-Design: C5+C5 (`PA55`) vs. C6+C6 (`PA66`) Molecular-Ruler Effect
 - **Headline Takeaway:** A 2-carbon (~2.5 Å) chain-length shift between `PA55_CG` (216 Da) and `PA66_MA` (244 Da) breaks rigid exit-rim clamps (`HtADH W49R/I285R`: `0.64 → 0.19`) — solved by the flexible pan-oligomer variant **`HtADH W49R/V51Q`** (`0.53–0.71`, 100% clash-free across all 4 PA55/PA66 substrates).
-- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/fig1_fair_route_matrix.png`
+- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/fair_route_matrix.png`
 - **Speaking Bullets:**
   - **Step 2 ruler effect:** `HtADH W49R/I285R` locks C6 `PA66_MA` cleanly (`0.64`), but `Arg49` clashes (`1.52 Å`) with the shorter C5 amide; replacing `I285R` with neutral `V51Q` yields a pan-oligomer NADH winner on the existing in-house plasmid.
   - **Step 1 AmDH ruler effect:** `LE-AmDH-v11 + M329A/V156A` beats `+M329A/Y238A` by **4.3×** on true C5 `PA55_CG` (`0.32` vs. `0.07`), while `Y238A` leads on C6 `PA66_MA` (`0.71` vs. `0.61`).
@@ -73,7 +73,7 @@
 
 ## Slide 8 · Independent Dual-Model Cross-Check: Joint Boltz-2 × Mol-1 Concordance
 - **Headline Takeaway:** Cross-checking **all 67 / 67 systems** with **Mol-1-constraint** (`100%` complete, 0 failures) elevates **5 Tier 1 Consensus Hits** (`Ahr_WT × MA`, `ChnD_WT × CGCG`, `HtADH W49R/I285R × MA`, `ChnD_WT × HHHH`, `ArChnD_WT × HHHH`), proves Boltz-2's `LLP.NZ` overlap is a model artifact (`0/20` clashes), and flags single-model false positives ($\rho = +0.231, p = 0.060$).
-- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/fig_boltz2_vs_mol1.png`
+- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/boltz2_vs_mol1.png`
 - **Speaking Bullets:**
   - **Tier 1 Consensus Hits (Both models ≥ 0.30, 5 total):** Wild-type **`ChnD_WT`** is a **double tetramer hit** (`PA55_CGCG`: B2 `0.48`, M1 `0.69`; `PA6_HHHH`: B2 `0.52`, M1 `0.37`), alongside **`ArChnD_WT`** (`PA6_HHHH`: `0.55 / 0.32`), **`Ahr_WT`** (`PA66_MA`: `0.70 / 0.60`), and **`HtADH W49R/I285R`** (`PA66_MA`: `0.64 / 0.34`).
   - **Near-Consensus (`< 3.8 Å`, `5/5` cf in BOTH):** **`HtADH W49R/V51Q`** (`CGCG 0.71/0.24`, `CG 0.53/0.19`) and **`LE-AmDH-v11 + M329A/V156A`** (`MA 0.61/0.13`, `CG 0.32/0.13` — **only Step 1 enzyme hitting `< 3.8 Å` in both models**).
@@ -107,7 +107,7 @@
 
 ## Slide 11 · Cascade Architectures, Wave-1 Shortlist & Critical Assay Guardrails
 - **Headline Takeaway:** **Conditional Go** for a 4-construct purified `PA55_CG` feasibility screen testing two mechanistically distinct Step 1 hypotheses and two cofactor-distinct Step 2 arms side-by-side.
-- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/fig2_cascade_architectures_and_process.png`
+- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/cascade_architectures_and_process.png`
 - **Compact Wave-1 Construct Table (for slide):**
 
 | Wave / Step | Construct | Mut. | Native Assembly | Cofactor / Critical Assay Rule |

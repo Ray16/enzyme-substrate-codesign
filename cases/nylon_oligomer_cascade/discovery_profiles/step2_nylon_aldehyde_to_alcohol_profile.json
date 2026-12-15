@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "reaction": {
+    "class": "terminal aliphatic omega-aldehyde reduction to primary omega-alcohol",
+    "direction": "reduction (CHO -> CH2OH) at pH 8.0"
+  },
+  "substrate": {
+    "physical_state": "water-soluble linear aliphatic nylon-6/6,6 oligomer aldehyde bearing a terminal aldehyde (-CHO), internal secondary amide bond(s), and distal carboxylate (-COO-), exemplified by PA66 CG aldehyde (6-oxo-6-((6-oxohexyl)amino)hexanoate, MW 243 Da) and PA6/PA66 tetramer aldehydes (MW 470 Da)",
+    "access_constraint": "must accommodate an extended 12-to-28-atom aliphatic-amide chain extending from the catalytic Zn/NADH site to bulk solvent, including in the native oligomeric state (dimer/tetramer)"
+  },
+  "enzyme_requirements": {
+    "architecture": "soluble microbial or thermophilic alcohol dehydrogenases or aldehyde reductases across distinct folds (Zn-dependent MDR ADHs, metal-free SDRs, AKRs) with NADH or NADPH preference and strong expression/thermostability for pH 8.0 cascade operation",
+    "diversity": "prioritize structurally and phylogenetically diverse, solid overall scaffolds across distinct families/folds rather than narrow homologs of a single ADH"
+  },
+  "review_requirements": [
+    "Assess native substrate scope on long-chain aliphatic aldehydes, omega-hydroxy/omega-carboxy aldehydes, or bulky/extended polar substrates.",
+    "Assess active-site tunnel openness and oligomeric exit-rim geometry (homodimer/homotetramer interface clearance).",
+    "Assess cofactor preference (NADH vs. NADPH) and compatibility with pH 8.0 cascade coupling to a Step 1 transaminase or AmDH.",
+    "Assess thermostability and soluble E. coli expression."
+  ],
+  "discovery_coverage": {
+    "minimum_screened_candidates": 8,
+    "minimum_distinct_families": 4,
+    "evidence_buckets": [
+      {
+        "name": "Zn-dependent medium-chain alcohol dehydrogenase (MDR) context",
+        "match_any": ["alcohol dehydrogenase", "medium-chain", "zinc", "MDR", "long-chain aldehyde"],
+        "minimum_candidates": 3
+      },
+      {
+        "name": "short-chain dehydrogenase/reductase (SDR) or aldo-keto reductase (AKR) context",
+        "match_any": ["short-chain dehydrogenase", "SDR", "aldo-keto reductase", "AKR", "aldehyde reductase"],
+        "minimum_candidates": 2
+      },
+      {
+        "name": "omega-functionalized or thermophilic aldehyde reduction context",
+        "match_any": ["thermophilic", "omega-hydroxy", "6-hydroxyhexanal", "adipate", "aliphatic aldehyde"],
+        "minimum_candidates": 2
+      }
+    ]
+  }
+}

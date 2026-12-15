@@ -162,7 +162,7 @@ def make_fig0(lk: dict[tuple[str, str], dict]) -> None:
                edgecolor="#cbd5e1", fontsize=15.5, bbox_to_anchor=(0.5, 0.008))
 
     plt.tight_layout(rect=[0.01, 0.06, 0.985, 0.92], w_pad=2.8)
-    out = FIGS / "fig0_three_routes_top_candidates.png"
+    out = FIGS / "three_routes_top_candidates.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)
     print("Saved 300-DPI Fig 0:", out)
@@ -272,7 +272,7 @@ def make_fig1(lk: dict[tuple[str, str], dict]) -> None:
         ha="center", va="center", fontsize=14.5, color="#475569", style="italic",
     )
 
-    out = FIGS / "fig1_fair_route_matrix.png"
+    out = FIGS / "fair_route_matrix.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)
     print("Saved 300-DPI Fig 1:", out)
@@ -384,7 +384,7 @@ def make_fig2() -> None:
         "#f5f3ff", "#8b5cf6", "#6d28d9",
     )
 
-    out = FIGS / "fig2_cascade_architectures_and_process.png"
+    out = FIGS / "cascade_architectures_and_process.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)
     print("Saved 300-DPI Fig 2:", out)
@@ -486,7 +486,7 @@ def make_fig_funnel_and_families(lk: dict):
     ax2.legend(loc="lower right", frameon=True, facecolor="#f8fafc", edgecolor="#cbd5e1", fontsize=14.5)
 
     plt.tight_layout(w_pad=3.2)
-    out = FIGS / "fig_funnel_and_families.png"
+    out = FIGS / "funnel_and_families.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)
     print("Saved 300-DPI Funnel & Families figure:", out)
@@ -586,7 +586,7 @@ def make_fig_boltz2_vs_mol1():
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.11), ncol=3, frameon=False, fontsize=16)
 
     plt.tight_layout()
-    out = FIGS / "fig_boltz2_vs_mol1.png"
+    out = FIGS / "boltz2_vs_mol1.png"
     fig.savefig(out, dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("Saved 300-DPI Joint Boltz-2 vs Mol-1 figure:", out)

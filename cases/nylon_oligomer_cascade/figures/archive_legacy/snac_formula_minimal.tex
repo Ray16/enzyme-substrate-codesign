@@ -1,0 +1,29 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{475569}
+
+\begin{document}
+\begin{minipage}{19.2cm}
+\centering
+\color{ink}
+$\displaystyle
+S_{\mathrm{NAC}}(d, \theta) = \mathbb{I}\!\left(d_{\min}^{\mathrm{nb}} \ge 2.0\,\text{\AA}\right)
+\cdot
+\exp\!\left[-\frac{1}{2}\!\left(\frac{\max(0,\, d - d_0)}{\sigma_d}\right)^{\!2}\right]
+\cdot
+\exp\!\left[-\frac{1}{2}\!\left(\frac{\theta - \theta_0}{\sigma_\theta}\right)^{\!2}\right]
+$
+
+\vspace{9pt}
+{\footnotesize\color{muted}
+$d_{\min}^{\mathrm{nb}}$: min nonbonded heavy-atom distance (clash filter $< 2.0\,\text{\AA}$) \quad$\cdot$\quad
+$d_0 = 3.5\,\text{\AA}$: ideal catalytic distance \quad$\cdot$\quad
+$\sigma_d = 0.5\,\text{\AA}$: distance tolerance \\[3pt]
+$\theta_0 = 107^\circ$: ideal attack angle (B\"urgi--Dunitz) \quad$\cdot$\quad
+$\sigma_\theta = 18^\circ$: angular tolerance \quad$\cdot$\quad
+$\omega$-TA: distance term only ($d_0 = 3.2\,\text{\AA},\; \sigma_d = 0.6\,\text{\AA}$, head-first)
+}
+\end{minipage}
+\end{document}

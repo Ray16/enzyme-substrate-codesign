@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "reaction": {
+    "class": "terminal primary omega-amine to omega-aldehyde oxidative deamination or transamination on linear nylon tetramers",
+    "direction": "deamination (R-CH2-NH3+ -> R-CHO) at pH 7.5-8.5 for cascade coupling with an alcohol dehydrogenase"
+  },
+  "substrate": {
+    "physical_state": "water-soluble zwitterionic linear aliphatic nylon tetramers bearing a terminal primary amine (-NH3+), 2-3 internal secondary amide bonds (-CONH-), and a distal carboxylate (-COO-): PA6 HHHH tetramer (MW 471 Da, 33 heavy atoms, extended length ~28 A) and PA55 CGCG tetramer (MW 402 Da, 28 heavy atoms, extended length ~24 A)",
+    "access_constraint": "asymmetric open-tunnel architecture: reactive -CH2-NH3+ head must reach within 3.5-3.8 A of the catalytic cofactor (FAD N5, TPQ C5, PLP C4A, or NAD+ C4N) while the 20-28 A aliphatic-amide tail and distal -COO- extend freely into bulk solvent without steric blockage or electrostatic trapping",
+    "known_structural_bottlenecks": [
+      "Zwitterion inversion trap in pyruvate-dependent omega-transaminases: the distal -COO- of H3N+-[amide]n-COO- outcompetes -NH3+ for the flipping-Arg pyruvate pocket (observed in 58/60 Mol-1 poses across OaTA, PjTA, SpuC, Lat, AAC_4UHO). Prioritize scaffolds WITHOUT a keto-acid/carboxylate pocket (FAD oxidases, CuAOs, quinone AmDHs) or omega-amino-acid TAs with proven long-chain omega-amino-acid activity.",
+      "Entrance gate / aromatic cage blockage in FAD oxidases: MAO-N D5 achieves head-in binding (0 inversion) with -COO- in solvent (18-19 A) but stalls at 4.4-5.5 A due to Tyr365/aromatic cage constriction; Fms1 ejects neutral-amide tetramers at its acidic spermine gate. Prioritize wide-tunnel bacterial putrescine/cadaverine oxidases (PuO), wide-pocket MAO-N variants (D9/D11), and Cu-dependent diamine oxidases (CuAO/TPQ).",
+      "Closed-cavity ceiling in engineered AmDHs (LE-AmDH-v11): enclosed ~10-12 A pocket accepts dimers (210 Da) but excludes 400-471 Da tetramers."
+    ]
+  },
+  "enzyme_requirements": {
+    "architecture": "soluble microbial, fungal, or thermophilic enzymes across distinct catalytic families: (1) FAD-dependent primary aliphatic diamine / putrescine / cadaverine / monoamine oxidases (EC 1.4.3.10, 1.4.3.4, 1.4.3.6), (2) Cu-dependent primary-amine / diamine oxidases with TPQ cofactor (EC 1.4.3.21, 1.4.3.22), (3) open-tunnel omega-amino acid / nylon-oligomer / diamine transaminases (EC 2.6.1.x), and (4) wide-channel amine dehydrogenases (NAD(P)+ or TTQ/PQQ, EC 1.4.1.x / 1.4.9.x), with resolved crystal structure or high-confidence structural model and E. coli expressibility",
+    "diversity": "prioritize structurally and phylogenetically diverse scaffolds across at least 5 distinct mechanistic/structural families rather than close orthologs of a single enzyme"
+  },
+  "review_requirements": [
+    "Does the enzyme lack a competing carboxylate/pyruvate pocket near the catalytic center (immune to zwitterion -COO- inversion), or if PLP-dependent, does it have experimental evidence on long-chain omega-amino acids (C6-C12) or nylon oligomers?",
+    "Is the active-site entrance/tunnel wide and long enough (open to solvent) for a 20-28 A linear aliphatic-amide tail bearing a distal -COO- without hitting an over-acidic spermine gate or a tight aromatic cage?",
+    "Are cofactor/co-substrate requirements (O2 + catalase for FAD/CuAO oxidases, PLP + pyruvate/keto-acid for omega-TAs, NAD(P)+/quinone for AmDHs) compatible with pH 7.5-8.5 coupling to a Step 2 ADH (ChnD, Ahr, HtADH)?",
+    "What is the verified biological oligomeric state (e.g., homodimer for PuO, CuAO, omega-TA) and E. coli expression/solubility track record?"
+  ],
+  "discovery_coverage": {
+    "minimum_screened_candidates": 12,
+    "minimum_distinct_families": 5,
+    "evidence_buckets": [
+      {
+        "name": "FAD-dependent aliphatic diamine, putrescine, cadaverine, or wide-pocket amine oxidase",
+        "match_any": ["putrescine oxidase", "puo", "cadaverine", "monoamine oxidase", "MAO-N", "amine oxidase", "polyamine oxidase", "flavin", "FAD"],
+        "minimum_candidates": 3
+      },
+      {
+        "name": "Copper-dependent primary-amine or diamine oxidase (CuAO / TPQ)",
+        "match_any": ["copper amine oxidase", "diamine oxidase", "primary-amine oxidase", "topaquinone", "TPQ", "CuAO", "ECAO", "AGAO", "HPAO", "histaminase"],
+        "minimum_candidates": 2
+      },
+      {
+        "name": "Open-tunnel omega-amino acid, polyamide/nylon, or aliphatic diamine transaminase",
+        "match_any": ["omega-transaminase", "aminohexanoate", "aminododecanoate", "nylon", "putrescine aminotransferase", "diamine", "R-selective", "fold type IV"],
+        "minimum_candidates": 3
+      },
+      {
+        "name": "Wide-channel NAD(P)+ or quinone (TTQ/PQQ) amine dehydrogenase",
+        "match_any": ["amine dehydrogenase", "AmDH", "methylamine dehydrogenase", "aromatic amine dehydrogenase", "TTQ", "PQQ", "oxidative deamination"],
+        "minimum_candidates": 2
+      }
+    ]
+  }
+}

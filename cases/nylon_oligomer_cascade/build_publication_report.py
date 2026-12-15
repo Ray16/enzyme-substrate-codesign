@@ -530,7 +530,7 @@ def build_html() -> str:
 
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 1 · Top Candidates Across All Three Routes (Boltz-2 vs. Mol-1 · 10 Poses Each)</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('fig0_three_routes_top_candidates.png')}" alt="Three Routes Overview"/>
+    <img class="zoomable" src="{img_uri('three_routes_top_candidates.png')}" alt="Three Routes Overview"/>
     <figcaption>Top Step 1 &amp; Step 2 hits per route. Solid = Boltz-2, hatched = Mol-1, counts = clash-free poses out of 10.</figcaption>
   </figure>
 </section>
@@ -579,7 +579,7 @@ def build_html() -> str:
 
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 3 · Cascade Stoichiometry &amp; Cofactor Coupling</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('fig2_cascade_architectures_and_process.png')}" alt="Cascade Architectures"/>
+    <img class="zoomable" src="{img_uri('cascade_architectures_and_process.png')}" alt="Cascade Architectures"/>
     <figcaption>Redox-closed AmDH+ADH vs. ω-TA+AlaDH+ADH vs. ω-TA+LbADH+iPrOH architectures.</figcaption>
   </figure>
 </section>
@@ -601,7 +601,7 @@ def build_html() -> str:
 
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 5 · Discovery Funnel &amp; Enzyme-Family Performance</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('fig_funnel_and_families.png')}" alt="Funnel and Enzyme Families"/>
+    <img class="zoomable" src="{img_uri('funnel_and_families.png')}" alt="Funnel and Enzyme Families"/>
     <figcaption>814 harvested candidates across 16 families narrowed to Wave-1 &amp; Tier-1 hits; canonical AmDHs, Fold-IV TAs, and AKRs ruled out.</figcaption>
   </figure>
 
@@ -674,13 +674,13 @@ def build_html() -> str:
 
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 6 · Dual-Model Concordance Across All 67 Main Complexes (Boltz-2 vs. Mol-1)</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('fig_boltz2_vs_mol1.png')}" alt="Complete 67/67 Joint Concordance"/>
+    <img class="zoomable" src="{img_uri('boltz2_vs_mol1.png')}" alt="Complete 67/67 Joint Concordance"/>
     <figcaption>Top-right green box = 5 Tier 1 Step-2 Consensus Hits (ρ = +{rho_all:.3f}, p = {p_all:.4f}). Mol-1 catches ADHA single-model drift.</figcaption>
   </figure>
 
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 7 · C5 (PA55) vs. C6 (PA66) Molecular-Ruler Matrix</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('fig1_fair_route_matrix.png')}" alt="C5 vs C6 Matrix"/>
+    <img class="zoomable" src="{img_uri('fair_route_matrix.png')}" alt="C5 vs C6 Matrix"/>
     <figcaption><code>HtADH W49R/V51Q</code> stays 100% clash-free across all C5/C6 substrates; <code>LE+M329A/V156A</code> beats <code>Y238A</code> 4.3× on C5.</figcaption>
   </figure>
 

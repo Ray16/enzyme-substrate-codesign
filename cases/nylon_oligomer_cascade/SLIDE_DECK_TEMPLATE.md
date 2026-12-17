@@ -1,6 +1,6 @@
 # Presentation Slide Deck Template: Enzyme–Substrate Co-Design for the Inverse Nylon Oligomer Cascade
 
-> **How to use this template:** Each slide below gives you the exact **Title**, **1-Sentence Headline Takeaway**, **3–4 Speaking Bullets**, **Key Data / Citations**, and a direct link to the corresponding **300-DPI / 18 pt figure** ready to drop straight into PowerPoint, Keynote, or Google Slides. All numbers are verified directly against `data/unified_summary.json`, `data/mol1_crosscheck_summary.json` (67/67 completed), `data/step1_expansion_summary.json`, `data/step1_dec8_and_probes_summary.json`, `data/all_cofold_modality_match.json` (216 ensembles / 1,068 poses), and `cases/valentino2025_amdh_benchmark/data/*.csv`.
+> **How to use this template:** Each slide below gives you the exact **Title**, **1-Sentence Headline Takeaway**, **3–4 Speaking Bullets**, **Key Data / Citations**, and a direct link to the corresponding **300-DPI / 18 pt figure** ready to drop straight into PowerPoint, Keynote, or Google Slides. All numbers are verified directly against `data/unified_candidate_registry.csv` (`61` candidates, `132/132` expanded Boltz-2 complexes), `data/opendde_v2_all_crossval.csv` (`55/55` OpenDDE v2 systems), `data/literature_evidence/candidate_literature_evidence.csv` (`17` shortlisted leads), `DARK_MATTER_EVIDENCE.md`, `STEP1_COMPARISON.md`, `data/unified_summary.json`, `data/mol1_crosscheck_summary.json` (`67/67`), and `cases/valentino2025_amdh_benchmark/data/*.csv`.
 
 ---
 
@@ -28,7 +28,7 @@
 - **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/discovery_and_cofolding_pipeline.png`
 - **Speaking Bullets:**
   - **Stages 1–2 (Zero memory bias):** Automated PDB/UniProt EC+cofactor queries + 3M-token literature agent (catching EC crossovers like `LysEDH` EC 1.4.1.15), clustered at `< 40%` seq ID with crystal-structure tunnel & native-assembly audits.
-  - **Stages 3–4 (Dual-model rigor):** Native assemblies (`A2+2×LLP`, `LbADH` `A4+4×NDP+2×Mg²⁺`, `A2+2×NAD`) co-folded in **both Boltz-2 and Mol-1-constraint** and scored with one versioned clash-filtered equation (`unified_v2.0`, `< 2.0 Å` zeroed, full `n` denominator).
+  - **Stages 3–4 (Dual-model rigor):** Native assemblies (`A2+2×LLP`, `LbADH` `A4+4×NDP+2×Mg²⁺`, `A2+2×NAD`) co-folded across **Boltz-2 + OpenDDE v2** (`55/55` primary cross-architecture validation) and **Mol-1** (`67/67` Stage-1 check), scored with one clash-filtered $S_{\text{NAC}}$ metric (`< 2.0 Å` zeroed, full `n` denominator).
   - **Stage 5 (Closed-loop):** Chemistry-reasoned Zone 1–4 mutations + gated wet-lab validation (Gate 0 analytical standards → Gate 1 isolated half-reactions).
 
 ---
@@ -71,18 +71,21 @@
 
 ---
 
-## Slide 8 · Independent Dual-Model Cross-Check: Joint Boltz-2 × Mol-1 Concordance
-- **Headline Takeaway:** Cross-checking **all 67 / 67 systems** with **Mol-1-constraint** (`100%` complete, 0 failures) elevates **5 Tier 1 Consensus Hits** (`Ahr_WT × MA`, `ChnD_WT × CGCG`, `HtADH W49R/I285R × MA`, `ChnD_WT × HHHH`, `ArChnD_WT × HHHH`), proves Boltz-2's `LLP.NZ` overlap is a model artifact (`0/20` clashes), and flags single-model false positives ($\rho = +0.231, p = 0.060$).
-- **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/boltz2_vs_mol1.png`
+## Slide 8 · Primary Cross-Architecture Validation: Boltz-2 × OpenDDE v2 & Homolog Expansion
+- **Headline Takeaway:** Expanding into microbial sequence space via Foldseek + 3D exit-tunnel filtering (`44` candidates / `132` Boltz-2 complexes) and cross-checking `55/55` systems in **OpenDDE v2** yields **10 new dual-model hits** (`3` Step 1 + `7` Step 2) and unlocks non-covalent Step 1 tetramers (`0 → 2` dual-model scaffolds per route).
+- **Drop-In Figures (300 DPI / 18 pt):**
+  - Primary scatter & comparisons: `cases/nylon_oligomer_cascade/figures/boltz2_vs_opendde_v2.png`
+  - Expanded 3-route matrix: `cases/nylon_oligomer_cascade/figures/expanded_route_matrix.png`
+  - Stage-1 Boltz-2 × Mol-1 check (`67/67`): `cases/nylon_oligomer_cascade/figures/boltz2_vs_mol1.png`
 - **Speaking Bullets:**
-  - **Tier 1 Consensus Hits (Both models ≥ 0.30, 5 total):** Wild-type **`ChnD_WT`** is a **double tetramer hit** (`PA55_CGCG`: B2 `0.48`, M1 `0.69`; `PA6_HHHH`: B2 `0.52`, M1 `0.37`), alongside **`ArChnD_WT`** (`PA6_HHHH`: `0.55 / 0.32`), **`Ahr_WT`** (`PA66_MA`: `0.70 / 0.60`), and **`HtADH W49R/I285R`** (`PA66_MA`: `0.64 / 0.34`).
-  - **Near-Consensus (`< 3.8 Å`, `5/5` cf in BOTH):** **`HtADH W49R/V51Q`** (`CGCG 0.71/0.24`, `CG 0.53/0.19`) and **`LE-AmDH-v11 + M329A/V156A`** (`MA 0.61/0.13`, `CG 0.32/0.13` — **only Step 1 enzyme hitting `< 3.8 Å` in both models**).
-  - **Divergence catches real risks:** `ADHA Y54S/A273R` drops (`0.72 → 0.00`) in Mol-1; and on `PA55_CG`, Mol-1 reveals a **`Trp58.NE1/Arg417.NH2` `−COO⁻` trapping risk in `OaTA_WT`** (while confirming covalent external aldimines `ExtAld` fit `5/5` clash-free).
-  - **Consensus Negatives:** Both models agree `Ch1-AmDH+`, `LE-AmDH-v11` parent, and unmodified ω-TAs on tetramers score `0.00`.
+  - **Step 1 breakthrough (dark-matter ω-TAs):** **`AAC_hom_A0A5J6MI13`** (*H. terrae*) passes both models across **all 3 routes** (`CG` `0.99/0.72`, `CGCG` `0.38/0.14`, `HHHH` `0.20/0.39`); **`OaTA_hom_A0A7V7E4Z7`** (`0.16/0.52` on `CGCG`) and **`PjTA_hom_A0A127ESN6`** (`0.99/0.20` on `CG`, `0.13/0.14` on `HHHH`) unlock both tetramers where WT seeds score `0.00` in OpenDDE v2.
+  - **Step 2 bench multiplied:** **`ChnD_WT`** (*Rhodococcus* sp. HI-31) leads tetramers (`0.45/0.75` `CGCG`, `0.52/0.65` `HHHH`), joined by **7 new dual-model hits**: `Ahr_hom_P74721` (Swiss-Prot AdhA, C1–C5 primary aldehyde reductase), `YqhD_Q46856` & `FucO_P0A9S1` (native *E. coli*), `Ahr_hom_A0A1E3MC83` (`6C49`), `ChnD_hom_P42327` (`6IQD`), `ChnD_hom_Q9HTD9` (`1LLU`), and dark-matter `ChnD_hom_A0A522VZB4` (`CG` & `HHHH`).
+  - **External evidence for protein dark matter (`DARK_MATTER_EVIDENCE.md`):** Exact GenBank sequence matches confirm RefSeq ω-TA AptA + KEGG `K00822` (EC 2.6.1.18) for `A0A5J6MI13`, KEGG `K16871` (EC 2.6.1.96) for `A0A127ESN6`, class-III TA `cd00610` for `A0A7V7E4Z7`, and 6-hydroxyhexanoate DH domain `cd08240` for `A0A522VZB4` — all remaining computational predictions pending wet-lab assays.
+  - **Incomplete Step 1 follow-up (`STEP1_COMPARISON.md` / `figures/step1_followup.png`):** Kept separate from the 55/55 campaign (`9/15` Boltz-2, `1/15` OpenDDE complete; `A0A5J6MI13` still outperforms completed characterized challengers `VfTA`, `PutTA`, `SpuC`).
 
 ---
 
-## Slide 9 · Cracking the Step 1 Tetramer Bottleneck (Routes 2 & 3)
+## Slide 9 · Mechanistic Root Cause & Covalent ExtAld Step 1 Check (Routes 2 & 3)
 - **Headline Takeaway:** Bypassing the empty-pyruvate-pocket `−COO⁻` inversion artifact via covalent external aldimines (`PLP=N–tetramer`) proves **wild-type `AAC_4UHO`** (`10/10` cf on `PA6_HHHH`, `8/10` cf on `PA55_CGCG`) and **`PjTA W58A/L164Q/F86Y`** (`8/10` cf on `PA55_CGCG`) are **Tier 1 dual-model consensus Step 1 hits across BOTH tetramer routes**!
 - **Drop-In Figure (300 DPI / 18 pt):** `cases/nylon_oligomer_cascade/figures/step1_tetramer_expansion_breakthrough.png`
 - **Speaking Bullets:**
@@ -96,7 +99,7 @@
 - **Headline Takeaway:** Our generalizable **Active-Site–Substrate Pharmacophore** engine (`codesign/pharmacophore.py` + `codesign/pocket_pharmacophore.py`, `99.53%` valid across `1,068` poses at `107.6 poses/s`) separates high-$S_{\text{NAC}}$ hits from failed poses by **12.4×** on Zone 1–2 traps and automatically generates chemistry-reasoned mutations across 6 general categories.
 - **Drop-In Figures (300 DPI / 18 pt):**
   - Primary pharmacophore figure: `cases/nylon_oligomer_cascade/figures/pharmacophore_codesign_map.png`
-  - 6-category mutation playbook: `cases/nylon_oligomer_cascade/figures/nac_mutation_framework_6categories.png`
+  - 6-category mutation playbook: `cases/nylon_oligomer_cascade/figures/mutation_thinking_framework.png`
   - Supporting 3D contact proof (optional insets): `cases/nylon_oligomer_cascade/figures/pymol_3d/pjta_wt_vs_w58a_contacts.png` and `cases/nylon_oligomer_cascade/figures/pymol_3d/htadh_wt_vs_w49r_i285r_contacts.png`
 - **Speaking Bullets:**
   - **Cofactors & metals are critical:** Across 1,068 poses, cofactors (`1,061` matches across `NAD/NAI/NDP/FAD/LLP`) and metals (`253` catalytic `Zn²⁺/Mg²⁺` locks) contribute more direct recognition than protein backbone (`1,019`).
@@ -112,11 +115,11 @@
 
 | Wave / Step | Construct | Mut. | Native Assembly | Cofactor / Critical Assay Rule |
 |---|---|---|---|---|
-| **Wave 1 · Step 1** | `OaTA_WT` (`5GHF`) | 0 | `A2` dimer | `PLP + Pyruvate` (test vs. `PjTA W58A` for `Trp58` trap) |
-| **Wave 1 · Step 1** | `PjTA W58A` (`6TB1`) | 1 | `A2` dimer | `PLP + Pyruvate` (+ `PjTA_WT` parent) |
-| **Wave 1 · Step 2** | `LbADH_WT` (`1ZK4`) | 0 | **`A4` tetramer** | **`NADPH` + `1–2 mM Mg²⁺/Mn²⁺` REQUIRED; N-term His-tag ONLY!** |
-| **Wave 1 · Step 2** | `HtADH W49R/V51Q` (`1RJW`) | 2 | `A4` tetramer | **`NADH` + `Zn²⁺`** (pan-oligomer on existing in-house plasmid) |
-| **Tetramer Backup** | `ChnD_WT` / `ArChnD_WT` | 0 | `A2`/`A4` | **`NADH` + `Zn²⁺`** (Tier 1 Boltz-2 × Mol-1 Consensus Hits!) |
+| **Wave 1 · Step 1** | `OaTA_WT` (`5GHF`) / `PjTA W58A` (`6TB1`) | 0 / 1 | `A2` dimer | `PLP + Pyruvate` (published controls; `PjTA` = `6TB1` background) |
+| **Expanded · Step 1** | `AAC_hom_A0A5J6MI13` / `OaTA_hom_A0A7V7E4Z7` | 0 | `A2` dimer | `PLP + Pyruvate` (dark-matter dual-model tetramer leads; RefSeq AptA / `cd00610`) |
+| **Wave 1 · Step 2** | `ChnD_WT` (`C0STX5`) / `Ahr_hom_P74721` / `YqhD` | 0 | `A2` / `A4` | `NADH/NADPH + Zn²⁺` (dual-model + literature-backed primary aldehyde reductases) |
+| **Wave 1 · Step 2** | `LbADH_WT` (`1ZK4`) / `HtADH W49R/V51Q` (`1RJW`) | 0 / 2 | **`A4` tetramer** | **`LbADH`: N-term tag ONLY + `1–2 mM Mg²⁺/Mn²⁺`**; `HtADH` on in-house plasmid |
+| **Expanded · Step 2** | `ChnD_hom_A0A522VZB4` / `Ahr_hom_A0A1E3MC83` (`6C49`) | 0 | `A2` dimer | `NAD(P)H + Zn²⁺` (dual-model tetramer backups; `cd08240` / crystal structure) |
 | **Stage 2 · AmDH** | `LE-AmDH-v11 + M329A/V156A` | 4 | `A2` dimer | **`NAD⁺`** (redox-closed; defer until Step 2 NADH assay passes) |
 
 ---

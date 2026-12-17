@@ -21,7 +21,7 @@ from pathlib import Path
 
 from scipy.stats import spearmanr
 
-ROOT = Path("/nfs/lambda_stor_01/homes/rzhu/Colab_ORNL_enzyme_substrate_codesign")
+ROOT = Path(__file__).resolve().parents[2]
 CASE = ROOT / "cases/nylon_oligomer_cascade"
 FIGS = CASE / "figures"
 DATA = CASE / "data"
@@ -46,7 +46,11 @@ def load_data():
     dec8_p = DATA / "step1_dec8_and_probes_summary.json"
     puo_p = DATA / "step1_v2_rolling_puo_summary.json"
     pharm_p = DATA / "all_cofold_modality_match.json"
-    for p in (sum_p, pose_p, spec_p, mol1_p, exp_p, dec8_p, puo_p, pharm_p):
+    od_p = DATA / "opendde_v2_all_crossval.json"
+    reg_p = DATA / "unified_candidate_registry.json"
+    lit_p = DATA / "literature_evidence/candidate_literature_evidence.csv"
+    dm_p = DATA / "literature_evidence/dark_matter_crosswalk.csv"
+    for p in (sum_p, pose_p, spec_p, mol1_p, exp_p, dec8_p, puo_p, pharm_p, od_p, reg_p, lit_p, dm_p):
         if not p.exists():
             raise FileNotFoundError(f"Missing required tracked data file: {p}")
     summary = json.loads(sum_p.read_text())
@@ -59,9 +63,15 @@ def load_data():
     dec8 = json.loads(dec8_p.read_text())
     puo = json.loads(puo_p.read_text())
     pharm = json.loads(pharm_p.read_text())
+    od_all = json.loads(od_p.read_text())
+    reg = json.loads(reg_p.read_text())
+    with lit_p.open() as f:
+        lit_rows = list(csv.DictReader(f))
+    with dm_p.open() as f:
+        dm_rows = list(csv.DictReader(f))
     lk = {(r["enzyme"], r["substrate"]): r for r in summary["rows"]}
     m1_lk = {(r["enzyme"], r["substrate"]): r for r in mol1["rows"]}
-    return summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo, pharm
+    return summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo, pharm, od_all, reg, lit_rows, dm_rows
 
 
 def fmt_dual(lk: dict, m1_lk: dict, enz: str, sub: str) -> str:
@@ -101,10 +111,70 @@ def fmt_trap_pill(val: float) -> str:
 
 def build_html() -> str:
     now = datetime.datetime.now().strftime("%Y-%m-%d")
-    summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo, pharm = load_data()
-    ver = summary["scorer_version"]
+    summary, lk, poses, specs, mol1, m1_lk, exp, dec8, puo, pharm, od_all, reg, lit_rows, dm_rows = load_data()
     cut = summary["clash_cutoff_A"]
     n_pairs = len(summary["rows"])
+    n_od = len(od_all)
+    n_reg_new = sum(
+        1 for r in reg
+        if r.get("source_stage") in ("homolog_expansion", "bottleneck_guided")
+        and r.get("boltz2_PA55_CG_mean") is not None
+    )
+    new_dual_ids = sorted({
+        r["candidate_id"] for r in reg
+        if r.get("source_stage") in ("homolog_expansion", "bottleneck_guided")
+        and any(r.get(f"screen_{rt}") == "pass" for rt in ("PA55_CG", "PA55_CGCG", "PA6_HHHH"))
+    })
+    n_new_dual = len(new_dual_ids)
+    n_new_dual_s1 = sum(1 for r in reg if r["candidate_id"] in new_dual_ids and r.get("step") == "step1")
+    n_new_dual_s2 = sum(1 for r in reg if r["candidate_id"] in new_dual_ids and r.get("step") == "step2")
+
+    # Dark-matter external evidence rows
+    dm_meta = {
+        "A0A5J6MI13": ("AAC_hom_A0A5J6MI13", "Step 1 · RefSeq AptA ω-TA (NF052567.1) & KEGG K00822 (EC 2.6.1.18); no direct assay."),
+        "A0A127ESN6": ("PjTA_hom_A0A127ESN6", "Step 1 · Rugositalea oryzae YC6860 (CP007440); KEGG K16871 (EC 2.6.1.96); archived PANTHER also notes BioA-like."),
+        "A0A7V7E4Z7": ("OaTA_hom_A0A7V7E4Z7", "Step 1 · Metagenome assembly; class-III TA cd00610 / IPR005814; substrate specificity unresolved."),
+        "A0A522VZB4": ("ChnD_hom_A0A522VZB4", "Step 2 · Groundwater MAG; 6-hydroxyhexanoate DH-like cd08240; passes both models on PA55_CG & PA6_HHHH."),
+    }
+    dm_order = ["A0A5J6MI13", "A0A127ESN6", "A0A7V7E4Z7", "A0A522VZB4"]
+    dm_by_uid = {r["uniprot"]: r for r in dm_rows}
+    dm_trs = "\n".join(
+        f"<tr><td><code>{dm_meta[uid][0]}</code></td>"
+        f"<td><code>{html.escape(uid)}</code></td>"
+        f"<td>{html.escape(dm_by_uid[uid]['length'])} aa</td>"
+        f"<td><a href='https://www.ncbi.nlm.nih.gov/protein/{html.escape(dm_by_uid[uid]['genbank_protein'])}' target='_blank'><code>{html.escape(dm_by_uid[uid]['genbank_protein'])}</code></a>"
+        f"{' · <code>' + html.escape(dm_by_uid[uid]['refseq']) + '</code>' if dm_by_uid[uid].get('refseq') else ''}</td>"
+        f"<td><code>{html.escape(dm_by_uid[uid].get('ko') or '—')}</code>{' (' + html.escape(dm_by_uid[uid]['kegg']) + ')' if dm_by_uid[uid].get('kegg') else ''}</td>"
+        f"<td><code>{html.escape(dm_by_uid[uid].get('cdd') or '—')}</code></td>"
+        f"<td>{html.escape(dm_meta[uid][1])}</td></tr>"
+        for uid in dm_order if uid in dm_by_uid
+    )
+
+    # Appendix G: OpenDDE v2 55/55 cross-architecture rows
+    od_rows_html = []
+    for r in sorted(od_all, key=lambda z: (z["step"], z["route"], -float(z["opendde_mean_snac"]))):
+        b2_val = r.get("boltz2_mean_snac")
+        b2_cell = f"<b>{float(b2_val):.3f}</b>" if b2_val is not None else "—"
+        passed = b2_val is not None and float(b2_val) >= 0.12 and float(r["opendde_mean_snac"]) >= 0.10
+        scr = '<span class="pill-done">PASS</span>' if passed else '<span class="muted">below</span>'
+        od_rows_html.append(
+            f"<tr><td>{html.escape(r['step'])}</td><td><code>{html.escape(r['candidate_id'])}</code></td>"
+            f"<td><code>{html.escape(r['route'])}</code></td><td>{html.escape(str(r.get('wave', '')))}</td>"
+            f"<td>{b2_cell}</td>"
+            f"<td><b>{float(r['opendde_mean_snac']):.3f}</b> <span class='muted'>(max {float(r['opendde_max_snac']):.3f}, {r['opendde_cf']})</span></td>"
+            f"<td>{scr}</td></tr>"
+        )
+    od_trs = "\n".join(od_rows_html)
+
+    # Appendix H: Curated literature & database evidence rows
+    lit_trs = "\n".join(
+        f"<tr><td>{html.escape(r['step'])}</td><td><code>{html.escape(r['candidate_id'])}</code></td>"
+        f"<td><code>{html.escape(r['uniprot_id'])}</code></td><td>{html.escape(r['evidence_tier'])}</td>"
+        f"<td>{html.escape(r['ec_numbers'] or '—')}</td><td><code>{html.escape(r['pdb_ids'] or '—')}</code></td>"
+        f"<td><code>{html.escape(r['genbank_protein'] or '—')}</code>{' ' + html.escape(r['ko']) if r.get('ko') else ''}</td>"
+        f"<td>{html.escape(r['pmids'] or '—')}</td></tr>"
+        for r in lit_rows
+    )
 
     m1_rows = mol1["rows"]
     n_m1_done = len(m1_rows)
@@ -192,7 +262,7 @@ def build_html() -> str:
         for r in sorted(puo["rows"], key=lambda z: (z["b2_d"], -z["b2_cf"]))
     )
 
-    # Appendix C: Unified v2.0 (67 pairs)
+    # Appendix C: Clash-aware (67 pairs)
     sum_trs = "\n".join(
         f"<tr data-group='{r['group']}' data-sub='{r['substrate']}'>"
         f"<td>{step_badge(r['group'])}</td><td><code>{r['enzyme']}</code></td><td><code>{r['substrate']}</code></td>"
@@ -467,7 +537,7 @@ def build_html() -> str:
 <div class="layout">
 <nav class="sidebar" aria-label="Section Navigation">
   <div class="brand">Nylon Oligomer Co-Design</div>
-  <div class="meta"><code>{ver}</code> · {now}<br/><b>216 Ensembles · 1,068 Poses</b><br/>Boltz-2 + Mol-1 · Standalone</div>
+  <div class="meta">Clash-Free <i>S</i><sub>NAC</sub> · {now}<br/><b>132 Expanded + {n_od} OpenDDE v2</b><br/>Boltz-2 + OpenDDE v2 + Mol-1</div>
   <a href="#s1-overview" class="active"><span class="num">01</span> Executive Overview</a>
   <a href="#s2-routes"><span class="num">02</span> Three Target Routes</a>
   <a href="#s3-discovery"><span class="num">03</span> Discovery &amp; Pipeline</a>
@@ -491,7 +561,7 @@ def build_html() -> str:
 <header>
   <div>
     <h1>Inverse Nylon Oligomer Cascade (<code>−NH₃⁺ ⇌ −OH</code>)</h1>
-    <div class="sub">Dual-Model Co-Design Report (Boltz-2 + Mol-1 · <code>{ver}</code>) · {now}</div>
+    <div class="sub">Multi-Model Co-Design Report (Boltz-2 + OpenDDE v2 + Mol-1 · Clash-Free <i>S</i><sub>NAC</sub>) · {now}</div>
   </div>
   <div><span class="pill-verdict">ALL 3 ROUTES COVERED · WAVE-1 READY</span></div>
 </header>
@@ -507,24 +577,24 @@ def build_html() -> str:
 
   <div class="kpi-grid">
     <div class="kpi g">
-      <div class="k">Dual-Model Corpus</div>
-      <div class="v">216 Ensembles</div>
-      <div class="d">1,068 poses (Boltz-2 + Mol-1) · 0 failures</div>
+      <div class="k">Expanded Dual-Model Screen</div>
+      <div class="v">{n_new_dual} New Consensus Hits</div>
+      <div class="d">{n_new_dual_s1} Step 1 + {n_new_dual_s2} Step 2 ({n_reg_new} new · 132 B2 · {n_od}/{n_od} OpenDDE v2)</div>
     </div>
     <div class="kpi">
-      <div class="k">Step 1 Tetramer Hits</div>
-      <div class="v">AAC_4UHO (10/10 cf)</div>
-      <div class="d">Wild-type ExtAld + PjTA Triple (8/10 cf)</div>
+      <div class="k">Step 1 Dark-Matter Leads</div>
+      <div class="v">A0A5J6MI13 (3/3 Routes)</div>
+      <div class="d">Unlocks both tetramers non-covalently · RefSeq AptA / K00822</div>
     </div>
     <div class="kpi p">
-      <div class="k">Step 2 Consensus</div>
-      <div class="v">{n_t1} Tier 1 Winners</div>
-      <div class="d">ChnD (×2) · ArChnD · Ahr · HtADH</div>
+      <div class="k">Step 2 Consensus Bench</div>
+      <div class="v">ChnD_WT + 7 New Hits</div>
+      <div class="d">AdhA P74721 · YqhD · FucO · 6C49 · A0A522VZB4</div>
     </div>
     <div class="kpi c">
-      <div class="k">Pharmacophore Engine</div>
-      <div class="v">99.53% Valid</div>
-      <div class="d">12.4× trap separation · RePuO L206Q/N</div>
+      <div class="k">Stage-1 &amp; Pharmacophore</div>
+      <div class="v">216 Ensembles · 99.5%</div>
+      <div class="d">67/67 Mol-1 · 1,068 poses · 12.4× trap separation</div>
     </div>
   </div>
 
@@ -633,7 +703,7 @@ def build_html() -> str:
 
   <div class="card-grid-2">
     <div class="card">
-      <h4>Continuous <i>S</i><sub>NAC</sub> (<code>{ver}</code>, Clash &lt;{cut} Å Zeroed)</h4>
+      <h4>Continuous Clash-Free <i>S</i><sub>NAC</sub> (Clash &lt;{cut} Å Zeroed)</h4>
       <div class="eq-box">
         <b>Hydride (AmDH/ADH):</b> exp(-0.5·(max(0,d−3.5)/0.5)²) · exp(-0.5·((θ−107°)/18°)²)<br/>
         <b>Transaminase (ω-TA):</b> exp(-0.5·(max(0,d−3.2)/0.6)²) [head-first only]
@@ -679,9 +749,38 @@ def build_html() -> str:
   </figure>
 
   <figure class="fig-card">
+    <div class="fig-title"><span>Fig. 6B · Primary Cross-Architecture Validation: Boltz-2 vs. OpenDDE v2 (AF3/Protenix-Lineage)</span><span class="zoom-hint">click to zoom</span></div>
+    <img class="zoomable" src="{img_uri('boltz2_vs_opendde_v2.png')}" alt="Boltz-2 vs OpenDDE v2 Cross-Architecture Validation"/>
+    <figcaption>Orthogonal validation across baseline seeds, bottleneck-guided Swiss-Prot ADHs, and Foldseek 3D-tunnel-expanded homologs. Foldseek expansion unlocks Step 1 tetramers in both architectures (<code>AAC_hom_A0A5J6MI13</code> across all 3 routes; <code>OaTA_hom_A0A7V7E4Z7</code> 0.521 on PA5,5 tetramer; <code>PjTA_hom_A0A127ESN6</code> on PA6 tetramer), while <code>ChnD_WT</code> (0.77 / 0.75 / 0.65) and expanded Group-III/MDR homologs dominate Step 2.</figcaption>
+  </figure>
+
+  <figure class="fig-card">
     <div class="fig-title"><span>Fig. 7 · C5 (PA55) vs. C6 (PA66) Molecular-Ruler Matrix</span><span class="zoom-hint">click to zoom</span></div>
     <img class="zoomable" src="{img_uri('fair_route_matrix.png')}" alt="C5 vs C6 Matrix"/>
     <figcaption><code>HtADH W49R/V51Q</code> stays 100% clash-free across all C5/C6 substrates; <code>LE+M329A/V156A</code> beats <code>Y238A</code> 4.3× on C5.</figcaption>
+  </figure>
+
+  <figure class="fig-card">
+    <div class="fig-title"><span>Fig. 7B · Stage 2 Homolog-Expanded &amp; Bottleneck-Guided Route Matrix (Boltz-2 + OpenDDE v2)</span><span class="zoom-hint">click to zoom</span></div>
+    <img class="zoomable" src="{img_uri('expanded_route_matrix.png')}" alt="Expanded Route Matrix"/>
+    <figcaption>Clash-free mean S<sub>NAC</sub> across all 3 target routes (Boltz-2 primary, OpenDDE v2 in parentheses; ✓ = dual-model pass, B2 ≥ 0.12 &amp; OpenDDE ≥ 0.10). Complete 132/132 Boltz-2 expanded campaign + {n_od}/{n_od} OpenDDE v2 cross-check merged into <code>data/unified_candidate_registry.csv</code>.</figcaption>
+  </figure>
+
+  <h3>External Database Evidence for Four Uncharacterized "Dark-Matter" Leads</h3>
+  <p style="font-size:0.86rem;color:#475569;margin-bottom:8px;">All four modeled sequences match their full GenBank translations residue-for-residue (<code>DARK_MATTER_EVIDENCE.md</code>). Family/KO assignments support the proposed chemistry, while direct turnover on nylon oligomers remains untested pending experimental assays.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Candidate</th><th>UniProt</th><th>Len</th><th>Exact GenBank / RefSeq</th><th>KEGG KO</th><th>CDD Domain</th><th>Scope &amp; Evidence Note</th></tr>
+      </thead>
+      <tbody>{dm_trs}</tbody>
+    </table>
+  </div>
+
+  <figure class="fig-card">
+    <div class="fig-title"><span>Fig. 7C · Separate Step 1 Follow-Up Comparison (Incomplete: 9/15 Boltz-2 · 1/15 OpenDDE v2)</span><span class="zoom-hint">click to zoom</span></div>
+    <img class="zoomable" src="{img_uri('step1_followup.png')}" alt="Step 1 Follow-up Comparison"/>
+    <figcaption>Kept strictly separate from the completed {n_od}/{n_od} campaign (<code>STEP1_COMPARISON.md</code>). Earlier dark-matter lead <code>AAC_hom_A0A5J6MI13</code> outperforms all three completed characterized challengers (<code>VfTA</code>, <code>PutTA</code>, <code>SpuC</code>) in Boltz-2; remaining A4 tetramers and OpenDDE v2 pairs are pending.</figcaption>
   </figure>
 
   <figure class="fig-card">
@@ -739,7 +838,7 @@ def build_html() -> str:
 
   <figure class="fig-card">
     <div class="fig-title"><span>Fig. 10 · Six General Categories of NAC-Improving Mutations (Zones 1–4)</span><span class="zoom-hint">click to zoom</span></div>
-    <img class="zoomable" src="{img_uri('nac_mutation_framework_6categories.png')}" alt="6-Category Mutation Framework"/>
+    <img class="zoomable" src="{img_uri('mutation_thinking_framework.png')}" alt="6-Category Mutation Framework"/>
     <figcaption>Zone 1 (≤5 Å, never mutate) → Zone 2 (5–9 Å, traps/backstop) → Zone 3 (9–16 Å, polar track) → Zone 4 (&gt;16 Å, rim).</figcaption>
   </figure>
 </section>
@@ -831,7 +930,7 @@ def build_html() -> str:
   </details>
 
   <details>
-    <summary>Appendix C · Unified v2.0 Metrics ({n_pairs} Pairs · Boltz-2 + Mol-1 + LOO)</summary>
+    <summary>Appendix C · Clash-aware Metrics ({n_pairs} Pairs · Boltz-2 + Mol-1 + LOO)</summary>
     <div class="filter-bar">
       <input type="text" id="appA-search" placeholder="Filter enzyme or substrate..." oninput="filterAppA()"/>
       <button class="filter-btn active" onclick="setGroupFilter('ALL', this)">All ({n_pairs})</button>
@@ -900,6 +999,26 @@ def build_html() -> str:
           </tr>
         </thead>
         <tbody>{pharm_all_trs}</tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Appendix G · Complete {n_od}/{n_od} OpenDDE v2 Cross-Architecture Systems (<code>opendde_v2_all_crossval.csv</code>)</summary>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>Step</th><th>Candidate</th><th>Route</th><th>Wave</th><th>Boltz-2 Mean</th><th>OpenDDE v2 Mean (Max, CF)</th><th>Screen</th></tr></thead>
+        <tbody>{od_trs}</tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Appendix H · Curated Literature &amp; External Database Evidence ({len(lit_rows)} Shortlisted Leads · <code>LITERATURE_EVIDENCE_LOG.md</code>)</summary>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>Step</th><th>Candidate</th><th>UniProt</th><th>Evidence Tier</th><th>EC</th><th>PDBs</th><th>GenBank / KO</th><th>PMIDs</th></tr></thead>
+        <tbody>{lit_trs}</tbody>
       </table>
     </div>
   </details>

@@ -261,7 +261,7 @@ def main() -> None:
             w.writerows(rows)
         (DATA_DIR / "opendde_v2_all_crossval.json").write_text(json.dumps(rows, indent=2))
 
-    print(f"Scored {len(rows)} / {total_jobs} OpenDDE v2 systems (Wave-1 + Wave-2):")
+    print(f"Scored {len(rows)} / {total_jobs} OpenDDE v2 systems (Waves 1–3):")
     for r in rows:
         print(
             f"  [{r['wave']}] {r['candidate_id']:22s} | {r['route']:9s} | "

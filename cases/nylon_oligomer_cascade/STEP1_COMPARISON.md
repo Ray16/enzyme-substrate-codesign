@@ -14,8 +14,8 @@ Assembly sizes are modeling inputs. The earlier two-chain P28269 prediction is e
 | OaTA_hom_A0A7V7E4Z7 | Earlier | 2 | 0.3714 | 0.0000 | 5/5 | below |
 | PjTA_hom_A0A127ESN6 | Earlier | 2 | 0.9890 | 0.2000 | 5/5 | pass |
 | PpTA_P28269_A4 | Follow-up | 4 | — | — | — | pending |
-| PutTA_5TI8_A0AAQ1KFH7 | Follow-up | 2 | — | — | — | pending |
-| SpuC_Q9I6J2 | Follow-up | 2 | — | — | — | pending |
+| PutTA_5TI8_A0AAQ1KFH7 | Follow-up | 2 | 0.1947 | — | — | pending |
+| SpuC_Q9I6J2 | Follow-up | 2 | 0.0000 | — | — | pending |
 | TR2_7QYG_A0A3G5BC54 | Follow-up | 4 | — | — | — | pending |
 | VfTA_3NUI_F2XBU9 | Follow-up | 2 | 0.0000 | 0.0000 | 5/5 | below |
 
@@ -27,8 +27,8 @@ Assembly sizes are modeling inputs. The earlier two-chain P28269 prediction is e
 | OaTA_hom_A0A7V7E4Z7 | Earlier | 2 | 0.1642 | 0.5213 | 5/5 | pass |
 | PjTA_hom_A0A127ESN6 | Earlier | 2 | 0.1726 | 0.0000 | 5/5 | below |
 | PpTA_P28269_A4 | Follow-up | 4 | — | — | — | pending |
-| PutTA_5TI8_A0AAQ1KFH7 | Follow-up | 2 | — | — | — | pending |
-| SpuC_Q9I6J2 | Follow-up | 2 | — | — | — | pending |
+| PutTA_5TI8_A0AAQ1KFH7 | Follow-up | 2 | 0.0655 | — | — | pending |
+| SpuC_Q9I6J2 | Follow-up | 2 | 0.1934 | — | — | pending |
 | TR2_7QYG_A0A3G5BC54 | Follow-up | 4 | — | — | — | pending |
 | VfTA_3NUI_F2XBU9 | Follow-up | 2 | 0.0000 | — | — | pending |
 
@@ -40,7 +40,7 @@ Assembly sizes are modeling inputs. The earlier two-chain P28269 prediction is e
 | OaTA_hom_A0A7V7E4Z7 | Earlier | 2 | 0.0000 | 0.0000 | 5/5 | below |
 | PjTA_hom_A0A127ESN6 | Earlier | 2 | 0.1256 | 0.1382 | 4/5 | pass |
 | PpTA_P28269_A4 | Follow-up | 4 | — | — | — | pending |
-| PutTA_5TI8_A0AAQ1KFH7 | Follow-up | 2 | — | — | — | pending |
-| SpuC_Q9I6J2 | Follow-up | 2 | — | — | — | pending |
+| PutTA_5TI8_A0AAQ1KFH7 | Follow-up | 2 | 0.0000 | — | — | pending |
+| SpuC_Q9I6J2 | Follow-up | 2 | 0.0000 | — | — | pending |
 | TR2_7QYG_A0A3G5BC54 | Follow-up | 4 | — | — | — | pending |
 | VfTA_3NUI_F2XBU9 | Follow-up | 2 | 0.0000 | — | — | pending |
